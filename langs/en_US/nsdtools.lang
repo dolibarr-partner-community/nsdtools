@@ -1,0 +1,129 @@
+# Copyright (C) 2026 Nicolas Silobre <contact@ns-info.fr>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Generic
+#
+
+# Module label 'ModuleNsdtoolsName'
+ModuleNsdtoolsName=Tools for Dolibarr
+# Module description 'ModuleNsdtoolsDesc'
+ModuleNsdtoolsDesc=Tools for Dolibarr
+NsdtoolsDescription=Tools for Dolibarr
+
+#
+# Admin page
+#
+NsdtoolsSetup=Tools for Dolibarr - Setup
+Settings=Settings
+About=About
+NsdtoolsAbout=Tools for Dolibarr - About
+NsdtoolsArea=Tools for Dolibarr
+NsdtoolsErrorNsinfoRequired=The NSINFO framework is required: the module "NS INFO" (nsinfo) must be installed and enabled before enabling the module "Tools for Dolibarr".
+
+# Objects (tabs of the setup)
+NsdtoolsTabCustomer=Customers
+NsdtoolsTabSupplier=Suppliers
+NsdtoolsObjPropal=Commercial proposals
+NsdtoolsObjCommande=Orders
+NsdtoolsObjFacture=Invoices
+NsdtoolsObjSupplierProposal=Price requests
+NsdtoolsObjOrderSupplier=Orders
+NsdtoolsObjInvoiceSupplier=Invoices
+NsdtoolsObjShipping=Shipments
+NsdtoolsObjFactureRec=Invoice templates
+NsdtoolsObjReception=Receptions
+NsdtoolsObjInvoiceSupplierRec=Invoice templates
+
+# General options (tab Settings)
+NSDTOOLS_GENERAL=General options (all the objects)
+NSDTOOLS_DELETELINES=Delete several lines at once
+NSDTOOLS_DELETELINES_Tooltip=On a draft document (or a document back to draft), whether the descriptions are hidden or not, adds in the first column of the lines the line number and a checkbox, with in the header of this column a checkbox to check all and a bin (shown as soon as a line is checked) that deletes the checked lines after confirmation, then recalculates the document. All or nothing. Permission needed: create / modify the document.
+NSDTOOLS_STICKYBUTTONS=Action buttons always visible at the bottom of the page
+NSDTOOLS_STICKYBUTTONS_Tooltip=On all the cards of Dolibarr (thirdparties, products, documents, projects…), whatever their status, the bar of action buttons stays visible at the bottom of the screen while the page is scrolled. After a change of this option, reload the pages with Ctrl + F5.
+NSDTOOLS_STICKYHEADER=Column titles of the lines always visible at the top of the page
+NSDTOOLS_STICKYHEADER_Tooltip=On all the cards of Dolibarr showing a table of lines (proposals, orders, invoices, shipments…), the row of column titles stays visible at the top of the screen while the lines are scrolled. The table of lines no longer scrolls horizontally on small screens. After a change of this option, reload the pages with Ctrl + F5.
+NSDTOOLS_STICKYTABS=Tabs of the cards always visible at the top of the page
+NSDTOOLS_STICKYTABS_Tooltip=On all the cards of Dolibarr, the bar of tabs (Card, Contacts, Documents…) stays visible at the top of the screen, under the menu, while the page is scrolled. With the option of the column titles, the titles stay under the tabs. After a change of this option, reload the pages with Ctrl + F5.
+NSDTOOLS_STICKYLISTHEADER=Lists: column titles always visible at the top of the page
+NSDTOOLS_STICKYLISTHEADER_Tooltip=In all the lists of Dolibarr (proposals, orders, invoices, thirdparties, products…), the row of column titles stays visible at the top of the screen while scrolling; the search area, above the titles, goes away with the scroll. The list no longer scrolls horizontally on small screens. After a change of this option, reload the pages with Ctrl + F5.
+
+# Buttons of the cards (tab Settings, common to all the objects)
+NSDTOOLS_BUTTONS=Buttons of the cards (common to all the objects)
+NSDTOOLS_HIDEDESC_LABEL=Label of the button "Hide the descriptions of the lines"
+NSDTOOLS_HIDEDESC_LABEL_Tooltip=Text shown on the button. Empty: "Hide the descriptions of the lines" (translated in the language of the user).
+NSDTOOLS_HIDEDESC_COLOR=Color of the button "Hide the descriptions of the lines"
+NSDTOOLS_HIDEDESC_COLOR_Tooltip=Background color of the button (the text is shown in black or white according to the chosen color). "Default value": standard color of the buttons of the theme.
+NSDTOOLS_SHOWDESC_LABEL=Label of the button "Normal display"
+NSDTOOLS_SHOWDESC_LABEL_Tooltip=Text shown on the button when the descriptions are hidden. Empty: "Normal display" (translated in the language of the user).
+NSDTOOLS_SHOWDESC_COLOR=Color of the button "Normal display"
+NSDTOOLS_SHOWDESC_COLOR_Tooltip=Background color of the button (the text is shown in black or white according to the chosen color). "Default value": standard color of the buttons of the theme.
+NSDTOOLS_SAVELINES_LABEL=Label of the button "Save the lines"
+NSDTOOLS_SAVELINES_LABEL_Tooltip=One button saves at once all the modified fields of the lines (the Enter key in a field does the same). Empty: "Save the lines" (translated in the language of the user).
+NSDTOOLS_SAVELINES_COLOR=Color of the button "Save the lines"
+NSDTOOLS_SAVELINES_COLOR_Tooltip=Background color of the button (the text is shown in black or white according to the chosen color). "Default value": standard color of the buttons of the theme.
+
+# Tabs Customers / Suppliers : table of the options by document
+NsdtoolsMatrixHelp=One row by option, one column by document. Click a switch to change the option of one document, or in the column "All" to change it on all the documents (pale switch: option enabled on some of the documents). "—": option not applicable to this document.
+NsdtoolsMatrixSection1=Button "Hide the descriptions of the lines"
+NsdtoolsMatrixSection2=Fields of the lines modifiable when the descriptions are hidden (draft)
+NsdtoolsAll=All
+NsdtoolsAllEnabled=Enabled on all the documents (click to disable everywhere)
+NsdtoolsAllDisabled=Disabled on all the documents (click to enable everywhere)
+NsdtoolsMixed=Enabled on some of the documents (click to enable everywhere)
+NsdtoolsNotAvailable=Option not applicable to this document (or feature not used: units of products, Margins module)
+NsdtoolsNoObjectEnabled=No module of these documents is enabled.
+
+# Options of an object (tab of the object, %s = name of the object)
+NsdtoolsSet_HIDEDESC=Enable the button "Hide the descriptions of the lines"
+NsdtoolsSet_HIDEDESC_Tooltip=Adds on the card of a draft document (or a document back to draft) a button that hides, for this document only, the descriptions of the product / service lines: they remain visible in the tooltip of the product, as when the option "Display product descriptions in lines of items" of the products setup is disabled. The button is shown only if this option is enabled. While the descriptions are hidden, the buttons Validate, Clone and Delete are disabled. PDF documents are not changed.
+NsdtoolsSet_EDITLABEL=Label of the line
+NsdtoolsSet_EDITLABEL_Tooltip=Input field under the product, in the column Description: custom label of the line (by default, the label of the product). Empty: the label of the product is used. The descriptions are not modified.
+NsdtoolsSet_EDITVAT=VAT rate
+NsdtoolsSet_EDITPUHT=Unit price excl. tax
+NsdtoolsSet_EDITPUTTC=Unit price incl. tax
+NsdtoolsSet_EDITPUTTC_Tooltip=If the column is shown on the document. If the price excl. tax and the price incl. tax of the same line are modified, the price excl. tax is used.
+NsdtoolsSet_EDITQTY=Quantity
+NsdtoolsSet_EDITUNIT=Unit
+NsdtoolsSet_EDITUNIT_Tooltip=Only if units are used on products (products setup).
+NsdtoolsSet_EDITDISCOUNT=Discount (%)
+NsdtoolsSet_EDITBUYPRICE=Buying price
+NsdtoolsSet_EDITBUYPRICE_Tooltip=Only if the Margins module is enabled and for users allowed to modify the margins. A typed buying price is no more linked to a supplier price.
+NsdtoolsSet_SAVELINES_NORMAL="Save the lines" goes back to "Normal display"
+NsdtoolsSet_SAVELINES_NORMAL_Tooltip=After a successful save of the lines, the document goes back to the normal display (descriptions of the lines shown, fields not modifiable). Otherwise, it stays in input mode.
+
+#
+# Cards of the objects
+#
+NsdtoolsHideLinesDesc=Hide the descriptions of the lines
+NsdtoolsHideLinesDescTooltip=Hide the descriptions of the product / service lines of this document (shown in the tooltip of the product). PDF documents are not changed.
+NsdtoolsShowLinesDesc=Normal display
+NsdtoolsShowLinesDescTooltip=Back to the normal display of this document: descriptions of the product / service lines shown, fields of the lines not modifiable
+NsdtoolsSaveLines=Save the lines
+NsdtoolsSaveLinesTooltip=Save the modified fields of the lines of this document
+NsdtoolsLinesSaved=Lines saved (%s line(s) modified)
+NsdtoolsNoLineChanged=No line has been modified
+NsdtoolsErrorNothingSaved=No modification has been saved:
+NsdtoolsErrorBadValue=Line no. %s: invalid value for "%s"
+NsdtoolsLineNb=Line no. %s
+NsdtoolsErrorQtyZero=Line no. %s: the quantity cannot be 0 on a supplier order
+NsdtoolsAddLineRefusedDescHidden=The descriptions of the lines are hidden: go back to "Normal display" to add lines
+NsdtoolsActionRefusedDescHidden=The descriptions of the lines are hidden: go back to "Normal display" to validate, clone or delete the document
+NsdtoolsCheckAll=Check / uncheck all
+NsdtoolsDeleteLinesTooltip=Delete the checked lines and recalculate the document
+NsdtoolsConfirmDeleteLines=Delete the %s checked line(s)? The document will be recalculated.
+NsdtoolsNoLineSelected=No line is checked
+NsdtoolsLinesDeleted=%s line(s) deleted, document recalculated
+NsdtoolsLinesDeletedNoRecalc=%s line(s) deleted
+NsdtoolsErrorLinesNotDeleted=The lines have not been deleted:

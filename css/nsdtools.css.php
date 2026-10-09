@@ -1,0 +1,185 @@
+<?php
+/* Copyright (C) 2026		Nicolas SILOBRE				<contact@ns-info.fr>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * \file    nsdtools/css/nsdtools.css.php
+ * \ingroup nsdtools
+ * \brief   Styles of the module Nsdtools (loaded on all pages)
+ */
+
+if (!defined('NOREQUIRESOC')) {
+	define('NOREQUIRESOC', '1');
+}
+if (!defined('NOCSRFCHECK')) {
+	define('NOCSRFCHECK', 1);
+}
+if (!defined('NOTOKENRENEWAL')) {
+	define('NOTOKENRENEWAL', 1);
+}
+if (!defined('NOLOGIN')) {
+	define('NOLOGIN', 1);
+}
+if (!defined('NOREQUIREHTML')) {
+	define('NOREQUIREHTML', 1);
+}
+if (!defined('NOREQUIREAJAX')) {
+	define('NOREQUIREAJAX', '1');
+}
+
+// Load Dolibarr environment
+$res = 0;
+// Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
+if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) {
+	$res = @include $_SERVER["CONTEXT_DOCUMENT_ROOT"]."/main.inc.php";
+}
+// Try main.inc.php into web root detected using web root calculated from SCRIPT_FILENAME
+$tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME'];
+$tmp2 = realpath(__FILE__);
+$i = strlen($tmp) - 1;
+$j = strlen($tmp2) - 1;
+while ($i > 0 && $j > 0 && isset($tmp[$i]) && isset($tmp2[$j]) && $tmp[$i] == $tmp2[$j]) {
+	$i--;
+	$j--;
+}
+if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/main.inc.php")) {
+	$res = @include substr($tmp, 0, ($i + 1))."/main.inc.php";
+}
+if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/../main.inc.php")) {
+	$res = @include substr($tmp, 0, ($i + 1))."/../main.inc.php";
+}
+// Try main.inc.php using relative path
+if (!$res && file_exists("../../main.inc.php")) {
+	$res = @include "../../main.inc.php";
+}
+if (!$res && file_exists("../../../main.inc.php")) {
+	$res = @include "../../../main.inc.php";
+}
+if (!$res) {
+	die("Include of main fails");
+}
+
+// Define css type
+top_httphead('text/css');
+// Important: Following code is to avoid page request by browser and PHP CPU at each Dolibarr page access.
+if (empty($dolibarr_nocache)) {
+	header('Cache-Control: max-age=10800, public, must-revalidate');
+} else {
+	header('Cache-Control: no-cache');
+}
+
+?>
+
+/* Object picto (img/object_nsdtools.png is a large image): size it like the standard pictos */
+img[src$="/nsdtools/img/object_nsdtools.png"] {
+	width: 16px;
+	height: 16px;
+	object-fit: contain;
+}
+img.pictotitle[src$="/nsdtools/img/object_nsdtools.png"] {
+	width: 32px;
+	height: 32px;
+}
+div.photoref img[src$="/nsdtools/img/object_nsdtools.png"] {
+	width: 48px;
+	height: 48px;
+}
+/* Breadcrumb module: the picto is output without spacing class, add the space between the logo and the ref */
+.breadCrumb img[src$="/nsdtools/img/object_nsdtools.png"] {
+	margin-right: 4px;
+}
+/* Box of the module on the modules page (Setup > Modules): keep the size given by Dolibarr */
+.info-box-icon img[src$="/nsdtools/img/object_nsdtools.png"] {
+	width: auto;
+	height: auto;
+}
+
+/* Column of the line numbers with the checkboxes (deletion of several lines) : checkboxes of the lines aligned with the "check all" one */
+#tablelines .nsdtools-colnum {
+	text-align: left !important;
+	white-space: nowrap;
+	width: 1%;
+}
+#tablelines .nsdtools-colnum input.nsdtools-check {
+	margin: 0 6px 0 0;
+	vertical-align: middle;
+}
+/* Part after the checkbox (bin in the header, number of the line) : same width, so that the numbers are under the bin */
+#tablelines .nsdtools-colnum .nsdtools-col2 {
+	display: inline-block;
+	min-width: 20px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+<?php if (getDolGlobalInt('NSDTOOLS_STICKYBUTTONS')) { ?>
+/* Action buttons of all the cards of Dolibarr kept at the bottom of the screen while scrolling (general option of the module) */
+div.tabsAction {
+	position: sticky;
+	bottom: 0;
+	z-index: 20;
+	margin-bottom: 0;
+	padding: 8px 0 4px 0;
+	background-color: var(--colorbackbody, #fff);
+	border-top: 1px solid var(--colortopbordertitle1, #ddd);
+	box-shadow: 0 -3px 6px rgba(0, 0, 0, 0.08);
+}
+<?php } ?>
+
+<?php if (getDolGlobalInt('NSDTOOLS_STICKYHEADER')) { ?>
+/* Row of column titles of the table of lines of all the cards kept at the top of the screen while scrolling (general option of the module) */
+/* The block around the table scrolls horizontally (overflow) : sticky works only if this block does not scroll */
+div.div-table-responsive-no-min:has(> #tablelines), div.div-table-responsive:has(> #tablelines) {
+	overflow: visible;
+}
+/* Under the top menu of the theme, itself sticky (height 50px) unless THEME_STICKY_TOPMENU is disabled ; under it in the stacking order */
+#tablelines tr.liste_titre:first-child > th, #tablelines tr.liste_titre:first-child > td {
+	position: sticky;
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky tabs (js/nsdtools.js.php) */
+	z-index: 15;
+	background-color: var(--colorbacktitle1, #f0f0f0);
+	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
+}
+<?php } ?>
+
+<?php if (getDolGlobalInt('NSDTOOLS_STICKYTABS')) { ?>
+/* First block of tabs of the cards kept at the top of the screen, under the top menu of the theme (general option of the module ;
+   class added by js/nsdtools.js.php) */
+div.tabs.nsdtools-stickytabs {
+	position: sticky;
+	top: <?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px;
+	z-index: 16;
+	margin-top: 0;
+	padding-top: 10px;
+	background-color: var(--colorbackbody, #fff);
+}
+<?php } ?>
+
+<?php if (getDolGlobalInt('NSDTOOLS_STICKYLISTHEADER')) { ?>
+/* Lists of objects : row of column titles kept at the top of the screen while scrolling (general option of the module). The row of
+   search fields, printed before the titles, is not sticky : it goes away with the scroll. The block around the table scrolls
+   horizontally (overflow, with a rule of the theme more specific) : sticky works only if this block does not scroll. */
+div.div-table-responsive:has(> table.liste), div.div-table-responsive-no-min:has(> table.liste) {
+	overflow: visible !important;
+}
+table.liste tr.liste_titre > th, table.liste tr.liste_titre > td {
+	position: sticky;
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky tabs (js/nsdtools.js.php) */
+	z-index: 15;
+	background-color: var(--colorbacktitle1, #f0f0f0);
+	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
+}
+<?php } ?>

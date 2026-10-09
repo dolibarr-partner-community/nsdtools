@@ -1,0 +1,1129 @@
+<?php
+/* Copyright (C) 2023		Laurent Destailleur			<eldy@users.sourceforge.net>
+ * Copyright (C) 2026		Nicolas Silobre				<contact@ns-info.fr>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * \file    nsdtools/class/actions_nsdtools.class.php
+ * \ingroup nsdtools
+ * \brief   Hooks of module Nsdtools.
+ *
+ * Cards of the customer proposals / orders / invoices and supplier proposals / orders / invoices (see nsdtoolsObjects()),
+ * each one with its own options of the setup (NSDTOOLS_<KEY>_...), labels and colors of the buttons common to all the objects :
+ * - button to hide / show the descriptions of the product lines for this object only. The choice is stored in the hidden
+ *   extrafield nsdtools_hidedesc of the object. When it is set, the options PRODUIT_DESC_IN_FORM /
+ *   PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE ("ViewProductDescInFormAbility", setup of products) are forced to 0 for the
+ *   current page only : the description is then shown in the tooltip of the product. PDF documents are not changed.
+ *   While the descriptions are hidden, the buttons Validate, Clone and Delete are disabled (and the actions refused).
+ * - when the descriptions are hidden on a draft object, the columns after the description enabled in the setup (VAT, unit
+ *   prices, quantity, unit, discount, buying price) become input fields, saved all together by one button (one updateline()
+ *   per modified line, as when a line is modified on the card).
+ */
+
+require_once DOL_DOCUMENT_ROOT.'/core/class/commonhookactions.class.php';
+dol_include_once('/nsdtools/lib/nsdtools.lib.php');
+
+/**
+ * Class ActionsNsdtools
+ */
+class ActionsNsdtools extends CommonHookActions
+{
+	/**
+	 * @var DoliDB Database handler.
+	 */
+	public $db;
+
+	/**
+	 * @var string Error code (or message)
+	 */
+	public $error = '';
+
+	/**
+	 * @var string[] Errors
+	 */
+	public $errors = array();
+
+	/**
+	 * @var mixed[] Hook results. Propagated to $hookmanager->resArray for later reuse
+	 */
+	public $results = array();
+
+	/**
+	 * @var ?string String displayed by executeHook() immediately after return
+	 */
+	public $resprints;
+
+	/**
+	 * @var int		Priority of hook (50 is used if value is not defined)
+	 */
+	public $priority;
+
+	/**
+	 * Fields of the lines that can be modified : suffix of the option of the setup (NSDTOOLS_<KEY>_<suffix>), class of the
+	 * column of the line (objectline_view.tpl.php), label of the column (for the error messages), append : input field added
+	 * at the end of the cell (instead of replacing its content)
+	 *
+	 * @var array<string,array{const:string,class:string,label:string,append?:bool}>
+	 */
+	public static $editfields = array(
+		'label' => array('const' => 'EDITLABEL', 'class' => 'linecoldescription', 'label' => 'Label', 'append' => true),
+		'vat' => array('const' => 'EDITVAT', 'class' => 'linecolvat', 'label' => 'VAT'),
+		'puht' => array('const' => 'EDITPUHT', 'class' => 'linecoluht', 'label' => 'PriceUHT'),
+		'puttc' => array('const' => 'EDITPUTTC', 'class' => 'linecoluttc', 'label' => 'PriceUTTC'),
+		'qty' => array('const' => 'EDITQTY', 'class' => 'linecolqty', 'label' => 'Qty'),
+		'unit' => array('const' => 'EDITUNIT', 'class' => 'linecoluseunit', 'label' => 'Unit'),
+		'discount' => array('const' => 'EDITDISCOUNT', 'class' => 'linecoldiscount', 'label' => 'ReductionShort'),
+		'buyprice' => array('const' => 'EDITBUYPRICE', 'class' => 'linecolmargin1', 'label' => 'BuyingPrice'),
+	);
+
+	/**
+	 * Actions of the cards refused while the descriptions are hidden (buttons Validate, Clone, Delete)
+	 *
+	 * @var string[]
+	 */
+	public static $blockedactions = array('validate', 'confirm_validate', 'valid', 'confirm_valid', 'clone', 'confirm_clone', 'delete', 'confirm_delete', 'ask_deleteinvoice', 'confirm_deleteinvoice');
+
+	/**
+	 * @var int|null Value of PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE before it is forced to 0 by doActions()
+	 */
+	private $descinform = null;
+
+
+	/**
+	 * Constructor
+	 *
+	 *  @param	DoliDB	$db      Database handler
+	 */
+	public function __construct($db)
+	{
+		$this->db = $db;
+	}
+
+	/**
+	 * Object of the card managed by the module : module of the object enabled, context of the card, button to hide the
+	 * descriptions enabled for the object, or deletion of several lines enabled (general option)
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
+	 * @param	CommonObject		$object			Object of the card
+	 * @return	array<string,mixed>|null			Definition of the object (see nsdtoolsObjects()), null if not managed
+	 */
+	private function getManagedObject($parameters, $object)
+	{
+		if (!is_object($object) || empty($object->id) || empty($object->element)) {
+			return null;
+		}
+		$objects = nsdtoolsObjects();
+		if (empty($objects[$object->element])) {
+			return null;
+		}
+		$obj = $objects[$object->element];
+		if (!isModEnabled($obj['module']) || !in_array($obj['context'], explode(':', $parameters['context']))) {
+			return null;
+		}
+		if (!$this->isHideDescEnabled($obj) && !getDolGlobalInt('NSDTOOLS_DELETELINES')) {
+			return null;
+		}
+
+		return $obj;
+	}
+
+	/**
+	 * Return if the user can modify the object (one of the permissions of the object is enough)
+	 *
+	 * @param	array<string,mixed>	$obj	Definition of the object
+	 * @return	bool
+	 */
+	private function canModify($obj)
+	{
+		global $user;
+
+		foreach ($obj['rights'] as $right) {
+			if (call_user_func_array(array($user, 'hasRight'), $right)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Return if the object is a draft (also an object back to draft by the button Modify)
+	 *
+	 * @param	CommonObject	$object		Object
+	 * @return	bool
+	 */
+	private function isDraft($object)
+	{
+		$status = isset($object->status) ? $object->status : $object->statut;
+
+		return ((int) $status == 0);
+	}
+
+	/**
+	 * Return if the button to hide the descriptions of the lines is enabled for the object (option of the object)
+	 *
+	 * @param	array<string,mixed>	$obj	Definition of the object
+	 * @return	bool
+	 */
+	private function isHideDescEnabled($obj)
+	{
+		return (bool) getDolGlobalInt('NSDTOOLS_'.$obj['key'].'_HIDEDESC');
+	}
+
+	/**
+	 * Return if the descriptions of the lines are hidden for this object (option of the object enabled and choice of the object)
+	 *
+	 * @param	array<string,mixed>	$obj		Definition of the object
+	 * @param	CommonObject		$object		Object
+	 * @return	bool
+	 */
+	private function isDescHidden($obj, $object)
+	{
+		return $this->isHideDescEnabled($obj) && !empty($object->array_options['options_nsdtools_hidedesc']);
+	}
+
+	/**
+	 * Fields of the lines that can be modified : options of the setup of the object enabled and fields available
+	 * (unit : units of products used, buying price : customer document, margins module and permission to modify the margins)
+	 *
+	 * @param	array<string,mixed>	$obj	Definition of the object
+	 * @return	string[]					Codes of the fields (keys of $editfields)
+	 */
+	private function getEditFields($obj)
+	{
+		global $user;
+
+		$fields = array();
+		if (!in_array('edit', $obj['features'])) {
+			return $fields;		// Input of the lines not available on this object
+		}
+		foreach (self::$editfields as $code => $field) {
+			if (!getDolGlobalInt('NSDTOOLS_'.$obj['key'].'_'.$field['const'])) {
+				continue;
+			}
+			if ($code == 'label' && empty($obj['haslabel'])) {
+				continue;	// Label not saved by updateline() of this object
+			}
+			if ($code == 'unit' && !getDolGlobalString('PRODUCT_USE_UNITS')) {
+				continue;
+			}
+			if ($code == 'buyprice' && (!$obj['customer'] || !isModEnabled('margin') || !$user->hasRight('margins', 'creer'))) {
+				continue;
+			}
+			$fields[] = $code;
+		}
+
+		return $fields;
+	}
+
+	/**
+	 * Return if the lines can be modified all together : a field enabled, descriptions hidden, draft object
+	 * (not a situation invoice) and permission to modify the object
+	 *
+	 * @param	array<string,mixed>	$obj		Definition of the object
+	 * @param	CommonObject		$object		Object
+	 * @return	bool
+	 */
+	private function canEditLines($obj, $object)
+	{
+		return count($this->getEditFields($obj)) > 0 && $this->isDescHidden($obj, $object) && $this->isDraft($object)
+			&& empty($object->situation_cycle_ref) && $this->canModify($obj);
+	}
+
+	/**
+	 * Return if the lines can be deleted all together (whatever the display of the descriptions) : general option of the setup, draft object
+	 * (not a situation invoice) and permission to modify the object
+	 *
+	 * @param	array<string,mixed>	$obj		Definition of the object
+	 * @param	CommonObject		$object		Object
+	 * @return	bool
+	 */
+	private function canDeleteLines($obj, $object)
+	{
+		return getDolGlobalInt('NSDTOOLS_DELETELINES') && in_array('delete', $obj['features']) && $this->isDraft($object)
+			&& empty($object->situation_cycle_ref) && $this->canModify($obj);
+	}
+
+	/**
+	 * Delete a line with the method deleteLine() of the object (the parameters differ for each object).
+	 * The method of Dolibarr recalculates the totals of the object.
+	 *
+	 * @param	CommonObject	$object		Object
+	 * @param	int				$lineid		Id of the line
+	 * @return	int							<0 if KO, >0 if OK
+	 */
+	private function deleteObjectLine($object, $lineid)
+	{
+		global $user;
+
+		switch ($object->element) {
+			case 'commande':
+			case 'shipping':
+				return $object->deleteLine($user, $lineid);
+			case 'reception':
+			case 'facturerec':
+			case 'invoice_supplier_rec':
+				// No method deleteLine() : deletion of the line object (draft checked by canDeleteLines())
+				foreach ($object->lines as $line) {
+					if ((int) $line->id == (int) $lineid) {
+						return $line->delete($user);
+					}
+				}
+				return -1;
+		}
+
+		return $object->deleteLine($lineid);
+	}
+
+	/**
+	 * Regenerate the document of the object, as when a line is modified on the card
+	 *
+	 * @param	CommonObject	$object		Object
+	 * @return	void
+	 */
+	private function regenerateDocument($object)
+	{
+		global $conf, $langs, $hidedetails, $hidedesc, $hideref;
+
+		// Templates of invoices : no document (no method generateDocument())
+		if (getDolGlobalString('MAIN_DISABLE_PDF_AUTOUPDATE') || empty($object->model_pdf) || !method_exists($object, 'generateDocument')) {
+			return;
+		}
+		if ($object->fetch($object->id) > 0) {
+			$object->fetch_thirdparty();
+		}
+		$outputlangs = $langs;
+		if (getDolGlobalInt('MAIN_MULTILANGS') && !empty($object->thirdparty->default_lang)) {
+			$outputlangs = new Translate('', $conf);
+			$outputlangs->setDefaultLang($object->thirdparty->default_lang);
+		}
+		$object->generateDocument($object->model_pdf, $outputlangs, (int) $hidedetails, (int) $hidedesc, (int) $hideref);
+	}
+
+	/**
+	 * Delete the lines of the object checked in the column of the line numbers, then recalculate the object, all or nothing
+	 *
+	 * @param	array<string,mixed>	$obj		Definition of the object
+	 * @param	CommonObject		$object		Object
+	 * @return	void
+	 */
+	private function deleteLines($obj, $object)
+	{
+		global $langs;
+
+		$ids = array();
+		foreach ($object->lines as $line) {
+			$ids[(int) $line->id] = (int) $line->id;
+		}
+		$todelete = array();
+		foreach (GETPOST('nsdtools_lineids', 'array') as $lineid) {
+			if (isset($ids[(int) $lineid])) {
+				$todelete[(int) $lineid] = (int) $lineid;	// Only lines of this object
+			}
+		}
+		if (empty($todelete)) {
+			setEventMessages($langs->trans('NsdtoolsNoLineSelected'), null, 'warnings');
+			return;
+		}
+
+		$error = 0;
+		$this->db->begin();
+		foreach ($todelete as $lineid) {
+			if ($this->deleteObjectLine($object, $lineid) < 0) {
+				$error++;
+				break;
+			}
+		}
+		// Totals of the object recalculated once all the lines are deleted (objects with amounts)
+		if (!$error && $obj['recalc'] && $object->fetch($object->id) > 0 && $object->update_price(1) < 0) {
+			$error++;
+		}
+		if ($error) {
+			$this->db->rollback();
+			setEventMessages($langs->trans('NsdtoolsErrorLinesNotDeleted'), array_merge(array($object->error), (array) $object->errors), 'errors');
+			return;
+		}
+		$this->db->commit();
+		setEventMessages($langs->trans($obj['recalc'] ? 'NsdtoolsLinesDeleted' : 'NsdtoolsLinesDeletedNoRecalc', count($todelete)), null, 'mesgs');
+
+		$this->regenerateDocument($object);
+	}
+
+	/**
+	 * Lines of the object that can be modified : products / services, not discounts, not option or special lines
+	 *
+	 * @param	CommonObject	$object		Object
+	 * @return	array<int,CommonObjectLine>	Lines by id
+	 */
+	private function getEditLines($object)
+	{
+		$lines = array();
+		foreach ($object->lines as $line) {
+			// Lines of supplier invoice templates : unit price loaded in pu_ht only (subprice set by the card when printed)
+			if (!isset($line->subprice) && isset($line->pu_ht)) {
+				$line->subprice = $line->pu_ht;
+			}
+			if (in_array((int) $line->product_type, array(0, 1)) && (((int) $line->info_bits & 2) != 2) && empty($line->special_code)) {
+				$lines[(int) $line->id] = $line;
+			}
+		}
+
+		return $lines;
+	}
+
+	/**
+	 * VAT rate of a line as a value of the list of VAT rates ("20" or "20 (CODE)", "*" for NPR)
+	 *
+	 * @param	CommonObjectLine	$line	Line
+	 * @return	string
+	 */
+	private function getLineVat($line)
+	{
+		return price2num($line->tva_tx).(!empty($line->vat_src_code) ? ' ('.$line->vat_src_code.')' : '').(((int) $line->info_bits & 1) ? '*' : '');
+	}
+
+	/**
+	 * VAT rate of the list of VAT rates split into rate, code and NPR flag, to compare two values
+	 *
+	 * @param	string	$value	Value ("20", "20*", "20 (CODE)", "20* (CODE)")
+	 * @return	string
+	 */
+	private function normalizeVat($value)
+	{
+		$reg = array();
+		$code = preg_match('/\((.*)\)/', $value, $reg) ? $reg[1] : '';
+		$rate = price2num(trim(preg_replace('/\s*\(.*\)/', '', str_replace('*', '', $value))));
+
+		return $rate.'|'.$code.'|'.(strpos($value, '*') !== false ? 1 : 0);
+	}
+
+	/**
+	 * Unit price including tax of a line, as shown in the column of the line
+	 *
+	 * @param	CommonObjectLine	$line	Line
+	 * @return	float
+	 */
+	private function getLinePuTtc($line)
+	{
+		$upinctax = isset($line->pu_ttc) ? $line->pu_ttc : null;
+		if (getDolGlobalInt('MAIN_UNIT_PRICE_WITH_TAX_IS_FOR_ALL_TAXES') && (float) $line->qty) {
+			$upinctax = price2num($line->total_ttc / (float) $line->qty, 'MU');
+		}
+
+		return (float) (isset($upinctax) ? $upinctax : $line->subprice);
+	}
+
+	/**
+	 * Values of the input fields of a line, as shown in the form (an unchanged value keeps the value of the line)
+	 *
+	 * @param	CommonObjectLine	$line	Line
+	 * @return	array<string,string>		Value by code of field
+	 */
+	private function getLineValues($line)
+	{
+		return array(
+			'vat' => $this->getLineVat($line),
+			'puht' => price($line->subprice, 0, '', 0),
+			'puttc' => price($this->getLinePuTtc($line), 0, '', 0),
+			'qty' => price($line->qty, 0, '', 0, 0),
+			'unit' => (string) ((int) $line->fk_unit),
+			'discount' => price($line->remise_percent, 0, '', 0, 0),
+			'buyprice' => price(isset($line->pa_ht) ? $line->pa_ht : 0, 0, '', 0),
+			// Custom label of the line, else label of the product (as shown on the line)
+			'label' => (string) (!empty($line->label) ? $line->label : (isset($line->product_label) ? $line->product_label : '')),
+		);
+	}
+
+	/**
+	 * Seller and buyer of the object (customer document : our company sells, supplier document : the thirdparty sells)
+	 *
+	 * @param	array<string,mixed>	$obj		Definition of the object
+	 * @param	CommonObject		$object		Object
+	 * @return	array{0:Societe,1:Societe}		Seller, buyer
+	 */
+	private function getSellerBuyer($obj, $object)
+	{
+		global $mysoc;
+
+		if (empty($object->thirdparty) && method_exists($object, 'fetch_thirdparty')) {
+			$object->fetch_thirdparty();
+		}
+
+		return $obj['customer'] ? array($mysoc, $object->thirdparty) : array($object->thirdparty, $mysoc);
+	}
+
+	/**
+	 * HTML of the input field of a field of a line
+	 *
+	 * @param	array<string,mixed>	$obj		Definition of the object
+	 * @param	string				$code		Code of the field
+	 * @param	CommonObjectLine	$line		Line
+	 * @param	string				$value		Value of the field
+	 * @param	CommonObject		$object		Object
+	 * @return	string
+	 */
+	private function getFieldInput($obj, $code, $line, $value, $object)
+	{
+		$name = 'nsdtools_'.$code.'['.((int) $line->id).']';
+		if ($code == 'vat') {
+			list($seller, $buyer) = $this->getSellerBuyer($obj, $object);
+			$form = new Form($this->db);
+			$html = $form->load_tva($name, $line->tva_tx.($line->vat_src_code ? ' ('.$line->vat_src_code.')' : ''), $seller, $buyer, 0, $line->info_bits, $line->product_type, false, 1, ($obj['customer'] ? 1 : 2));
+			if (strpos($html, ' selected') === false) {
+				// Rate of the line no more in the list : kept as first choice, so that the line is not modified without intent
+				$html = preg_replace('/(<select[^>]*>)/', '$1<option value="'.dol_escape_htmltag($value).'" selected>'.vatrate(str_replace('*', '', preg_replace('/\s*\(.*\)/', '', $value)), true, $line->info_bits).'</option>', $html, 1);
+			}
+			return $html;
+		}
+		if ($code == 'unit') {
+			// Id without brackets (used by the combobox), name of the posted array set after
+			$htmlid = 'nsdtools_'.$code.'_'.((int) $line->id);
+			$form = new Form($this->db);
+			return str_replace('name="'.$htmlid.'"', 'name="'.$name.'"', $form->selectUnits($line->fk_unit, $htmlid, 1));
+		}
+
+		if ($code == 'label') {
+			global $langs;
+			return '<div class="nsdtools-label"><input type="text" class="flat minwidth300 maxwidth500 widthcentpercentminusx" maxlength="255" name="'.$name.'" value="'.dol_escape_htmltag($value).'" placeholder="'.dol_escape_htmltag($langs->trans('Label')).'"></div>';
+		}
+
+		return '<input type="text" class="flat right '.($code == 'discount' ? 'width40' : 'width75').'" name="'.$name.'" value="'.dol_escape_htmltag($value).'">';
+	}
+
+	/**
+	 * Check the minimum price of the product of a line of a customer document (same check as the card of the proposal)
+	 *
+	 * @param	CommonObjectLine	$line			Line
+	 * @param	float				$pu				Unit price
+	 * @param	string				$pricebase		'HT' or 'TTC'
+	 * @param	float				$remisepercent	Discount
+	 * @param	CommonObject		$object			Object
+	 * @return	string								Error message, '' if OK
+	 */
+	private function checkPriceMin($line, $pu, $pricebase, $remisepercent, $object)
+	{
+		global $conf, $langs, $user;
+
+		$mustrespect = ((getDolGlobalString('MAIN_USE_ADVANCED_PERMS') && !$user->hasRight('produit', 'ignore_price_min_advance')) || !getDolGlobalString('MAIN_USE_ADVANCED_PERMS'));
+		if (!$mustrespect || empty($line->fk_product)) {
+			return '';
+		}
+		require_once DOL_DOCUMENT_ROOT.'/product/class/product.class.php';
+		$product = new Product($this->db);
+		if ($product->fetch($line->fk_product) <= 0) {
+			return '';
+		}
+		$multiprices = ((getDolGlobalString('PRODUIT_MULTIPRICES') || getDolGlobalString('PRODUIT_CUSTOMER_PRICES_AND_MULTIPRICES')) && !empty($object->thirdparty->price_level));
+		if ($pricebase == 'HT') {
+			$pricemin = $multiprices ? $product->multiprices_min[$object->thirdparty->price_level] : $product->price_min;
+			if ($pricemin && ($pu * (1 - $remisepercent / 100)) < (float) price2num($pricemin)) {
+				return $langs->trans('CantBeLessThanMinPrice', price(price2num($pricemin, 'MU'), 0, $langs, 0, 0, -1, $conf->currency));
+			}
+		} else {
+			$pricemin = $multiprices ? $product->multiprices_min_ttc[$object->thirdparty->price_level] : $product->price_min_ttc;
+			if ($pricemin && ($pu * (1 - $remisepercent / 100)) < (float) price2num($pricemin)) {
+				return $langs->trans('CantBeLessThanMinPriceInclTax', price(price2num($pricemin, 'MU'), 0, $langs, 0, 0, -1, $conf->currency));
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Update a line with the method updateline() of the object (the parameters differ for each object)
+	 *
+	 * @param	CommonObject		$object		Object
+	 * @param	CommonObjectLine	$line		Line (current values)
+	 * @param	array<string,mixed>	$v			New values : pu, qty, remise, vat, lt1, lt2, pricebase, info_bits, fournprice, buyprice, unit, pudevise, label
+	 * @return	int								<0 if KO, >=0 if OK
+	 */
+	private function updateObjectLine($object, $line, $v)
+	{
+		$id = (int) $line->id;
+		$desc = isset($line->desc) ? $line->desc : (isset($line->description) ? $line->description : '');
+		$label = $v['label'];
+		$refext = isset($line->ref_ext) ? $line->ref_ext : '';
+		$refsupplier = !empty($line->ref_supplier) ? $line->ref_supplier : (isset($line->ref_fourn) ? $line->ref_fourn : '');
+
+		switch ($object->element) {
+			case 'propal':
+				return $object->updateline($id, $v['pu'], $v['qty'], $v['remise'], $v['vat'], $v['lt1'], $v['lt2'], $desc, $v['pricebase'], $v['info_bits'], $line->special_code, $line->fk_parent_line, 0, $v['fournprice'], $v['buyprice'], $label, $line->product_type, $line->date_start, $line->date_end, array(), $v['unit'], $v['pudevise'], 0, $line->rang);
+			case 'commande':
+				return $object->updateline($id, $desc, $v['pu'], $v['qty'], $v['remise'], $v['vat'], $v['lt1'], $v['lt2'], $v['pricebase'], $v['info_bits'], $line->date_start, $line->date_end, $line->product_type, $line->fk_parent_line, 0, $v['fournprice'], $v['buyprice'], $label, $line->special_code, array(), $v['unit'], $v['pudevise'], 0, $refext, $line->rang);
+			case 'facture':
+				return $object->updateline($id, $desc, $v['pu'], $v['qty'], $v['remise'], $line->date_start, $line->date_end, $v['vat'], $v['lt1'], $v['lt2'], $v['pricebase'], $v['info_bits'], $line->product_type, $line->fk_parent_line, 0, $v['fournprice'], $v['buyprice'], $label, $line->special_code, array(), (isset($line->situation_percent) ? $line->situation_percent : 100), $v['unit'], $v['pudevise'], 0, $refext, $line->rang);
+			case 'supplier_proposal':
+				return $object->updateline($id, $v['pu'], $v['qty'], $v['remise'], $v['vat'], $v['lt1'], $v['lt2'], $desc, $v['pricebase'], $v['info_bits'], $line->special_code, $line->fk_parent_line, 0, $v['fournprice'], $v['buyprice'], $label, $line->product_type, array(), $refsupplier, $v['unit'], $v['pudevise']);
+			case 'order_supplier':
+				return $object->updateline($id, $desc, $v['pu'], $v['qty'], $v['remise'], $v['vat'], $v['lt1'], $v['lt2'], $v['pricebase'], $v['info_bits'], $line->product_type, 0, $line->date_start, $line->date_end, array(), $v['unit'], $v['pudevise'], $refsupplier);
+			case 'facturerec':
+				// Price excluding or including tax given in its own parameter ; values of the line passed again (else cleared)
+				return $object->updateline($id, $desc, ($v['pricebase'] == 'HT' ? $v['pu'] : 0), $v['qty'], $v['vat'], $v['lt1'], $v['lt2'], (int) $line->fk_product, $v['remise'], $v['pricebase'], $v['info_bits'], (int) (isset($line->fk_remise_except) ? $line->fk_remise_except : 0), ($v['pricebase'] == 'TTC' ? $v['pu'] : 0), $line->product_type, $line->rang, $line->special_code, $label, $v['unit'], $v['pudevise'], 0, (isset($line->date_start_fill) ? $line->date_start_fill : 0), (isset($line->date_end_fill) ? $line->date_end_fill : 0), $v['fournprice'], $v['buyprice'], (int) $line->fk_parent_line);
+			case 'invoice_supplier_rec':
+				// FactureFournisseurRec::updateline() of Dolibarr 22 saves the line only if $this->status is "suspended", and
+				// this property is never loaded : set for the call only. Supplier reference of the line in ref_supplier.
+				$status = $object->status;
+				$object->status = FactureFournisseurRec::STATUS_SUSPENDED;
+				$result = $object->updateline($id, (int) $line->fk_product, $refsupplier, $label, $desc, ($v['pricebase'] == 'HT' ? $v['pu'] : 0), $v['qty'], $v['remise'], $v['vat'], $v['lt1'], $v['lt2'], $v['pricebase'], $line->product_type, (int) $line->date_start, (int) $line->date_end, $v['info_bits'], $line->special_code, $line->rang, $v['unit'], $v['pudevise'], ($v['pricebase'] == 'TTC' ? $v['pu'] : 0));
+				$object->status = $status;
+				return $result;
+			case 'invoice_supplier':
+				return $object->updateline($id, $desc, $v['pu'], $v['vat'], $v['lt1'], $v['lt2'], $v['qty'], (int) $line->fk_product, $v['pricebase'], $v['info_bits'], $line->product_type, $v['remise'], 0, $line->date_start, $line->date_end, array(), $v['unit'], $v['pudevise'], $refsupplier, $line->rang);
+		}
+
+		return -1;
+	}
+
+	/**
+	 * Save the fields of the lines posted by the form of the card (only the modified lines), all or nothing
+	 *
+	 * @param	array<string,mixed>	$obj		Definition of the object
+	 * @param	CommonObject		$object		Object
+	 * @return	void
+	 */
+	private function saveLines($obj, $object)
+	{
+		global $langs;
+
+		$fields = $this->getEditFields($obj);
+		$lines = $this->getEditLines($object);
+		list($seller, $buyer) = $this->getSellerBuyer($obj, $object);
+		$posted = array();
+		foreach ($fields as $code) {
+			$posted[$code] = GETPOST('nsdtools_'.$code, 'array');
+		}
+		$numeric = array('puht', 'puttc', 'qty', 'discount', 'buyprice');
+
+		$toupdate = array();
+		$errors = array();
+		foreach ($lines as $lineid => $line) {
+			$init = $this->getLineValues($line);
+			$values = array();
+			foreach ($fields as $code) {
+				if (!isset($posted[$code][$lineid])) {
+					continue;
+				}
+				$value = trim((string) $posted[$code][$lineid]);
+				$fieldlabel = $langs->transnoentitiesnoconv(self::$editfields[$code]['label']);
+				if (in_array($code, $numeric)) {
+					$num = price2num($value, ($code == 'qty' ? 'MS' : 'MU'));
+					if ($code == 'discount' && $value === '') {
+						$num = 0;
+					}
+					// price2num() returns '0' for a text : only digits, signs, separators and spaces are allowed
+					$isnumber = (bool) preg_match('/^[-+]?[0-9.,\s\x{00A0}\x{202F}\']*[0-9][0-9.,\s\x{00A0}\x{202F}\']*$/u', $value);
+					if (($value === '' && $code != 'discount') || ($value !== '' && !$isnumber) || !is_numeric($num)) {
+						$errors[] = $langs->trans('NsdtoolsErrorBadValue', (int) $line->rang, $fieldlabel);
+						continue;
+					}
+					if ($code == 'discount' && ((float) $num < 0 || (float) $num > 100)) {
+						$errors[] = $langs->trans('NsdtoolsErrorBadValue', (int) $line->rang, $fieldlabel);
+						continue;
+					}
+					// Supplier orders : a quantity 0 would be saved 1 by CommandeFournisseur::updateline()
+					if ($code == 'qty' && $object->element == 'order_supplier' && (float) $num == 0) {
+						$errors[] = $langs->trans('NsdtoolsErrorQtyZero', (int) $line->rang);
+						continue;
+					}
+					if ((float) $num != (float) price2num($init[$code], ($code == 'qty' ? 'MS' : 'MU'))) {
+						$values[$code] = (float) $num;
+					}
+				} elseif ($code == 'unit') {
+					$unit = max(0, (int) $value);	// -1 : empty choice
+					if ($unit != (int) $init[$code]) {
+						$values[$code] = ($unit > 0 ? $unit : null);
+					}
+				} elseif ($code == 'label') {
+					if ($value !== trim($init[$code])) {
+						$values[$code] = dol_trunc($value, 255, 'right', 'UTF-8', 1);
+					}
+				} elseif ($code == 'vat') {
+					if ($value === '') {
+						$errors[] = $langs->trans('NsdtoolsErrorBadValue', (int) $line->rang, $fieldlabel);
+						continue;
+					}
+					if ($this->normalizeVat($value) != $this->normalizeVat($init[$code])) {
+						$values[$code] = $value;
+					}
+				}
+			}
+			if (empty($values)) {
+				continue;
+			}
+
+			// Values of the line, replaced by the modified fields
+			$v = array(
+				'qty' => isset($values['qty']) ? $values['qty'] : (float) $line->qty,
+				'remise' => isset($values['discount']) ? $values['discount'] : (float) $line->remise_percent,
+				'info_bits' => (int) $line->info_bits,
+				'vat' => $line->tva_tx.(!empty($line->vat_src_code) ? ' ('.$line->vat_src_code.')' : ''),
+				'lt1' => $line->localtax1_tx,
+				'lt2' => $line->localtax2_tx,
+				'pu' => (float) $line->subprice,
+				'pricebase' => 'HT',
+				'pudevise' => (float) $line->multicurrency_subprice,
+				'fournprice' => isset($line->fk_fournprice) ? (int) $line->fk_fournprice : 0,
+				'buyprice' => isset($line->pa_ht) ? $line->pa_ht : 0,
+				'unit' => array_key_exists('unit', $values) ? $values['unit'] : $line->fk_unit,
+				'label' => isset($values['label']) ? $values['label'] : (isset($line->label) ? $line->label : ''),
+			);
+			if (isset($values['vat'])) {
+				$v['info_bits'] = ($v['info_bits'] & ~1) | (strpos($values['vat'], '*') !== false ? 1 : 0);
+				$v['vat'] = str_replace('*', '', $values['vat']);
+				$v['lt1'] = get_localtax($v['vat'], 1, $buyer, $seller);
+				$v['lt2'] = get_localtax($v['vat'], 2, $buyer, $seller);
+			}
+			// Unit price : excluding tax if modified, else including tax if modified, else the price of the line
+			if (isset($values['puht'])) {
+				$v['pu'] = $values['puht'];
+				$v['pudevise'] = 0;		// Recalculated from the unit price
+			} elseif (isset($values['puttc'])) {
+				$v['pu'] = $values['puttc'];
+				$v['pricebase'] = 'TTC';
+				$v['pudevise'] = 0;
+			}
+			if ($obj['customer'] && (isset($values['puht']) || isset($values['puttc']) || isset($values['discount']))) {
+				$msg = $this->checkPriceMin($line, $v['pu'], $v['pricebase'], $v['remise'], $object);
+				if ($msg) {
+					$errors[] = $langs->trans('NsdtoolsLineNb', (int) $line->rang).' : '.$msg;
+					continue;
+				}
+			}
+			if (isset($values['buyprice'])) {
+				$v['fournprice'] = 0;	// Price typed : no more linked to a supplier price
+				$v['buyprice'] = $values['buyprice'];
+			}
+
+			$toupdate[$lineid] = $v;
+		}
+
+		if (!empty($errors)) {
+			setEventMessages($langs->trans('NsdtoolsErrorNothingSaved'), $errors, 'errors');
+			return;
+		}
+		if (empty($toupdate)) {
+			setEventMessages($langs->trans('NsdtoolsNoLineChanged'), null, 'warnings');
+			return;
+		}
+
+		$error = 0;
+		$this->db->begin();
+		foreach ($toupdate as $lineid => $v) {
+			if ($this->updateObjectLine($object, $lines[$lineid], $v) < 0) {
+				$error++;
+				break;
+			}
+		}
+		if ($error) {
+			$this->db->rollback();
+			setEventMessages($object->error, $object->errors, 'errors');
+			return;
+		}
+		$this->db->commit();
+		setEventMessages($langs->trans('NsdtoolsLinesSaved', count($toupdate)), null, 'mesgs');
+
+		// Back to the normal display of the object after the save (option of the setup)
+		if (getDolGlobalInt('NSDTOOLS_'.$obj['key'].'_SAVELINES_NORMAL')) {
+			$object->array_options['options_nsdtools_hidedesc'] = 0;
+			if ($object->updateExtraField('nsdtools_hidedesc') < 0) {
+				setEventMessages($object->error, $object->errors, 'errors');
+			}
+		}
+
+		// Document regenerated as when a line is modified on the card
+		$this->regenerateDocument($object);
+	}
+
+	/**
+	 * Print the button of the card with the label and the color of the setup of the module
+	 * (empty label : translated label, empty color : color of the theme)
+	 *
+	 * @param	string	$prefix		Prefix of the common options of the setup (NSDTOOLS_HIDEDESC, NSDTOOLS_SHOWDESC, NSDTOOLS_SAVELINES)
+	 * @param	string	$langkey	Key of the default label (tooltip : same key with suffix Tooltip)
+	 * @param	string	$url		Url of the button
+	 * @param	bool	$perm		User can use the button
+	 * @param	string	$id			Id of the button
+	 * @param	string	$icon		Font Awesome icon shown before the label (fa-eye...), '' for none
+	 * @return	void
+	 */
+	private function printButton($prefix, $langkey, $url, $perm, $id = '', $icon = '')
+	{
+		global $langs;
+
+		$label = getDolGlobalString($prefix.'_LABEL') !== '' ? getDolGlobalString($prefix.'_LABEL') : $langs->trans($langkey);
+		$params = array();
+		if ($perm && getDolGlobalString($prefix.'_COLOR') !== '') {
+			require_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
+			$color = colorArrayToHex(explode(',', getDolGlobalString($prefix.'_COLOR')), '');
+			if ($color !== '') {
+				$textcolor = colorIsLight($color) ? '000000' : 'ffffff';
+				$params['attr'] = array('style' => 'background-color: #'.$color.' !important; border-color: #'.$color.' !important; color: #'.$textcolor.' !important;');
+			}
+		}
+
+		$text = ($icon ? '<span class="fa '.$icon.' paddingright"></span>' : '').dol_escape_htmltag($label);
+		print dolGetButtonAction($langs->trans($langkey.'Tooltip'), $text, 'default', $url, $id, $perm, $params);
+	}
+
+	/**
+	 * Actions of the card : hide / show the descriptions of the lines, save the lines, refuse validate / clone / delete
+	 * while the descriptions are hidden, then force the display options for this page
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
+	 * @param	CommonObject		$object			Object of the card
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0 (Dolibarr code continues)
+	 */
+	public function doActions($parameters, &$object, &$action, $hookmanager)
+	{
+		global $conf, $langs;
+
+		$obj = $this->getManagedObject($parameters, $object);
+		if (!$obj) {
+			return 0;
+		}
+		$url = $_SERVER['PHP_SELF'].'?id='.((int) $object->id);
+
+		if ($action == 'nsdtools_hidedesc' || $action == 'nsdtools_showdesc') {
+			// Hide : only on a draft object ; show (normal display) : always possible
+			if (!$this->isHideDescEnabled($obj) || !$this->canModify($obj) || ($action == 'nsdtools_hidedesc' && !$this->isDraft($object))) {
+				accessforbidden();
+			}
+			if (GETPOST('token', 'alpha') !== currentToken()) {
+				$langs->load('errors');
+				setEventMessages($langs->trans('ErrorBadValueForParameter', 'token', 'token'), null, 'errors');
+			} else {
+				// Extrafield created if the module of the object was enabled after the module
+				nsdtoolsCreateExtrafield($this->db, $obj['table']);
+				$object->array_options['options_nsdtools_hidedesc'] = ($action == 'nsdtools_hidedesc' ? 1 : 0);
+				if ($object->updateExtraField('nsdtools_hidedesc') < 0) {
+					setEventMessages($object->error, $object->errors, 'errors');
+				}
+			}
+			header('Location: '.$url);
+			exit;
+		}
+
+		if ($action == 'nsdtools_savelines') {
+			if (!$this->canEditLines($obj, $object)) {
+				accessforbidden();
+			}
+			$langs->loadLangs(array('nsdtools@nsdtools', 'products', 'margins'));
+			if (GETPOST('token', 'alpha') !== currentToken()) {
+				$langs->load('errors');
+				setEventMessages($langs->trans('ErrorBadValueForParameter', 'token', 'token'), null, 'errors');
+			} else {
+				$this->saveLines($obj, $object);
+			}
+			header('Location: '.$url);
+			exit;
+		}
+
+		if ($action == 'nsdtools_deletelines') {
+			if (!$this->canDeleteLines($obj, $object)) {
+				accessforbidden();
+			}
+			$langs->load('nsdtools@nsdtools');
+			if (GETPOST('token', 'alpha') !== currentToken()) {
+				$langs->load('errors');
+				setEventMessages($langs->trans('ErrorBadValueForParameter', 'token', 'token'), null, 'errors');
+			} else {
+				$this->deleteLines($obj, $object);
+			}
+			header('Location: '.$url);
+			exit;
+		}
+
+		// Descriptions hidden : add of lines refused (the form is not shown, see formAddObjectLine())
+		if ($this->isDescHidden($obj, $object) && $action == 'addline') {
+			$langs->load('nsdtools@nsdtools');
+			setEventMessages($langs->trans('NsdtoolsAddLineRefusedDescHidden'), null, 'warnings');
+			$action = '';
+		}
+
+		// Descriptions hidden : validate, clone and delete refused (back to the normal display first)
+		if ($this->isDescHidden($obj, $object) && in_array($action, self::$blockedactions)) {
+			$langs->load('nsdtools@nsdtools');
+			setEventMessages($langs->trans('NsdtoolsActionRefusedDescHidden'), null, 'warnings');
+			$action = '';
+		}
+
+		// Descriptions hidden for this object : options of the setup of products forced to 0 for this page only
+		$this->descinform = getDolGlobalInt('PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE');
+		if ($this->isDescHidden($obj, $object)) {
+			$conf->global->PRODUIT_DESC_IN_FORM = 0;
+			$conf->global->PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE = 0;
+		}
+
+		return 0;
+	}
+
+	/**
+	 * Form to add a line of the card : not shown while the descriptions are hidden
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
+	 * @param	CommonObject		$object			Object of the card
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									1 to replace the form of Dolibarr (nothing shown), 0 otherwise
+	 */
+	public function formAddObjectLine($parameters, &$object, &$action, $hookmanager)
+	{
+		$obj = $this->getManagedObject($parameters, $object);
+		if (!$obj || !$this->isDescHidden($obj, $object)) {
+			return 0;
+		}
+
+		return 1;
+	}
+
+	/**
+	 * Buttons of the card : "Hide the descriptions of the lines" / "Normal display", "Save the lines" (with the input
+	 * fields of the lines) ; buttons Validate, Clone and Delete disabled while the descriptions are hidden
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
+	 * @param	CommonObject		$object			Object of the card
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0 (buttons of Dolibarr are also shown)
+	 */
+	public function addMoreActionsButtons($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs;
+
+		$obj = $this->getManagedObject($parameters, $object);
+		if (!$obj || ($obj['buttons'] == 'footer' && empty($parameters['nsdtoolsfooter']))) {
+			return 0;
+		}
+
+		if (empty($object->lines) || $action == 'editline') {
+			return 0;
+		}
+
+		$langs->load('nsdtools@nsdtools');
+		$url = $_SERVER['PHP_SELF'].'?id='.((int) $object->id).'&token='.newToken();
+		$perm = $this->canModify($obj);
+
+		// Fields of the lines modifiable all together : input fields in the columns of the lines, saved by one button
+		if ($this->canEditLines($obj, $object)) {
+			$inputs = array();
+			$fields = $this->getEditFields($obj);
+			foreach ($this->getEditLines($object) as $lineid => $line) {
+				$values = $this->getLineValues($line);
+				foreach ($fields as $code) {
+					$inputs[$lineid][self::$editfields[$code]['class']] = $this->getFieldInput($obj, $code, $line, $values[$code], $object);
+				}
+			}
+			if (!empty($inputs)) {
+				print '<form id="nsdtools_linesform" method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'?id='.((int) $object->id).'" class="hideobject" style="display: none;">';
+				print '<input type="hidden" name="token" value="'.newToken().'">';
+				print '<input type="hidden" name="action" value="nsdtools_savelines">';
+				print '</form>';
+				$this->printButton('NSDTOOLS_SAVELINES', 'NsdtoolsSaveLines', '#', true, 'nsdtools_savelines_btn', 'fa-save');
+				print '<script>
+$(document).ready(function() {
+	if (window.nsdtoolsLinesDone) {
+		return;		// Already done (hook called twice)
+	}
+	window.nsdtoolsLinesDone = true;
+	var nsdtoolsinputs = '.json_encode($inputs).';
+	var nsdtoolsappend = '.json_encode(array_keys(array_filter(array_column(self::$editfields, 'append', 'class')))).';
+	$.each(nsdtoolsinputs, function(lineid, cells) {
+		$.each(cells, function(cellclass, html) {
+			var cell = $("#row-" + lineid + " td." + cellclass);
+			if (cell.length) {
+				if (nsdtoolsappend.indexOf(cellclass) >= 0) {
+					cell.append(html);
+				} else {
+					cell.html(html);
+				}
+				cell.find("input, select").attr("form", "nsdtools_linesform").addClass("nsdtools-input");
+			}
+		});
+	});
+	$("#nsdtools_savelines_btn").on("click", function(e) {
+		e.preventDefault();
+		$("#nsdtools_linesform").submit();
+	});
+	$(document).on("keydown", "input.nsdtools-input", function(e) {
+		if (e.key === "Enter") {
+			e.preventDefault();
+			$("#nsdtools_linesform").submit();
+		}
+	});
+});
+</script>';
+			}
+		}
+
+		// Lines deletable all together : first column with the number and a checkbox, button Delete in its header
+		if ($this->canDeleteLines($obj, $object) && $action != 'selectlines') {
+			print '<form id="nsdtools_delform" method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'?id='.((int) $object->id).'" class="hideobject" style="display: none;">';
+			print '<input type="hidden" name="token" value="'.newToken().'">';
+			print '<input type="hidden" name="action" value="nsdtools_deletelines">';
+			print '</form>';
+			$headhtml = '<input type="checkbox" id="nsdtools_checkall" class="nsdtools-check" title="'.dol_escape_htmltag($langs->trans('NsdtoolsCheckAll')).'">'
+				.'<span class="nsdtools-col2"><a href="#" id="nsdtools_dellines_btn" class="nsdtools-dellines" title="'.dol_escape_htmltag($langs->trans('NsdtoolsDeleteLinesTooltip')).'">'.img_picto('', 'delete').'</a></span>';
+			print '<script>
+$(document).ready(function() {
+	var table = $("#tablelines");
+	if (!table.length || table.data("nsdtoolsdelinit")) {
+		return;		// No table of lines, or already done (hook called twice)
+	}
+	table.data("nsdtoolsdelinit", 1);
+	var headhtml = '.json_encode($headhtml).';
+	var confirmmsg = '.json_encode($langs->transnoentitiesnoconv('NsdtoolsConfirmDeleteLines')).';
+	var nonemsg = '.json_encode($langs->transnoentitiesnoconv('NsdtoolsNoLineSelected')).';
+	var hasnum = table.find("tr.liste_titre:first .linecolnum").length > 0;
+	var num = 0;
+	// Each cell : checkbox, then a part of fixed width (bin in the header, number of the line in the lines), so that the
+	// checkboxes are aligned and the numbers are under the bin
+	table.find("> thead > tr, > tbody > tr, > tr").each(function() {
+		var tr = $(this);
+		var lineid = (tr.attr("id") || "").match(/^row-(\d+)$/);
+		var ishead = (tr.is(".liste_titre") && !tr.data("nsdtoolsdone") && !table.data("nsdtoolshead"));
+		var check = "";
+		if (ishead) {
+			table.data("nsdtoolshead", 1);
+		} else if (lineid) {
+			num++;
+			check = "<input type=\"checkbox\" class=\"nsdtools-linecheck nsdtools-check\" name=\"nsdtools_lineids[]\" value=\"" + lineid[1] + "\" form=\"nsdtools_delform\">";
+		}
+		if (hasnum) {
+			var cell = tr.children(".linecolnum:first");
+			if (cell.length && ishead) {
+				cell.removeClass("center").addClass("nowraponall nsdtools-colnum").html(headhtml);
+			} else if (cell.length && lineid) {
+				cell.removeClass("center").addClass("nowraponall nsdtools-colnum");
+				cell.wrapInner("<span class=\"nsdtools-col2\"></span>").prepend(check);
+			}
+		} else {
+			var tag = tr.children("th").length ? "th" : "td";
+			var html = ishead ? headhtml : (lineid ? check + "<span class=\"nsdtools-col2 opacitymedium\">" + num + "</span>" : "");
+			tr.prepend("<" + tag + " class=\"nowraponall nsdtools-colnum\">" + html + "</" + tag + ">");
+		}
+		tr.data("nsdtoolsdone", 1);
+	});
+	// Bin shown only if a line is checked (its place is kept so that the numbers stay aligned under it)
+	var nsdtoolsShowBin = function() {
+		var nb = $("input.nsdtools-linecheck:checked").length;
+		$("#nsdtools_dellines_btn").css("visibility", nb ? "visible" : "hidden");
+		$("#nsdtools_checkall").prop("checked", nb > 0 && nb == $("input.nsdtools-linecheck").length);
+	};
+	$("#nsdtools_checkall").on("change", function() {
+		$("input.nsdtools-linecheck").prop("checked", $(this).prop("checked"));
+		nsdtoolsShowBin();
+	});
+	$(document).on("change", "input.nsdtools-linecheck", nsdtoolsShowBin);
+	nsdtoolsShowBin();
+	$("#nsdtools_dellines_btn").on("click", function(e) {
+		e.preventDefault();
+		var nb = $("input.nsdtools-linecheck:checked").length;
+		if (!nb) {
+			alert(nonemsg);
+			return false;
+		}
+		if (confirm(confirmmsg.replace("%s", nb))) {
+			$("#nsdtools_delform").submit();
+		}
+		return false;
+	});
+});
+</script>';
+		}
+
+		if ($this->isDescHidden($obj, $object)) {
+			// Buttons Validate, Clone and Delete of Dolibarr (printed after this hook) disabled
+			print '<script>
+$(document).ready(function() {
+	var nsdtoolsmsg = '.json_encode($langs->transnoentitiesnoconv('NsdtoolsActionRefusedDescHidden')).';
+	$(".tabsAction a").filter(function() {
+		var href = $(this).attr("href") || "";
+		var url = $(this).attr("data-confirm-url") || "";
+		return /[?&]action=(validate|valid|clone|delete|ask_deleteinvoice)(&|$)/.test(href) || /[?&]action=(validate|valid|clone|delete|confirm_validate|confirm_valid|confirm_clone|confirm_delete|ask_deleteinvoice|confirm_deleteinvoice)(&|$)/.test(url);
+	}).each(function() {
+		$(this).off("click").removeClass("butAction butActionDelete butActionConfirm").addClass("butActionRefused classfortooltip")
+			.removeAttr("data-confirm-url").attr("href", "#").attr("title", nsdtoolsmsg)
+			.on("click", function(e) { e.preventDefault(); e.stopImmediatePropagation(); return false; });
+	});
+});
+</script>';
+			$this->printButton('NSDTOOLS_SHOWDESC', 'NsdtoolsShowLinesDesc', $url.'&action=nsdtools_showdesc', $perm, '', 'fa-eye');
+		} elseif ($this->isHideDescEnabled($obj) && $this->isDraft($object) && ($this->descinform === null ? getDolGlobalInt('PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE') : $this->descinform)) {
+			// Button only on a draft object and if the descriptions are shown in the lines (setup of products)
+			$this->printButton('NSDTOOLS_HIDEDESC', 'NsdtoolsHideLinesDesc', $url.'&action=nsdtools_hidedesc', $perm, '', 'fa-eye-slash');
+		}
+
+		return 0;
+	}
+
+	/**
+	 * End of the page : buttons of the cards without the hook addMoreActionsButtons (supplier invoice templates), printed
+	 * here then moved by javascript into the block of action buttons ; form to add a line hidden while the descriptions are
+	 * hidden (the hook formAddObjectLine of this card does not replace the form)
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
+	 * @param	?CommonObject		$object			Not given by printCommonFooter() : object of the card read in the globals
+	 * @param	?string				$action			Not given by printCommonFooter() : action read in the globals
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0 (footer of Dolibarr also printed)
+	 */
+	public function printCommonFooter($parameters, &$object, &$action, $hookmanager)
+	{
+		$card = (isset($GLOBALS['object']) && is_object($GLOBALS['object'])) ? $GLOBALS['object'] : null;
+		$cardaction = isset($GLOBALS['action']) ? (string) $GLOBALS['action'] : '';
+		$obj = $this->getManagedObject($parameters, $card);
+		if (!$obj || $obj['buttons'] != 'footer') {
+			return 0;
+		}
+
+		$parameters['nsdtoolsfooter'] = 1;
+		ob_start();
+		$this->addMoreActionsButtons($parameters, $card, $cardaction, $hookmanager);
+		$html = ob_get_clean();
+		if ($this->isDescHidden($obj, $card)) {
+			// Form to add a line : rows from the title of the form to the end of the table of lines
+			$html .= '<script>
+$(document).ready(function() {
+	var nsdtoolsadd = $("#tablelines tr.liste_titre_add_").first();
+	if (!nsdtoolsadd.length) {
+		nsdtoolsadd = $("#tablelines tr.liste_titre_create").first();
+	}
+	nsdtoolsadd.nextAll().addBack().hide();
+});
+</script>';
+		}
+		if ($html === '') {
+			return 0;
+		}
+
+		print '<div id="nsdtools_footerbuttons" class="hideobject" style="display: none;">'.$html.'</div>';
+		print '<script>
+$(document).ready(function() {
+	var nsdtoolsbuttons = $("#nsdtools_footerbuttons");
+	var nsdtoolstabs = $("div.tabsAction").first();
+	if (nsdtoolstabs.length) {
+		nsdtoolstabs.prepend(nsdtoolsbuttons.children());
+	}
+	nsdtoolsbuttons.remove();
+});
+</script>';
+
+		return 0;
+	}
+
+}
