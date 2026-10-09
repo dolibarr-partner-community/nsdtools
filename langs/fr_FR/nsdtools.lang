@@ -1,0 +1,129 @@
+# Copyright (C) 2026 Nicolas Silobre <contact@ns-info.fr>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Generic
+#
+
+# Module label 'ModuleNsdtoolsName'
+ModuleNsdtoolsName=Outils pour Dolibarr
+# Module description 'ModuleNsdtoolsDesc'
+ModuleNsdtoolsDesc=Outils pour Dolibarr
+NsdtoolsDescription=Outils pour Dolibarr
+
+#
+# Admin page
+#
+NsdtoolsSetup=Outils pour Dolibarr - Réglages
+Settings=Réglages
+About=À propos
+NsdtoolsAbout=Outils pour Dolibarr - A propos
+NsdtoolsArea=Outils pour Dolibarr
+NsdtoolsErrorNsinfoRequired=Le framework NSINFO est obligatoire : le module « NS INFO » (nsinfo) doit être installé et activé avant d'activer le module « Outils pour Dolibarr ».
+
+# Objects (tabs of the setup)
+NsdtoolsTabCustomer=Clients
+NsdtoolsTabSupplier=Fournisseurs
+NsdtoolsObjPropal=Propositions commerciales
+NsdtoolsObjCommande=Commandes
+NsdtoolsObjFacture=Factures
+NsdtoolsObjSupplierProposal=Demandes de prix
+NsdtoolsObjOrderSupplier=Commandes
+NsdtoolsObjInvoiceSupplier=Factures
+NsdtoolsObjShipping=Expéditions
+NsdtoolsObjFactureRec=Modèles de factures
+NsdtoolsObjReception=Réceptions
+NsdtoolsObjInvoiceSupplierRec=Modèles de factures
+
+# General options (tab Settings)
+NSDTOOLS_GENERAL=Options générales (tous les objets)
+NSDTOOLS_DELETELINES=Suppression groupée des lignes
+NSDTOOLS_DELETELINES_Tooltip=Sur un document au statut brouillon (ou repassé en modification), que les descriptions soient masquées ou non, ajoute en première colonne des lignes le numéro de ligne et une case à cocher, avec dans l'en-tête de cette colonne une case pour tout cocher et une corbeille (affichée dès qu'une ligne est cochée) qui supprime les lignes cochées après confirmation, puis recalcule le document. Tout ou rien. Droit nécessaire : créer / modifier le document.
+NSDTOOLS_STICKYBUTTONS=Boutons d'action toujours visibles en bas de page
+NSDTOOLS_STICKYBUTTONS_Tooltip=Sur toutes les fiches de Dolibarr (tiers, produits, documents, projets…), quel que soit leur statut, la barre des boutons d'action reste visible en bas de l'écran pendant le défilement de la page. Après un changement de cette option, recharger les pages avec Ctrl + F5.
+NSDTOOLS_STICKYHEADER=Titres des colonnes des lignes toujours visibles en haut de page
+NSDTOOLS_STICKYHEADER_Tooltip=Sur toutes les fiches de Dolibarr qui affichent un tableau de lignes (propositions, commandes, factures, expéditions…), la ligne de titres des colonnes reste visible en haut de l'écran pendant le défilement des lignes. Le tableau des lignes ne défile plus horizontalement sur les petits écrans. Après un changement de cette option, recharger les pages avec Ctrl + F5.
+NSDTOOLS_STICKYTABS=Onglets des fiches toujours visibles en haut de page
+NSDTOOLS_STICKYTABS_Tooltip=Sur toutes les fiches de Dolibarr, la barre des onglets (Fiche, Contacts, Documents…) reste visible en haut de l'écran, sous le menu, pendant le défilement de la page. Avec l'option des titres de colonnes, les titres restent affichés sous les onglets. Après un changement de cette option, recharger les pages avec Ctrl + F5.
+NSDTOOLS_STICKYLISTHEADER=Listes : titres des colonnes toujours visibles en haut de page
+NSDTOOLS_STICKYLISTHEADER_Tooltip=Dans toutes les listes de Dolibarr (propositions, commandes, factures, tiers, produits…), la ligne de titres des colonnes reste visible en haut de l'écran pendant le défilement ; la zone de recherche, au-dessus des titres, disparaît avec le défilement. La liste ne défile plus horizontalement sur les petits écrans. Après un changement de cette option, recharger les pages avec Ctrl + F5.
+
+# Buttons of the cards (tab Settings, common to all the objects)
+NSDTOOLS_BUTTONS=Boutons des fiches (communs à tous les objets)
+NSDTOOLS_HIDEDESC_LABEL=Libellé du bouton « Masquer les descriptions des lignes »
+NSDTOOLS_HIDEDESC_LABEL_Tooltip=Texte affiché sur le bouton. Vide : « Masquer les descriptions des lignes » (traduit dans la langue de l'utilisateur).
+NSDTOOLS_HIDEDESC_COLOR=Couleur du bouton « Masquer les descriptions des lignes »
+NSDTOOLS_HIDEDESC_COLOR_Tooltip=Couleur de fond du bouton (le texte s'affiche en noir ou en blanc selon la couleur choisie). « Valeur par défaut » : couleur standard des boutons du thème.
+NSDTOOLS_SHOWDESC_LABEL=Libellé du bouton « Affichage normal »
+NSDTOOLS_SHOWDESC_LABEL_Tooltip=Texte affiché sur le bouton quand les descriptions sont masquées. Vide : « Affichage normal » (traduit dans la langue de l'utilisateur).
+NSDTOOLS_SHOWDESC_COLOR=Couleur du bouton « Affichage normal »
+NSDTOOLS_SHOWDESC_COLOR_Tooltip=Couleur de fond du bouton (le texte s'affiche en noir ou en blanc selon la couleur choisie). « Valeur par défaut » : couleur standard des boutons du thème.
+NSDTOOLS_SAVELINES_LABEL=Libellé du bouton « Enregistrer les lignes »
+NSDTOOLS_SAVELINES_LABEL_Tooltip=Un seul bouton enregistre en une fois tous les champs modifiés des lignes (la touche Entrée dans un champ fait de même). Vide : « Enregistrer les lignes » (traduit dans la langue de l'utilisateur).
+NSDTOOLS_SAVELINES_COLOR=Couleur du bouton « Enregistrer les lignes »
+NSDTOOLS_SAVELINES_COLOR_Tooltip=Couleur de fond du bouton (le texte s'affiche en noir ou en blanc selon la couleur choisie). « Valeur par défaut » : couleur standard des boutons du thème.
+
+# Tabs Customers / Suppliers : table of the options by document
+NsdtoolsMatrixHelp=Une ligne par option, une colonne par document. Cliquer sur un interrupteur pour modifier l'option d'un document, ou dans la colonne « Tous » pour la modifier sur tous les documents (interrupteur pâle : option activée sur une partie des documents). « — » : option sans objet pour ce document.
+NsdtoolsMatrixSection1=Bouton « Masquer les descriptions des lignes »
+NsdtoolsMatrixSection2=Champs des lignes modifiables quand les descriptions sont masquées (brouillon)
+NsdtoolsAll=Tous
+NsdtoolsAllEnabled=Activée sur tous les documents (cliquer pour la désactiver partout)
+NsdtoolsAllDisabled=Désactivée sur tous les documents (cliquer pour l'activer partout)
+NsdtoolsMixed=Activée sur une partie des documents (cliquer pour l'activer partout)
+NsdtoolsNotAvailable=Option sans objet pour ce document (ou fonction non utilisée : unités des produits, module Marges)
+NsdtoolsNoObjectEnabled=Aucun module de ces documents n'est activé.
+
+# Options of an object (tab of the object, %s = name of the object)
+NsdtoolsSet_HIDEDESC=Activer le bouton « Masquer les descriptions des lignes »
+NsdtoolsSet_HIDEDESC_Tooltip=Ajoute sur la fiche d'un document au statut brouillon (ou repassé en modification) un bouton qui masque, pour ce document seulement, les descriptions des lignes de produits / services : elles restent visibles dans l'info-bulle du produit, comme lorsque l'option « Afficher les descriptions de produits dans les lignes d'articles » des réglages des produits est désactivée. Le bouton n'apparaît que si cette option est activée. Tant que les descriptions sont masquées, les boutons Valider, Cloner et Supprimer sont désactivés. Les documents PDF ne sont pas modifiés.
+NsdtoolsSet_EDITLABEL=Libellé de la ligne
+NsdtoolsSet_EDITLABEL_Tooltip=Champ de saisie sous le produit, dans la colonne Description : libellé personnalisé de la ligne (par défaut, le libellé du produit). Vide : le libellé du produit est utilisé. Les descriptions ne sont pas modifiées.
+NsdtoolsSet_EDITVAT=Taux de TVA
+NsdtoolsSet_EDITPUHT=Prix unitaire HT
+NsdtoolsSet_EDITPUTTC=Prix unitaire TTC
+NsdtoolsSet_EDITPUTTC_Tooltip=Si la colonne est affichée sur le document. Si le prix HT et le prix TTC d'une même ligne sont modifiés, c'est le prix HT qui est pris en compte.
+NsdtoolsSet_EDITQTY=Quantité
+NsdtoolsSet_EDITUNIT=Unité
+NsdtoolsSet_EDITUNIT_Tooltip=Uniquement si les unités sont utilisées sur les produits (réglages des produits).
+NsdtoolsSet_EDITDISCOUNT=Remise (%)
+NsdtoolsSet_EDITBUYPRICE=Prix d'achat
+NsdtoolsSet_EDITBUYPRICE_Tooltip=Uniquement si le module Marges est activé et pour les utilisateurs autorisés à modifier les marges. Un prix d'achat saisi n'est plus lié à un prix fournisseur.
+NsdtoolsSet_SAVELINES_NORMAL=« Enregistrer les lignes » repasse en « Affichage normal »
+NsdtoolsSet_SAVELINES_NORMAL_Tooltip=Après un enregistrement réussi des lignes, le document revient à l'affichage normal (descriptions des lignes affichées, champs non modifiables). Sinon, il reste en saisie.
+
+#
+# Cards of the objects
+#
+NsdtoolsHideLinesDesc=Masquer les descriptions des lignes
+NsdtoolsHideLinesDescTooltip=Masquer les descriptions des lignes de produits / services de ce document (affichées dans l'info-bulle du produit). Les documents PDF ne sont pas modifiés.
+NsdtoolsShowLinesDesc=Affichage normal
+NsdtoolsShowLinesDescTooltip=Revenir à l'affichage normal de ce document : descriptions des lignes de produits / services affichées, champs des lignes non modifiables
+NsdtoolsSaveLines=Enregistrer les lignes
+NsdtoolsSaveLinesTooltip=Enregistrer les champs modifiés des lignes de ce document
+NsdtoolsLinesSaved=Lignes enregistrées (%s ligne(s) modifiée(s))
+NsdtoolsNoLineChanged=Aucune ligne n'a été modifiée
+NsdtoolsErrorNothingSaved=Aucune modification n'a été enregistrée :
+NsdtoolsErrorBadValue=Ligne n° %s : valeur invalide pour « %s »
+NsdtoolsLineNb=Ligne n° %s
+NsdtoolsErrorQtyZero=Ligne n° %s : la quantité ne peut pas être 0 sur une commande fournisseur
+NsdtoolsAddLineRefusedDescHidden=Les descriptions des lignes sont masquées : repassez en « Affichage normal » pour ajouter des lignes
+NsdtoolsActionRefusedDescHidden=Les descriptions des lignes sont masquées : repassez en « Affichage normal » pour valider, cloner ou supprimer le document
+NsdtoolsCheckAll=Tout cocher / décocher
+NsdtoolsDeleteLinesTooltip=Supprimer les lignes cochées et recalculer le document
+NsdtoolsConfirmDeleteLines=Supprimer les %s ligne(s) cochée(s) ? Le document sera recalculé.
+NsdtoolsNoLineSelected=Aucune ligne n'est cochée
+NsdtoolsLinesDeleted=%s ligne(s) supprimée(s), document recalculé
+NsdtoolsLinesDeletedNoRecalc=%s ligne(s) supprimée(s)
+NsdtoolsErrorLinesNotDeleted=Les lignes n'ont pas été supprimées :

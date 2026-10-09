@@ -1,0 +1,129 @@
+<?php
+/* Copyright (C) 2004-2017 Laurent Destailleur  <eldy@users.sourceforge.net>
+ * Copyright (C) 2026      Nicolas Silobre      <contact@ns-info.fr>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * \file    nsdtools/admin/setup.php
+ * \ingroup nsdtools
+ * \brief   Nsdtools setup page.
+ */
+
+// Load Dolibarr environment
+$res = 0;
+// Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
+if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) $res = @include $_SERVER["CONTEXT_DOCUMENT_ROOT"]."/main.inc.php";
+// Try main.inc.php into web root detected using web root calculated from SCRIPT_FILENAME
+$tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME']; $tmp2 = realpath(__FILE__); $i = strlen($tmp) - 1; $j = strlen($tmp2) - 1;
+while ($i > 0 && $j > 0 && isset($tmp[$i]) && isset($tmp2[$j]) && $tmp[$i] == $tmp2[$j]) { $i--; $j--; }
+if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/main.inc.php")) $res = @include substr($tmp, 0, ($i + 1))."/main.inc.php";
+if (!$res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php")) $res = @include dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php";
+// Try main.inc.php using relative path
+if (!$res && file_exists("../../main.inc.php")) $res = @include "../../main.inc.php";
+if (!$res && file_exists("../../../main.inc.php")) $res = @include "../../../main.inc.php";
+if (!$res) die("Include of main fails");
+
+global $langs, $user, $conf, $db;
+
+// Libraries
+require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
+require_once DOL_DOCUMENT_ROOT.'/core/class/html.formother.class.php';
+require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
+dol_include_once('/nsdtools/lib/nsdtools.lib.php');
+dol_include_once('/nsinfo/lib/setup.lib.php');
+
+// Translations
+$langs->loadLangs(array("admin", "nsinfo@nsinfo", "nsdtools@nsdtools"));
+
+// Access control
+if (!$user->admin) accessforbidden();
+
+// Parameters
+$action = GETPOST('action', 'alpha');
+$backtopage = GETPOST('backtopage', 'alpha');
+$var = GETPOST('var', 'alpha');
+$vartxt = GETPOST('vartxt', 'alpha');
+$value = GETPOST($var, 'alpha');
+$valuetxt = GETPOST($vartxt, 'alpha');
+$varcolor = GETPOST('varcolor', 'alpha');
+$varround = GETPOST('varround', 'alpha');
+$value = GETPOST('value', 'alpha');
+
+
+// Buttons of the cards and general options, common to all the objects (options of each object : tabs Customers and Suppliers, see objectsmatrix.inc.php)
+$arrayofparameters = array(
+	'NSDTOOLS_BUTTONS'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_BUTTONS'),
+	'TABDEB'					=> array('type' => 'tabdeb'),
+	'NSDTOOLS_HIDEDESC_LABEL'	=> array('type' => 'text', 'size' => '40', 'default' => $langs->transnoentitiesnoconv('NsdtoolsHideLinesDesc'), 'Tooltip' => 1),
+	'NSDTOOLS_HIDEDESC_COLOR'	=> array('type' => 'color', 'Tooltip' => 1),
+	'NSDTOOLS_SHOWDESC_LABEL'	=> array('type' => 'text', 'size' => '40', 'default' => $langs->transnoentitiesnoconv('NsdtoolsShowLinesDesc'), 'Tooltip' => 1),
+	'NSDTOOLS_SHOWDESC_COLOR'	=> array('type' => 'color', 'Tooltip' => 1),
+	'NSDTOOLS_SAVELINES_LABEL'	=> array('type' => 'text', 'size' => '40', 'default' => $langs->transnoentitiesnoconv('NsdtoolsSaveLines'), 'Tooltip' => 1),
+	'NSDTOOLS_SAVELINES_COLOR'	=> array('type' => 'color', 'Tooltip' => 1),
+	'TABFIN'					=> array('type' => 'tabfin'),
+	'NSDTOOLS_GENERAL'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_GENERAL'),
+	'TABDEB0'					=> array('type' => 'tabdeb'),
+	'NSDTOOLS_DELETELINES'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_STICKYBUTTONS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_STICKYHEADER'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_STICKYTABS'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_STICKYLISTHEADER'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'TABFIN0'					=> array('type' => 'tabfin'),
+);
+
+
+// Labels / colors of the buttons saved by the first versions for the proposals only : moved to the common options
+nsdtoolsMigrateButtonOptions($db);
+
+$error = 0;
+$setupnotempty = 0;
+$defaultvalue = isset($arrayofparameters[$var]['default']) ? $arrayofparameters[$var]['default'] : '';
+
+/*
+ * Actions
+ */
+
+include DOL_DOCUMENT_ROOT.'/core/actions_setmoduleoptions.inc.php';
+
+nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue, $varcolor);
+
+
+/*
+ * View
+ */
+$formother = new FormOther($db);
+$form = new Form($db);
+
+
+$page_name = "NsdtoolsSetup";
+llxHeader('', $langs->trans($page_name));
+
+// Subheader
+$linkback = '<a href="'.($backtopage ? $backtopage : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">'.$langs->trans("BackToModuleList").'</a>';
+
+print load_fiche_titre($langs->trans($page_name), $linkback, 'object_nsdtools@nsdtools');
+
+// Configuration header
+$head = nsdtoolsAdminPrepareHead();
+print dol_get_fiche_head($head, 'settings', $langs->trans("Settings"), -1, "nsdtools@nsdtools");
+
+nsinfoSetup($arrayofparameters);
+
+// Page end
+print dol_get_fiche_end();
+
+llxFooter();
+$db->close();
