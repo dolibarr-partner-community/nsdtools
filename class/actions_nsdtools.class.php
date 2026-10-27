@@ -1250,7 +1250,7 @@ $(document).ready(function() {
 	}
 
 	/**
-	 * Script of the lists : the pairs of filters of date search_xxx_start / search_xxx_end (text field of the date picker or
+	 * Script of the lists : the pairs of filters of date search_xxx_start / search_xxx_end or search_xxx_dtstart / search_xxx_dtend, with or without a final "_" (text field of the date picker or
 	 * selects day / month / year) are replaced by a chip that opens the calendar of range of the module NS INFO ; the
 	 * dates chosen are copied into the fields of the filters (kept, hidden) and the search is launched at once.
 	 *
@@ -1283,8 +1283,8 @@ jQuery(function() {
 		jQuery("#" + id + "month").val(d ? d.getMonth() + 1 : "");
 		jQuery("#" + id + "year").val(d ? d.getFullYear() : "");
 	}
-	jQuery("form input[id^=\\"search_\\"][id$=\\"_startday\\"], form select[id^=\\"search_\\"][id$=\\"_startday\\"]").each(function() {
-		var startid = this.id.replace(/day$/, ""), endid = startid.replace(/_start$/, "_end");
+	jQuery("form [id^=\\"search_\\"][id$=\\"startday\\"], form [id^=\\"search_\\"][id$=\\"start_day\\"]").each(function() {
+		var startid = this.id.replace(/day$/, ""), endid = startid.replace(/_dtstart(_?)$/, "_dtend$1").replace(/_start(_?)$/, "_end$1");
 		if (jQuery("#" + endid + "day").length === 0) { return; }
 		var form = jQuery(this).closest("form"), cell = jQuery(this).closest("td, div.divsearchfield");
 		if (cell.data("nsdtoolsrange")) { return; }

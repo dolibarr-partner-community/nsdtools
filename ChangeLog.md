@@ -2,6 +2,7 @@
 
 ## 23.2.3 - 27/10/2026
 - Réglages, option générale (activée par défaut à l'activation) « Listes : sélection des dates de début et de fin avec le calendrier NSINFO » : dans les listes de Dolibarr, les deux filtres de date « du » et « au » sont remplacés par un calendrier de plage (module NS INFO 23.8.2 ou plus) : sélection à la souris ou au doigt par glisser d'un jour à l'autre, ou un clic sur le premier jour puis un clic sur le dernier ; le filtre est appliqué aussitôt
+- Listes : les filtres de date nommés « _dtstart / _dtend » (listes générées par ModuleBuilder, comme celles de digilocplus) sont aussi remplacés par le calendrier de plage ; les filtres dont le préfixe se termine par « _ » (liste des commandes : search_dateorder_start_) sont aussi pris en compte
 
 ## 23.2.2 - 20/10/2026
 - Enregistrement des lignes : seuls les champs modifiés sont envoyés et le jeton de sécurité est aussi passé dans l'adresse ; sur un document avec beaucoup de lignes, la limite de champs de PHP (max_input_vars) faisait perdre le jeton (erreur « CSRF protection … Token not provided ») et les dernières lignes
