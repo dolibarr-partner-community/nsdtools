@@ -1201,6 +1201,12 @@ $(document).ready(function() {
 	 */
 	public function printCommonFooter($parameters, &$object, &$action, $hookmanager)
 	{
+		// Lists of Dolibarr : one calendar of range (module NS INFO) instead of the two filters of date "from" and "to"
+		if (getDolGlobalInt('NSDTOOLS_LISTRANGE') && (strpos((string) ($parameters['context'] ?? ''), 'list') !== false || strpos((string) basename($_SERVER['PHP_SELF'] ?? ''), 'list') !== false)) {
+			print $this->listRangeScript();
+			return 0;
+		}
+
 		$card = (isset($GLOBALS['object']) && is_object($GLOBALS['object'])) ? $GLOBALS['object'] : null;
 		$cardaction = isset($GLOBALS['action']) ? (string) $GLOBALS['action'] : '';
 		$obj = $this->getManagedObject($parameters, $card);
@@ -1241,6 +1247,69 @@ $(document).ready(function() {
 </script>';
 
 		return 0;
+	}
+
+	/**
+	 * Script of the lists : the pairs of filters of date search_xxx_start / search_xxx_end (text field of the date picker or
+	 * selects day / month / year) are replaced by a chip that opens the calendar of range of the module NS INFO ; the
+	 * dates chosen are copied into the fields of the filters (kept, hidden) and the search is launched at once.
+	 *
+	 * @return	string	HTML (scripts), empty if the module NS INFO is too old
+	 */
+	protected function listRangeScript()
+	{
+		global $langs;
+
+		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
+		if (!function_exists('nsinfoRangePickerLoad')) {
+			return '';
+		}
+		$langs->load('nsdtools@nsdtools');
+		$labels = array('today' => $langs->transnoentities('NsdtoolsRangeToday'), 'clear' => $langs->transnoentities('NsdtoolsRangeClear'), 'days' => $langs->transnoentities('NsdtoolsRangeDays'), 'from' => $langs->transnoentities('NsdtoolsRangeFrom'), 'to' => $langs->transnoentities('NsdtoolsRangeTo'), 'pick' => $langs->transnoentities('NsdtoolsRangePick'));
+
+		return nsinfoRangePickerLoad().'<script>
+jQuery(function() {
+	if (typeof nsinfoRangePicker === "undefined") { return; }
+	var lang = '.json_encode(str_replace('_', '-', $langs->defaultlang)).', labels = '.json_encode($labels).';
+	function pad(n) { return (n < 10 ? "0" : "") + n; }
+	function read(id) {
+		var y = jQuery("#" + id + "year").val(), m = jQuery("#" + id + "month").val(), d = jQuery("#" + id + "day").val();
+		return (y && m && d) ? y + "-" + pad(+m) + "-" + pad(+d) : "";
+	}
+	function write(id, iso) {
+		var d = iso ? new Date(iso + "T00:00:00") : null;
+		if (jQuery.fn.datepicker && jQuery("#" + id).hasClass("hasDatepicker")) { jQuery("#" + id).datepicker("setDate", d); }
+		jQuery("#" + id + "day").val(d ? d.getDate() : "");
+		jQuery("#" + id + "month").val(d ? d.getMonth() + 1 : "");
+		jQuery("#" + id + "year").val(d ? d.getFullYear() : "");
+	}
+	jQuery("form input[id^=\\"search_\\"][id$=\\"_startday\\"], form select[id^=\\"search_\\"][id$=\\"_startday\\"]").each(function() {
+		var startid = this.id.replace(/day$/, ""), endid = startid.replace(/_start$/, "_end");
+		if (jQuery("#" + endid + "day").length === 0) { return; }
+		var form = jQuery(this).closest("form"), cell = jQuery(this).closest("td, div.divsearchfield");
+		if (cell.data("nsdtoolsrange")) { return; }
+		cell.data("nsdtoolsrange", 1);
+		var chip = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip\\"></a>");
+		function text() {
+			var s = read(startid), e = read(endid);
+			if (!s && !e) { return "<span class=\\"fa fa-calendar-alt\\"></span> " + labels.pick; }
+			return "<span class=\\"fa fa-calendar-alt\\"></span> " + (s ? new Date(s + "T00:00:00").toLocaleDateString(lang) : "\\u2026") + " &rarr; " + (e ? new Date(e + "T00:00:00").toLocaleDateString(lang) : "\\u2026");
+		}
+		cell.children().hide();
+		cell.append(chip.html(text()));
+		chip.on("click", function(ev) {
+			ev.preventDefault();
+			nsinfoRangePicker(chip[0], {start: read(startid), end: read(endid), workdays: [1, 2, 3, 4, 5, 6, 7], lang: lang, labels: labels, onChange: function(s, e) {
+				write(startid, s);
+				write(endid, e);
+				chip.html(text());
+				var button = form.find("[name=button_search], [name=button_search_x]").first();
+				if (button.length) { button.trigger("click"); } else { form.trigger("submit"); }
+			}});
+		});
+	});
+});
+</script>';
 	}
 
 }

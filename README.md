@@ -3,7 +3,7 @@
 ## Informations
 
 - Numéro du module : 500000
-- Dernière mise à jour : 20/10/2026
+- Dernière mise à jour : 27/10/2026
 - Éditeur : [NSINFO](https://www.ns-info.fr)
 - Thème : Eldy Menu
 - Licence : GPLv3
@@ -11,7 +11,7 @@
 
 ### Version
 
-- Version : 23.2.2
+- Version : 23.2.3
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 19.0.0 - 24.0.x
 - NSINFO Framework : 23.7.0
@@ -52,6 +52,10 @@ Objets gérés : propositions commerciales, commandes clients, expéditions, fac
 - Ligne « Toutes les options du document », en tête du tableau : active ou désactive en un clic toutes les options d'un document (colonne « Tous » : tous les documents).
 - Documents fournisseurs : liste des TVA d'achat, taxes locales calculées avec le fournisseur comme vendeur ; pas de prix d'achat ni de contrôle du prix minimum.
 - Commandes et factures fournisseurs : Dolibarr ne gère pas le libellé de la ligne ; il est enregistré par le module et affiché sur la fiche et dans le PDF à la place du libellé du produit (module à désactiver / réactiver après la mise à jour pour l'impression PDF).
+
+### Calendrier de plage dans les listes
+
+- Option générale (onglet « Réglages »), activée par défaut à l'activation du module : dans les listes de Dolibarr (propositions, commandes, factures, etc.), les deux filtres de date « du » et « au » sont remplacés par un calendrier de plage du module NS INFO (23.8.2 ou plus) : sélection à la souris ou au doigt par glisser d'un jour à l'autre (la plage donne les bornes), ou un clic sur le premier jour puis un clic sur le dernier ; le filtre est appliqué aussitôt.
 
 ### Suppression groupée des lignes
 

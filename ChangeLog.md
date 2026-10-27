@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.2.3 - 27/10/2026
+- Réglages, option générale (activée par défaut à l'activation) « Listes : sélection des dates de début et de fin avec le calendrier NSINFO » : dans les listes de Dolibarr, les deux filtres de date « du » et « au » sont remplacés par un calendrier de plage (module NS INFO 23.8.2 ou plus) : sélection à la souris ou au doigt par glisser d'un jour à l'autre, ou un clic sur le premier jour puis un clic sur le dernier ; le filtre est appliqué aussitôt
+
 ## 23.2.2 - 20/10/2026
 - Enregistrement des lignes : seuls les champs modifiés sont envoyés et le jeton de sécurité est aussi passé dans l'adresse ; sur un document avec beaucoup de lignes, la limite de champs de PHP (max_input_vars) faisait perdre le jeton (erreur « CSRF protection … Token not provided ») et les dernières lignes
 - Enregistrement des lignes : au-delà de la limite de champs du serveur, rien n'est envoyé et un message demande d'enregistrer en plusieurs fois (au lieu d'un enregistrement partiel sans avertissement)

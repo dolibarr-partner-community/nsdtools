@@ -62,7 +62,7 @@ class modNsdtools extends DolibarrModules
 		// Define some features supported by module (triggers, login, substitutions, menus, css, etc...)
 		$this->module_parts = array(
 			'triggers' => 0,
-			'hooks' => array('propalcard', 'ordercard', 'expeditioncard', 'invoicecard', 'invoicereccard', 'supplier_proposalcard', 'ordersuppliercard', 'receptioncard', 'invoicesuppliercard', 'supplierinvoicereccard', 'pdfgeneration'),
+			'hooks' => array('main', 'propalcard', 'ordercard', 'expeditioncard', 'invoicecard', 'invoicereccard', 'supplier_proposalcard', 'ordersuppliercard', 'receptioncard', 'invoicesuppliercard', 'supplierinvoicereccard', 'pdfgeneration'),
 			'css' => array('/nsdtools/css/nsdtools.css.php'),
 			'js' => array('/nsdtools/js/nsdtools.js.php'),
 		);
@@ -86,6 +86,7 @@ class modNsdtools extends DolibarrModules
 
 		// Option enabled at activation (a disabled option is a deleted constant)
 		$this->const = array(
+			array('NSDTOOLS_LISTRANGE', 'chaine', '1', 'Lists : start and end dates chosen with the range calendar of the module NS INFO (needs NS INFO 23.8.2)', 0, 'current', 0),
 			array('NSDTOOLS_PROPAL_HIDEDESC', 'chaine', '1', 'Button to hide the descriptions of the lines on the card of a proposal', 0, 'current', 0),
 			array('NSDTOOLS_PROPAL_EDITQTY', 'chaine', '1', 'Quantities of the lines of the proposals modifiable all together when the descriptions are hidden (other fields and objects : NSDTOOLS_<KEY>_EDIT<FIELD>, disabled by default)', 0, 'current', 0),
 		);

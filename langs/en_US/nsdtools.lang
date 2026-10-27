@@ -62,6 +62,14 @@ NSDTOOLS_STICKYBREADCRUMB=Breadcrumb always visible at the top of the page
 NSDTOOLS_STICKYBREADCRUMB_Tooltip=Option shown when the module Breadcrumb is enabled: on all the pages of Dolibarr, the breadcrumb stays visible at the top of the screen, under the menu, while the page is scrolled. The tabs and the column titles always visible are placed under the breadcrumb. After a change of this option, reload the pages with Ctrl + F5.
 NSDTOOLS_STICKYLISTHEADER=Lists: column titles always visible at the top of the page
 NSDTOOLS_STICKYLISTHEADER_Tooltip=In all the lists of Dolibarr (proposals, orders, invoices, thirdparties, products…), the row of column titles stays visible at the top of the screen while scrolling; the search area, above the titles, goes away with the scroll. The list no longer scrolls horizontally on small screens. After a change of this option, reload the pages with Ctrl + F5.
+NSDTOOLS_LISTRANGE=Lists: start and end dates chosen with the NSINFO calendar
+NSDTOOLS_LISTRANGE_Tooltip=In the lists of Dolibarr, replaces the two date filters "from" and "to" (day, month, year) by a single range calendar: select with the mouse or the finger by dragging from one day to another, or click the first day then the last day; the filter is applied at once. Needs the module NS INFO in version 23.8.2 or more.
+NsdtoolsRangePick=Choose the period
+NsdtoolsRangeToday=Today
+NsdtoolsRangeClear=Clear
+NsdtoolsRangeDays=day(s)
+NsdtoolsRangeFrom=From
+NsdtoolsRangeTo=to
 
 # Buttons of the cards (tab Settings, common to all the objects)
 NSDTOOLS_BUTTONS=Buttons of the cards (common to all the objects)
