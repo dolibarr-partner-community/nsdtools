@@ -27,7 +27,9 @@
  * - group : tab of the setup ('customer' or 'supplier'), module : Dolibarr module of the object (column of the setup shown only if enabled)
  * - context : hook context of the card, class : class of the object, table : table of the extrafields
  * - rights : permissions to modify the object (one is enough), customer : customer document (sale VAT, margins, minimum price)
- * - haslabel : the method updateline() of the object saves the label of the line
+ * - haslabel : the label of the line can be modified (saved by the method updateline() of the object, or by the module if labelsql)
+ * - labelsql : label of the line not managed by Dolibarr (not saved by updateline(), not loaded by fetch_lines()) : saved in the
+ *   column label of the table of the lines by the module, loaded on the card and before the generation of the PDF
  * - features : functions of the module available on this object ('edit' : input of the lines, 'delete' : deletion of several lines)
  * - recalc : totals of the object recalculated by update_price() after a deletion of lines (objects with amounts)
  * - buttons : 'hook' (hook addMoreActionsButtons of the card) or 'footer' (card without this hook : buttons added at the end of the page)
@@ -54,16 +56,71 @@ function nsdtoolsObjects()
 		'supplier_proposal' => $doc + array('key' => 'SUPPLIER_PROPOSAL', 'group' => 'supplier', 'module' => 'supplier_proposal', 'context' => 'supplier_proposalcard', 'class' => 'SupplierProposal', 'table' => 'supplier_proposal',
 			'rights' => array(array('supplier_proposal', 'creer')), 'customer' => false, 'haslabel' => true, 'label' => 'NsdtoolsObjSupplierProposal', 'picto' => 'supplier_proposal'),
 		'order_supplier' => $doc + array('key' => 'ORDER_SUPPLIER', 'group' => 'supplier', 'module' => 'supplier_order', 'context' => 'ordersuppliercard', 'class' => 'CommandeFournisseur', 'table' => 'commande_fournisseur',
-			'rights' => array(array('fournisseur', 'commande', 'creer'), array('supplier_order', 'creer')), 'customer' => false, 'haslabel' => false, 'label' => 'NsdtoolsObjOrderSupplier', 'picto' => 'supplier_order'),
+			'rights' => array(array('fournisseur', 'commande', 'creer'), array('supplier_order', 'creer')), 'customer' => false, 'haslabel' => true, 'labelsql' => true, 'label' => 'NsdtoolsObjOrderSupplier', 'picto' => 'supplier_order'),
 		'reception' => array('key' => 'RECEPTION', 'group' => 'supplier', 'module' => 'reception', 'context' => 'receptioncard', 'class' => 'Reception', 'table' => 'reception',
 			'rights' => array(array('reception', 'creer')), 'customer' => false, 'haslabel' => false, 'label' => 'NsdtoolsObjReception', 'picto' => 'dollyrevert',
 			'features' => array('delete'), 'recalc' => false, 'buttons' => 'hook'),
 		'invoice_supplier' => $doc + array('key' => 'INVOICE_SUPPLIER', 'group' => 'supplier', 'module' => 'supplier_invoice', 'context' => 'invoicesuppliercard', 'class' => 'FactureFournisseur', 'table' => 'facture_fourn',
-			'rights' => array(array('fournisseur', 'facture', 'creer'), array('supplier_invoice', 'creer')), 'customer' => false, 'haslabel' => false, 'label' => 'NsdtoolsObjInvoiceSupplier', 'picto' => 'supplier_invoice'),
+			'rights' => array(array('fournisseur', 'facture', 'creer'), array('supplier_invoice', 'creer')), 'customer' => false, 'haslabel' => true, 'labelsql' => true, 'label' => 'NsdtoolsObjInvoiceSupplier', 'picto' => 'supplier_invoice'),
 		'invoice_supplier_rec' => array('key' => 'INVOICE_SUPPLIER_REC', 'group' => 'supplier', 'module' => 'supplier_invoice', 'context' => 'supplierinvoicereccard', 'class' => 'FactureFournisseurRec', 'table' => 'facture_fourn_rec',
 			'rights' => array(array('fournisseur', 'facture', 'creer'), array('supplier_invoice', 'creer')), 'customer' => false, 'haslabel' => true, 'label' => 'NsdtoolsObjInvoiceSupplierRec', 'picto' => 'supplier_invoice',
 			'features' => array('edit', 'delete'), 'recalc' => true, 'buttons' => 'footer'),
 	);
+}
+
+/**
+ * Return if an option of an object is enabled. Input of the lines (EDITLINES) : enabled if the option was never set (setup of
+ * the versions without this option, where the fields of the lines were enabled one by one), disabled only if set to 0.
+ *
+ * @param	array<string,mixed>	$obj		Definition of the object (see nsdtoolsObjects())
+ * @param	string				$suffix		Suffix of the option (NSDTOOLS_<KEY>_<SUFFIX>)
+ * @return	bool
+ */
+function nsdtoolsOptionEnabled($obj, $suffix)
+{
+	return (bool) (int) getDolGlobalString('NSDTOOLS_'.$obj['key'].'_'.$suffix, ($suffix == 'EDITLINES' ? '1' : '0'));
+}
+
+/**
+ * Load the labels of the lines saved by the module on an object whose label of the line is not managed by Dolibarr
+ * (labelsql, see nsdtoolsObjects()) : a non empty label replaces the label of the product on the card and in the PDF
+ *
+ * @param	DoliDB			$db			Database handler
+ * @param	CommonObject	$object		Object with its lines
+ * @return	void
+ */
+function nsdtoolsLoadLineLabels($db, $object)
+{
+	$objects = nsdtoolsObjects();
+	if (!is_object($object) || empty($object->element) || empty($objects[$object->element]['labelsql']) || empty($object->lines)
+		|| empty($object->table_element_line) || !isModEnabled($objects[$object->element]['module'])) {
+		return;
+	}
+	$ids = array();
+	foreach ($object->lines as $line) {
+		if (!empty($line->id)) {
+			$ids[] = (int) $line->id;
+		}
+	}
+	if (empty($ids)) {
+		return;
+	}
+	$labels = array();
+	$sql = "SELECT rowid, label FROM ".MAIN_DB_PREFIX.$object->table_element_line." WHERE rowid IN (".$db->sanitize(implode(',', $ids)).")";
+	$resql = $db->query($sql);
+	if ($resql) {
+		while ($objp = $db->fetch_object($resql)) {
+			if ((string) $objp->label !== '') {
+				$labels[(int) $objp->rowid] = $objp->label;
+			}
+		}
+		$db->free($resql);
+	}
+	foreach ($object->lines as $line) {
+		if (isset($labels[(int) $line->id])) {
+			$line->label = $labels[(int) $line->id];
+		}
+	}
 }
 
 /**

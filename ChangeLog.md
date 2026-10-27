@@ -1,5 +1,28 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.2.2 - 20/10/2026
+- Enregistrement des lignes : seuls les champs modifiés sont envoyés et le jeton de sécurité est aussi passé dans l'adresse ; sur un document avec beaucoup de lignes, la limite de champs de PHP (max_input_vars) faisait perdre le jeton (erreur « CSRF protection … Token not provided ») et les dernières lignes
+- Enregistrement des lignes : au-delà de la limite de champs du serveur, rien n'est envoyé et un message demande d'enregistrer en plusieurs fois (au lieu d'un enregistrement partiel sans avertissement)
+- Bouton « Masquer les descriptions des lignes » renommé « Activer la modification en masse » (libellé par défaut), avec une icône crayon au lieu de l'œil barré ; un libellé personnalisé saisi dans les réglages reste prioritaire
+- Bouton « Masquer les descriptions des lignes » affiché sur les documents brouillons quel que soit le réglage « Visualiser les descriptions des produits dans les formulaires » des produits (il n'apparaissait pas quand cette option était désactivée, ce qui empêchait aussi la modification des lignes)
+
+## 23.2.1 - 19/10/2026
+- Option générale « Fil d'Ariane toujours visible en haut de page », proposée quand le module Breadcrumb (fil d'Ariane) est actif : le fil d'Ariane reste visible en haut de l'écran, sous le menu ; les onglets et les titres des colonnes toujours visibles se placent dessous ; recharger les pages avec Ctrl + F5
+- Réglages : après « Valeur par défaut », les libellés et couleurs des boutons affichent la valeur réellement utilisée (libellé standard traduit, couleur des boutons du thème) au lieu d'un champ vide et d'une couleur noire
+
+## 23.2.0 - 16/10/2026
+- Onglets Clients / Fournisseurs : interrupteur « Activer la modification des lignes » par document, en tête des champs modifiables (activé par défaut, les champs cochés sont conservés quand il est désactivé)
+- Onglets Clients / Fournisseurs : ligne « Toutes les options du document » en tête du tableau, pour activer ou désactiver en un clic toutes les options d'un document (ou de tous les documents avec la colonne « Tous »)
+- Commandes et factures fournisseurs : libellé de la ligne modifiable ; Dolibarr ne gérant pas ce libellé, il est enregistré par le module et affiché sur la fiche et dans le PDF à la place du libellé du produit
+- Documents fournisseurs (demandes de prix, commandes, factures et modèles de factures) : champ « Réf. produit fournisseur » modifiable
+- Après la mise à jour, désactiver puis réactiver le module (impression du libellé dans les PDF)
+
+## 23.1.1 - 16/10/2026
+- Compatibilité : Dolibarr 19 à 24, PHP 7.4 à 8.3
+- Option générale « Suppression groupée des lignes sans confirmation » : la corbeille supprime directement les lignes cochées
+- Suppression groupée sur les expéditions et réceptions : le message de confirmation n'annonce plus de recalcul du document
+- Réglages : le bouton « Valeur par défaut » des libellés de boutons vide le libellé, qui reste ainsi traduit dans la langue de chaque utilisateur
+
 ## 23.1.0 - 09/10/2026
 - Réglages : onglets « Clients » et « Fournisseurs » présentés en tableau (une ligne par option, une colonne par document), avec une colonne « Tous » pour modifier une option sur tous les documents à la fois
 - Nouveaux documents : expéditions et réceptions (masquage des descriptions, suppression groupée des lignes, blocage de Valider / Supprimer), modèles de factures clients et fournisseurs (toutes les fonctions)

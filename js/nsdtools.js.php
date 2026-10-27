@@ -81,20 +81,27 @@ if (empty($dolibarr_nocache)) {
 	header('Cache-Control: no-cache');
 }
 
-// Nothing to do if the sticky tabs and the sticky column titles are not enabled (general options of the module)
-if (!getDolGlobalInt('NSDTOOLS_STICKYTABS') && !getDolGlobalInt('NSDTOOLS_STICKYHEADER') && !getDolGlobalInt('NSDTOOLS_STICKYLISTHEADER')) {
+// Nothing to do if the sticky breadcrumb, tabs and column titles are not enabled (general options of the module)
+if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_STICKYTABS') && !getDolGlobalInt('NSDTOOLS_STICKYHEADER') && !getDolGlobalInt('NSDTOOLS_STICKYLISTHEADER')) {
 	exit;
 }
 ?>
 /* First block of tabs of the page kept at the top of the screen (option NSDTOOLS_STICKYTABS, see css/nsdtools.css.php) and
-   real height of this block given to the CSS (--nsdtools-tabs-h), so that the column titles of the lines are under it */
+   real height of this block given to the CSS (--nsdtools-tabs-h), so that the column titles of the lines are under it.
+   Breadcrumb of the module Breadcrumb kept at the top too, above the tabs (option NSDTOOLS_STICKYBREADCRUMB, height in --nsdtools-bc-h). */
 (function () {
 	var stickytabs = <?php echo getDolGlobalInt('NSDTOOLS_STICKYTABS') ? 'true' : 'false'; ?>;
+	var stickybc = <?php echo (getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && isModEnabled('breadcrumb')) ? 'true' : 'false'; ?>;
 	function nsdtoolsSticky() {
 		var tabs = stickytabs ? document.querySelector('div.tabs') : null;
 		if (tabs) {
 			tabs.classList.add('nsdtools-stickytabs');
 		}
+		var bc = stickybc ? document.querySelector('div.breadCrumbHolder') : null;
+		if (bc) {
+			bc.classList.add('nsdtools-stickybc');
+		}
+		document.documentElement.style.setProperty('--nsdtools-bc-h', (bc ? bc.offsetHeight : 0) + 'px');
 		document.documentElement.style.setProperty('--nsdtools-tabs-h', (tabs ? tabs.offsetHeight : 0) + 'px');
 	}
 	if (document.readyState === 'loading') {
@@ -102,5 +109,6 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYTABS') && !getDolGlobalInt('NSDTOOLS_STICKY
 	} else {
 		nsdtoolsSticky();
 	}
+	window.addEventListener('load', nsdtoolsSticky);	/* breadcrumb added by the module Breadcrumb when the page is ready */
 	window.addEventListener('resize', nsdtoolsSticky);
 })();

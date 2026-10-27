@@ -30,7 +30,8 @@
  *   While the descriptions are hidden, the buttons Validate, Clone and Delete are disabled (and the actions refused).
  * - when the descriptions are hidden on a draft object, the columns after the description enabled in the setup (VAT, unit
  *   prices, quantity, unit, discount, buying price) become input fields, saved all together by one button (one updateline()
- *   per modified line, as when a line is modified on the card).
+ *   per modified line, as when a line is modified on the card). Option EDITLINES of the object : input of the lines enabled.
+ * - supplier orders and invoices (labelsql) : label of the line saved by the module and loaded on the card and before the PDF.
  */
 
 require_once DOL_DOCUMENT_ROOT.'/core/class/commonhookactions.class.php';
@@ -80,6 +81,7 @@ class ActionsNsdtools extends CommonHookActions
 	 */
 	public static $editfields = array(
 		'label' => array('const' => 'EDITLABEL', 'class' => 'linecoldescription', 'label' => 'Label', 'append' => true),
+		'refsupplier' => array('const' => 'EDITREFSUPPLIER', 'class' => 'linecolrefsupplier', 'label' => 'SupplierRef'),
 		'vat' => array('const' => 'EDITVAT', 'class' => 'linecolvat', 'label' => 'VAT'),
 		'puht' => array('const' => 'EDITPUHT', 'class' => 'linecoluht', 'label' => 'PriceUHT'),
 		'puttc' => array('const' => 'EDITPUTTC', 'class' => 'linecoluttc', 'label' => 'PriceUTTC'),
@@ -95,11 +97,6 @@ class ActionsNsdtools extends CommonHookActions
 	 * @var string[]
 	 */
 	public static $blockedactions = array('validate', 'confirm_validate', 'valid', 'confirm_valid', 'clone', 'confirm_clone', 'delete', 'confirm_delete', 'ask_deleteinvoice', 'confirm_deleteinvoice');
-
-	/**
-	 * @var int|null Value of PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE before it is forced to 0 by doActions()
-	 */
-	private $descinform = null;
 
 
 	/**
@@ -207,15 +204,18 @@ class ActionsNsdtools extends CommonHookActions
 		global $user;
 
 		$fields = array();
-		if (!in_array('edit', $obj['features'])) {
-			return $fields;		// Input of the lines not available on this object
+		if (!in_array('edit', $obj['features']) || !nsdtoolsOptionEnabled($obj, 'EDITLINES')) {
+			return $fields;		// Input of the lines not available on this object, or disabled for this object
 		}
 		foreach (self::$editfields as $code => $field) {
 			if (!getDolGlobalInt('NSDTOOLS_'.$obj['key'].'_'.$field['const'])) {
 				continue;
 			}
 			if ($code == 'label' && empty($obj['haslabel'])) {
-				continue;	// Label not saved by updateline() of this object
+				continue;	// Label of the line not available on this object
+			}
+			if ($code == 'refsupplier' && $obj['customer']) {
+				continue;	// Supplier reference : supplier documents only
 			}
 			if ($code == 'unit' && !getDolGlobalString('PRODUCT_USE_UNITS')) {
 				continue;
@@ -305,6 +305,7 @@ class ActionsNsdtools extends CommonHookActions
 		if ($object->fetch($object->id) > 0) {
 			$object->fetch_thirdparty();
 		}
+		nsdtoolsLoadLineLabels($this->db, $object);		// Labels saved by the module (supplier orders and invoices)
 		$outputlangs = $langs;
 		if (getDolGlobalInt('MAIN_MULTILANGS') && !empty($object->thirdparty->default_lang)) {
 			$outputlangs = new Translate('', $conf);
@@ -444,7 +445,42 @@ class ActionsNsdtools extends CommonHookActions
 			'buyprice' => price(isset($line->pa_ht) ? $line->pa_ht : 0, 0, '', 0),
 			// Custom label of the line, else label of the product (as shown on the line)
 			'label' => (string) (!empty($line->label) ? $line->label : (isset($line->product_label) ? $line->product_label : '')),
+			// Supplier reference, as shown in its column
+			'refsupplier' => (string) (!empty($line->ref_fourn) ? $line->ref_fourn : (isset($line->ref_supplier) ? $line->ref_supplier : '')),
 		);
+	}
+
+	/**
+	 * Maximum length of the supplier reference of a line (size of the column of the table of the lines)
+	 *
+	 * @param	CommonObject	$object		Object
+	 * @return	int
+	 */
+	private function getRefSupplierMaxLength($object)
+	{
+		return ($object->element == 'invoice_supplier_rec' ? 50 : 128);
+	}
+
+	/**
+	 * Save the label of a line of an object whose label of the line is not saved by Dolibarr (labelsql, see nsdtoolsObjects()) :
+	 * empty label : label of the product shown
+	 *
+	 * @param	CommonObject	$object		Object
+	 * @param	int				$lineid		Id of the line
+	 * @param	string			$label		Label
+	 * @return	int							<0 if KO, >0 if OK
+	 */
+	private function saveLineLabel($object, $lineid, $label)
+	{
+		$sql = "UPDATE ".MAIN_DB_PREFIX.$object->table_element_line;
+		$sql .= " SET label = ".($label !== '' ? "'".$this->db->escape($label)."'" : "NULL");
+		$sql .= " WHERE rowid = ".((int) $lineid);
+		if (!$this->db->query($sql)) {
+			$object->error = $this->db->lasterror();
+			return -1;
+		}
+
+		return 1;
 	}
 
 	/**
@@ -495,6 +531,10 @@ class ActionsNsdtools extends CommonHookActions
 			return str_replace('name="'.$htmlid.'"', 'name="'.$name.'"', $form->selectUnits($line->fk_unit, $htmlid, 1));
 		}
 
+		if ($code == 'refsupplier') {
+			global $langs;
+			return '<input type="text" class="flat minwidth50 maxwidth100" maxlength="'.$this->getRefSupplierMaxLength($object).'" name="'.$name.'" value="'.dol_escape_htmltag($value).'" placeholder="'.dol_escape_htmltag($langs->trans('SupplierRef')).'">';
+		}
 		if ($code == 'label') {
 			global $langs;
 			return '<div class="nsdtools-label"><input type="text" class="flat minwidth300 maxwidth500 widthcentpercentminusx" maxlength="255" name="'.$name.'" value="'.dol_escape_htmltag($value).'" placeholder="'.dol_escape_htmltag($langs->trans('Label')).'"></div>';
@@ -547,7 +587,7 @@ class ActionsNsdtools extends CommonHookActions
 	 *
 	 * @param	CommonObject		$object		Object
 	 * @param	CommonObjectLine	$line		Line (current values)
-	 * @param	array<string,mixed>	$v			New values : pu, qty, remise, vat, lt1, lt2, pricebase, info_bits, fournprice, buyprice, unit, pudevise, label
+	 * @param	array<string,mixed>	$v			New values : pu, qty, remise, vat, lt1, lt2, pricebase, info_bits, fournprice, buyprice, unit, pudevise, label, refsupplier
 	 * @return	int								<0 if KO, >=0 if OK
 	 */
 	private function updateObjectLine($object, $line, $v)
@@ -556,7 +596,7 @@ class ActionsNsdtools extends CommonHookActions
 		$desc = isset($line->desc) ? $line->desc : (isset($line->description) ? $line->description : '');
 		$label = $v['label'];
 		$refext = isset($line->ref_ext) ? $line->ref_ext : '';
-		$refsupplier = !empty($line->ref_supplier) ? $line->ref_supplier : (isset($line->ref_fourn) ? $line->ref_fourn : '');
+		$refsupplier = $v['refsupplier'];
 
 		switch ($object->element) {
 			case 'propal':
@@ -598,6 +638,7 @@ class ActionsNsdtools extends CommonHookActions
 	{
 		global $langs;
 
+		nsdtoolsLoadLineLabels($this->db, $object);		// Labels saved by the module (supplier orders and invoices)
 		$fields = $this->getEditFields($obj);
 		$lines = $this->getEditLines($object);
 		list($seller, $buyer) = $this->getSellerBuyer($obj, $object);
@@ -650,6 +691,10 @@ class ActionsNsdtools extends CommonHookActions
 					if ($value !== trim($init[$code])) {
 						$values[$code] = dol_trunc($value, 255, 'right', 'UTF-8', 1);
 					}
+				} elseif ($code == 'refsupplier') {
+					if ($value !== trim($init[$code])) {
+						$values[$code] = dol_trunc($value, $this->getRefSupplierMaxLength($object), 'right', 'UTF-8', 1);
+					}
 				} elseif ($code == 'vat') {
 					if ($value === '') {
 						$errors[] = $langs->trans('NsdtoolsErrorBadValue', (int) $line->rang, $fieldlabel);
@@ -679,6 +724,8 @@ class ActionsNsdtools extends CommonHookActions
 				'buyprice' => isset($line->pa_ht) ? $line->pa_ht : 0,
 				'unit' => array_key_exists('unit', $values) ? $values['unit'] : $line->fk_unit,
 				'label' => isset($values['label']) ? $values['label'] : (isset($line->label) ? $line->label : ''),
+				'refsupplier' => isset($values['refsupplier']) ? $values['refsupplier'] : $init['refsupplier'],
+				'labelchanged' => isset($values['label']),
 			);
 			if (isset($values['vat'])) {
 				$v['info_bits'] = ($v['info_bits'] & ~1) | (strpos($values['vat'], '*') !== false ? 1 : 0);
@@ -723,6 +770,11 @@ class ActionsNsdtools extends CommonHookActions
 		$this->db->begin();
 		foreach ($toupdate as $lineid => $v) {
 			if ($this->updateObjectLine($object, $lines[$lineid], $v) < 0) {
+				$error++;
+				break;
+			}
+			// Label not saved by updateline() of Dolibarr (supplier orders and invoices) : saved by the module
+			if (!empty($obj['labelsql']) && $v['labelchanged'] && $this->saveLineLabel($object, $lineid, $v['label']) < 0) {
 				$error++;
 				break;
 			}
@@ -863,11 +915,44 @@ class ActionsNsdtools extends CommonHookActions
 		}
 
 		// Descriptions hidden for this object : options of the setup of products forced to 0 for this page only
-		$this->descinform = getDolGlobalInt('PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE');
 		if ($this->isDescHidden($obj, $object)) {
 			$conf->global->PRODUIT_DESC_IN_FORM = 0;
 			$conf->global->PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE = 0;
 		}
+
+		return 0;
+	}
+
+	/**
+	 * Hook called on the card after the object is loaded, before its lines are shown (in Dolibarr 19 to 24) : labels of the lines
+	 * saved by the module loaded (supplier orders and invoices), whatever the options of the setup
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
+	 * @param	CommonObject		$object			Object of the card
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0 (Dolibarr code continues)
+	 */
+	public function formConfirm($parameters, &$object, &$action, $hookmanager)
+	{
+		nsdtoolsLoadLineLabels($this->db, $object);
+
+		return 0;
+	}
+
+	/**
+	 * Generation of a PDF : labels of the lines saved by the module loaded (supplier orders and invoices), so that the
+	 * templates print them instead of the label of the product
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
+	 * @param	CommonObject		$object			Object of the document
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0 (Dolibarr code continues)
+	 */
+	public function beforePDFCreation($parameters, &$object, &$action, $hookmanager)
+	{
+		nsdtoolsLoadLineLabels($this->db, $object);
 
 		return 0;
 	}
@@ -914,7 +999,7 @@ class ActionsNsdtools extends CommonHookActions
 			return 0;
 		}
 
-		$langs->load('nsdtools@nsdtools');
+		$langs->loadLangs(array('nsdtools@nsdtools', 'products'));
 		$url = $_SERVER['PHP_SELF'].'?id='.((int) $object->id).'&token='.newToken();
 		$perm = $this->canModify($obj);
 
@@ -929,8 +1014,10 @@ class ActionsNsdtools extends CommonHookActions
 				}
 			}
 			if (!empty($inputs)) {
-				print '<form id="nsdtools_linesform" method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'?id='.((int) $object->id).'" class="hideobject" style="display: none;">';
-				print '<input type="hidden" name="token" value="'.newToken().'">';
+				// Token and action also in the url : always received, even if the posted fields exceed max_input_vars
+				$token = newToken();
+				print '<form id="nsdtools_linesform" method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?id='.((int) $object->id).'&action=nsdtools_savelines&token='.urlencode($token)).'" class="hideobject" style="display: none;">';
+				print '<input type="hidden" name="token" value="'.dol_escape_htmltag($token).'">';
 				print '<input type="hidden" name="action" value="nsdtools_savelines">';
 				print '</form>';
 				$this->printButton('NSDTOOLS_SAVELINES', 'NsdtoolsSaveLines', '#', true, 'nsdtools_savelines_btn', 'fa-save');
@@ -955,14 +1042,44 @@ $(document).ready(function() {
 			}
 		});
 	});
+	// Only the modified fields are posted (the others are disabled), so that a document with many lines does not exceed
+	// max_input_vars of PHP (fields beyond the limit, then the token, would be lost)
+	var nsdtoolsmaxvars = '.((int) ini_get('max_input_vars') > 0 ? (int) ini_get('max_input_vars') : 1000).';
+	var nsdtoolstoomany = '.json_encode($langs->transnoentitiesnoconv('NsdtoolsErrorTooManyFields')).';
+	var nsdtoolsSubmitLines = function() {
+		$(".nsdtools-input").each(function() {
+			var changed = false;
+			if (this.tagName === "SELECT") {
+				$.each(this.options, function() {
+					if (this.selected !== this.defaultSelected) {
+						changed = true;
+					}
+				});
+			} else {
+				changed = (this.value !== this.defaultValue);
+			}
+			$(this).prop("disabled", !changed);
+		});
+		// Beyond the limit of the server, the last fields would be lost without error : nothing saved, save in several times
+		var nb = $(".nsdtools-input:enabled").length;
+		if (nb + 2 > nsdtoolsmaxvars) {
+			$(".nsdtools-input").prop("disabled", false);
+			alert(nsdtoolstoomany.replace("%s", nb).replace("%s", nsdtoolsmaxvars - 2));
+			return;
+		}
+		$("#nsdtools_linesform").submit();
+	};
+	$(window).on("pageshow", function() {
+		$(".nsdtools-input").prop("disabled", false);		// Back in the history of the browser : fields usable again
+	});
 	$("#nsdtools_savelines_btn").on("click", function(e) {
 		e.preventDefault();
-		$("#nsdtools_linesform").submit();
+		nsdtoolsSubmitLines();
 	});
 	$(document).on("keydown", "input.nsdtools-input", function(e) {
 		if (e.key === "Enter") {
 			e.preventDefault();
-			$("#nsdtools_linesform").submit();
+			nsdtoolsSubmitLines();
 		}
 	});
 });
@@ -986,7 +1103,7 @@ $(document).ready(function() {
 	}
 	table.data("nsdtoolsdelinit", 1);
 	var headhtml = '.json_encode($headhtml).';
-	var confirmmsg = '.json_encode($langs->transnoentitiesnoconv('NsdtoolsConfirmDeleteLines')).';
+	var confirmmsg = '.json_encode(getDolGlobalInt('NSDTOOLS_DELETELINES_NOCONFIRM') ? '' : $langs->transnoentitiesnoconv($obj['recalc'] ? 'NsdtoolsConfirmDeleteLines' : 'NsdtoolsConfirmDeleteLinesNoRecalc')).';
 	var nonemsg = '.json_encode($langs->transnoentitiesnoconv('NsdtoolsNoLineSelected')).';
 	var hasnum = table.find("tr.liste_titre:first .linecolnum").length > 0;
 	var num = 0;
@@ -1037,7 +1154,7 @@ $(document).ready(function() {
 			alert(nonemsg);
 			return false;
 		}
-		if (confirm(confirmmsg.replace("%s", nb))) {
+		if (!confirmmsg || confirm(confirmmsg.replace("%s", nb))) {		// No confirmation if disabled in the setup
 			$("#nsdtools_delform").submit();
 		}
 		return false;
@@ -1063,9 +1180,9 @@ $(document).ready(function() {
 });
 </script>';
 			$this->printButton('NSDTOOLS_SHOWDESC', 'NsdtoolsShowLinesDesc', $url.'&action=nsdtools_showdesc', $perm, '', 'fa-eye');
-		} elseif ($this->isHideDescEnabled($obj) && $this->isDraft($object) && ($this->descinform === null ? getDolGlobalInt('PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE') : $this->descinform)) {
-			// Button only on a draft object and if the descriptions are shown in the lines (setup of products)
-			$this->printButton('NSDTOOLS_HIDEDESC', 'NsdtoolsHideLinesDesc', $url.'&action=nsdtools_hidedesc', $perm, '', 'fa-eye-slash');
+		} elseif ($this->isHideDescEnabled($obj) && $this->isDraft($object)) {
+			// Button on a draft object, whatever the display of the descriptions in the setup of products (it also enables the input of the lines)
+			$this->printButton('NSDTOOLS_HIDEDESC', 'NsdtoolsHideLinesDesc', $url.'&action=nsdtools_hidedesc', $perm, '', 'fa-edit');
 		}
 
 		return 0;

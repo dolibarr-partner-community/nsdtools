@@ -148,7 +148,7 @@ div.div-table-responsive-no-min:has(> #tablelines), div.div-table-responsive:has
 /* Under the top menu of the theme, itself sticky (height 50px) unless THEME_STICKY_TOPMENU is disabled ; under it in the stacking order */
 #tablelines tr.liste_titre:first-child > th, #tablelines tr.liste_titre:first-child > td {
 	position: sticky;
-	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky tabs (js/nsdtools.js.php) */
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky breadcrumb and tabs (js/nsdtools.js.php) */
 	z-index: 15;
 	background-color: var(--colorbacktitle1, #f0f0f0);
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
@@ -160,11 +160,25 @@ div.div-table-responsive-no-min:has(> #tablelines), div.div-table-responsive:has
    class added by js/nsdtools.js.php) */
 div.tabs.nsdtools-stickytabs {
 	position: sticky;
-	top: <?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px;
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px));	/* + height of the sticky breadcrumb (js/nsdtools.js.php) */
 	z-index: 16;
 	margin-top: 0;
 	padding-top: 10px;
 	background-color: var(--colorbackbody, #fff);
+}
+<?php } ?>
+
+<?php if (getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && isModEnabled('breadcrumb')) { ?>
+/* Breadcrumb of the module Breadcrumb (printed at the top of the page) kept at the top of the screen while scrolling (general option of
+   the module), under the top menu of the theme and above the sticky tabs and column titles (class added by js/nsdtools.js.php) */
+div.breadCrumbHolder.nsdtools-stickybc {
+	position: sticky;
+	top: <?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px;
+	z-index: 17;
+	background-color: var(--colorbackbody, #fff);
+}
+div.breadCrumbHolder.md.nsdtools-stickybc {
+	margin-top: -12px;	/* replaces the relative position of the theme md (top: -12px), not usable with the sticky position */
 }
 <?php } ?>
 
@@ -177,7 +191,7 @@ div.div-table-responsive:has(> table.liste), div.div-table-responsive-no-min:has
 }
 table.liste tr.liste_titre > th, table.liste tr.liste_titre > td {
 	position: sticky;
-	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky tabs (js/nsdtools.js.php) */
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky breadcrumb and tabs (js/nsdtools.js.php) */
 	z-index: 15;
 	background-color: var(--colorbacktitle1, #f0f0f0);
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);

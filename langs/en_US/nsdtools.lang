@@ -49,21 +49,25 @@ NsdtoolsObjInvoiceSupplierRec=Invoice templates
 # General options (tab Settings)
 NSDTOOLS_GENERAL=General options (all the objects)
 NSDTOOLS_DELETELINES=Delete several lines at once
-NSDTOOLS_DELETELINES_Tooltip=On a draft document (or a document back to draft), whether the descriptions are hidden or not, adds in the first column of the lines the line number and a checkbox, with in the header of this column a checkbox to check all and a bin (shown as soon as a line is checked) that deletes the checked lines after confirmation, then recalculates the document. All or nothing. Permission needed: create / modify the document.
+NSDTOOLS_DELETELINES_Tooltip=On a draft document (or a document back to draft), whether the descriptions are hidden or not, adds in the first column of the lines the line number and a checkbox, with in the header of this column a checkbox to check all and a bin (shown as soon as a line is checked) that deletes the checked lines after confirmation (unless next option), then recalculates the document (except shipments and receptions). All or nothing. Permission needed: create / modify the document.
+NSDTOOLS_DELETELINES_NOCONFIRM=Delete several lines at once without confirmation
+NSDTOOLS_DELETELINES_NOCONFIRM_Tooltip=With the deletion of several lines at once, the bin deletes the checked lines directly, without asking for a confirmation.
 NSDTOOLS_STICKYBUTTONS=Action buttons always visible at the bottom of the page
 NSDTOOLS_STICKYBUTTONS_Tooltip=On all the cards of Dolibarr (thirdparties, products, documents, projects…), whatever their status, the bar of action buttons stays visible at the bottom of the screen while the page is scrolled. After a change of this option, reload the pages with Ctrl + F5.
 NSDTOOLS_STICKYHEADER=Column titles of the lines always visible at the top of the page
 NSDTOOLS_STICKYHEADER_Tooltip=On all the cards of Dolibarr showing a table of lines (proposals, orders, invoices, shipments…), the row of column titles stays visible at the top of the screen while the lines are scrolled. The table of lines no longer scrolls horizontally on small screens. After a change of this option, reload the pages with Ctrl + F5.
 NSDTOOLS_STICKYTABS=Tabs of the cards always visible at the top of the page
-NSDTOOLS_STICKYTABS_Tooltip=On all the cards of Dolibarr, the bar of tabs (Card, Contacts, Documents…) stays visible at the top of the screen, under the menu, while the page is scrolled. With the option of the column titles, the titles stay under the tabs. After a change of this option, reload the pages with Ctrl + F5.
+NSDTOOLS_STICKYTABS_Tooltip=On all the cards of Dolibarr, the bar of tabs (Card, Contacts, Documents…) stays visible at the top of the screen, under the menu, while the page is scrolled. With the option of the column titles, the titles stay under the tabs. With the option of the breadcrumb, the tabs stay under the breadcrumb. After a change of this option, reload the pages with Ctrl + F5.
+NSDTOOLS_STICKYBREADCRUMB=Breadcrumb always visible at the top of the page
+NSDTOOLS_STICKYBREADCRUMB_Tooltip=Option shown when the module Breadcrumb is enabled: on all the pages of Dolibarr, the breadcrumb stays visible at the top of the screen, under the menu, while the page is scrolled. The tabs and the column titles always visible are placed under the breadcrumb. After a change of this option, reload the pages with Ctrl + F5.
 NSDTOOLS_STICKYLISTHEADER=Lists: column titles always visible at the top of the page
 NSDTOOLS_STICKYLISTHEADER_Tooltip=In all the lists of Dolibarr (proposals, orders, invoices, thirdparties, products…), the row of column titles stays visible at the top of the screen while scrolling; the search area, above the titles, goes away with the scroll. The list no longer scrolls horizontally on small screens. After a change of this option, reload the pages with Ctrl + F5.
 
 # Buttons of the cards (tab Settings, common to all the objects)
 NSDTOOLS_BUTTONS=Buttons of the cards (common to all the objects)
-NSDTOOLS_HIDEDESC_LABEL=Label of the button "Hide the descriptions of the lines"
-NSDTOOLS_HIDEDESC_LABEL_Tooltip=Text shown on the button. Empty: "Hide the descriptions of the lines" (translated in the language of the user).
-NSDTOOLS_HIDEDESC_COLOR=Color of the button "Hide the descriptions of the lines"
+NSDTOOLS_HIDEDESC_LABEL=Label of the button "Enable bulk editing"
+NSDTOOLS_HIDEDESC_LABEL_Tooltip=Text shown on the button. Empty: "Enable bulk editing" (translated in the language of the user).
+NSDTOOLS_HIDEDESC_COLOR=Color of the button "Enable bulk editing"
 NSDTOOLS_HIDEDESC_COLOR_Tooltip=Background color of the button (the text is shown in black or white according to the chosen color). "Default value": standard color of the buttons of the theme.
 NSDTOOLS_SHOWDESC_LABEL=Label of the button "Normal display"
 NSDTOOLS_SHOWDESC_LABEL_Tooltip=Text shown on the button when the descriptions are hidden. Empty: "Normal display" (translated in the language of the user).
@@ -76,7 +80,7 @@ NSDTOOLS_SAVELINES_COLOR_Tooltip=Background color of the button (the text is sho
 
 # Tabs Customers / Suppliers : table of the options by document
 NsdtoolsMatrixHelp=One row by option, one column by document. Click a switch to change the option of one document, or in the column "All" to change it on all the documents (pale switch: option enabled on some of the documents). "—": option not applicable to this document.
-NsdtoolsMatrixSection1=Button "Hide the descriptions of the lines"
+NsdtoolsMatrixSection1=Button "Enable bulk editing"
 NsdtoolsMatrixSection2=Fields of the lines modifiable when the descriptions are hidden (draft)
 NsdtoolsAll=All
 NsdtoolsAllEnabled=Enabled on all the documents (click to disable everywhere)
@@ -86,10 +90,17 @@ NsdtoolsNotAvailable=Option not applicable to this document (or feature not used
 NsdtoolsNoObjectEnabled=No module of these documents is enabled.
 
 # Options of an object (tab of the object, %s = name of the object)
-NsdtoolsSet_HIDEDESC=Enable the button "Hide the descriptions of the lines"
-NsdtoolsSet_HIDEDESC_Tooltip=Adds on the card of a draft document (or a document back to draft) a button that hides, for this document only, the descriptions of the product / service lines: they remain visible in the tooltip of the product, as when the option "Display product descriptions in lines of items" of the products setup is disabled. The button is shown only if this option is enabled. While the descriptions are hidden, the buttons Validate, Clone and Delete are disabled. PDF documents are not changed.
+NsdtoolsSet_HIDEDESC=Show the button "Enable bulk editing"
+NsdtoolsSet_HIDEDESC_Tooltip=Adds on the card of a draft document (or a document back to draft) a button that hides, for this document only, the descriptions of the product / service lines: they remain visible in the tooltip of the product, as when the option "Display product descriptions in lines of items" of the products setup is disabled. The button is shown whatever the value of this option; it also gives access to the input of the lines. While the descriptions are hidden, the buttons Validate, Clone and Delete are disabled. PDF documents are not changed.
+NsdtoolsSet_EDITLINES=Enable the input of the lines
+NsdtoolsSet_EDITLINES_Tooltip=Main switch of the document: disabled, no field of the lines can be modified, whatever the fields checked below (they are kept for a new activation).
+NsdtoolsSet_ALLOPTIONS=All the options of the document
+NsdtoolsSet_ALLOPTIONS_Tooltip=Enables or disables in one click all the options of the document: button "Enable bulk editing", input of the lines, input fields and back to the normal display (pale switch: some options only).
+NsdtoolsMixedOptions=Some options are enabled (click to enable all of them)
 NsdtoolsSet_EDITLABEL=Label of the line
-NsdtoolsSet_EDITLABEL_Tooltip=Input field under the product, in the column Description: custom label of the line (by default, the label of the product). Empty: the label of the product is used. The descriptions are not modified.
+NsdtoolsSet_EDITLABEL_Tooltip=Input field under the product, in the column Description: custom label of the line (by default, the label of the product). Empty: the label of the product is used. The descriptions are not modified. Supplier orders and invoices: Dolibarr does not manage this label, it is saved by the module and shown on the card and in the PDF instead of the label of the product.
+NsdtoolsSet_EDITREFSUPPLIER=Supplier product ref.
+NsdtoolsSet_EDITREFSUPPLIER_Tooltip=Reference of the product at the supplier, in the column Supplier product ref. of the line. Only the line of the document is modified, not the supplier prices of the product.
 NsdtoolsSet_EDITVAT=VAT rate
 NsdtoolsSet_EDITPUHT=Unit price excl. tax
 NsdtoolsSet_EDITPUTTC=Unit price incl. tax
@@ -106,12 +117,13 @@ NsdtoolsSet_SAVELINES_NORMAL_Tooltip=After a successful save of the lines, the d
 #
 # Cards of the objects
 #
-NsdtoolsHideLinesDesc=Hide the descriptions of the lines
-NsdtoolsHideLinesDescTooltip=Hide the descriptions of the product / service lines of this document (shown in the tooltip of the product). PDF documents are not changed.
+NsdtoolsHideLinesDesc=Enable bulk editing
+NsdtoolsHideLinesDescTooltip=Modify the lines of this document in one go: the fields chosen in the setup (price, quantity, VAT, discount…) become modifiable and are saved together by the button "Save the lines". The descriptions of the lines are hidden (visible in the tooltip of the product). PDF documents are not changed.
 NsdtoolsShowLinesDesc=Normal display
 NsdtoolsShowLinesDescTooltip=Back to the normal display of this document: descriptions of the product / service lines shown, fields of the lines not modifiable
 NsdtoolsSaveLines=Save the lines
 NsdtoolsSaveLinesTooltip=Save the modified fields of the lines of this document
+NsdtoolsErrorTooManyFields=Too many modified fields (%s) for one save: the server accepts %s at most. Nothing was saved: save the lines in several times.
 NsdtoolsLinesSaved=Lines saved (%s line(s) modified)
 NsdtoolsNoLineChanged=No line has been modified
 NsdtoolsErrorNothingSaved=No modification has been saved:
@@ -123,6 +135,7 @@ NsdtoolsActionRefusedDescHidden=The descriptions of the lines are hidden: go bac
 NsdtoolsCheckAll=Check / uncheck all
 NsdtoolsDeleteLinesTooltip=Delete the checked lines and recalculate the document
 NsdtoolsConfirmDeleteLines=Delete the %s checked line(s)? The document will be recalculated.
+NsdtoolsConfirmDeleteLinesNoRecalc=Delete the %s checked line(s)?
 NsdtoolsNoLineSelected=No line is checked
 NsdtoolsLinesDeleted=%s line(s) deleted, document recalculated
 NsdtoolsLinesDeletedNoRecalc=%s line(s) deleted

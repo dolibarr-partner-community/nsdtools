@@ -23,7 +23,8 @@
  *          whose module is enabled (included by admin/customer.php or admin/supplier.php, $nsdtoolsgroup defined before).
  *
  * Each cell switches the option NSDTOOLS_<KEY>_<SUFFIX> of one object ; the column "All" switches the option for all the
- * objects of the group where it is available (a disabled option is a deleted constant, as with nsinfoSetup).
+ * objects of the group where it is available (a disabled option is a deleted constant, as with nsinfoSetup, except the input of
+ * the lines EDITLINES : enabled if never set, set to 0 when disabled, see nsdtoolsOptionEnabled()).
  */
 
 if (empty($nsdtoolsgroup) || !in_array($nsdtoolsgroup, array('customer', 'supplier'))) {
@@ -54,9 +55,36 @@ foreach (nsdtoolsObjects() as $element => $obj) {
 
 // Options : suffix => array(label key, section) ; tooltip key = label key + _Tooltip if it exists
 $options = array(
-	'HIDEDESC' => 1, 'EDITLABEL' => 2, 'EDITVAT' => 2, 'EDITPUHT' => 2, 'EDITPUTTC' => 2, 'EDITQTY' => 2, 'EDITUNIT' => 2,
+	'ALLOPTIONS' => 0, 'HIDEDESC' => 1, 'EDITLINES' => 2, 'EDITLABEL' => 2, 'EDITREFSUPPLIER' => 2, 'EDITVAT' => 2, 'EDITPUHT' => 2, 'EDITPUTTC' => 2, 'EDITQTY' => 2, 'EDITUNIT' => 2,
 	'EDITDISCOUNT' => 2, 'EDITBUYPRICE' => 2, 'SAVELINES_NORMAL' => 2,
 );
+// Options switched together by the first row ALLOPTIONS (all the options of an object, or of all the objects with the column All)
+$alloptions = array_diff(array_keys($options), array('ALLOPTIONS'));
+
+/**
+ * Return the state of an option of an object : 1 enabled, 0 disabled, -1 partly enabled (row ALLOPTIONS : some options only)
+ *
+ * @param	array<string,mixed>	$obj			Definition of the object
+ * @param	string				$suffix			Suffix of the option
+ * @param	string[]			$alloptions		Options of the objects (row ALLOPTIONS)
+ * @return	int
+ */
+function nsdtoolsOptionState($obj, $suffix, $alloptions)
+{
+	if ($suffix != 'ALLOPTIONS') {
+		return nsdtoolsOptionEnabled($obj, $suffix) ? 1 : 0;
+	}
+	$nb = 0;
+	$nbon = 0;
+	foreach ($alloptions as $field) {
+		if (nsdtoolsOptionAvailable($obj, $field)) {
+			$nb++;
+			$nbon += (nsdtoolsOptionEnabled($obj, $field) ? 1 : 0);
+		}
+	}
+
+	return ($nb && $nbon == $nb) ? 1 : ($nbon ? -1 : 0);
+}
 
 /**
  * Return if an option is available for an object (functions of the object)
@@ -75,6 +103,9 @@ function nsdtoolsOptionAvailable($obj, $suffix)
 	}
 	if ($suffix == 'EDITLABEL' && empty($obj['haslabel'])) {
 		return false;
+	}
+	if ($suffix == 'EDITREFSUPPLIER' && !empty($obj['customer'])) {
+		return false;		// Supplier reference : supplier documents only
 	}
 	if ($suffix == 'EDITBUYPRICE' && (empty($obj['customer']) || !isModEnabled('margin'))) {
 		return false;		// No margins on the supplier documents, or margins module disabled
@@ -97,6 +128,10 @@ function nsdtoolsOptionAvailable($obj, $suffix)
 function nsdtoolsSetOption($db, $name, $value)
 {
 	global $conf;
+
+	if (!$value && preg_match('/_EDITLINES$/', $name)) {
+		return dolibarr_set_const($db, $name, '0', 'chaine', 0, '', $conf->entity);	// Enabled if never set
+	}
 
 	return $value ? dolibarr_set_const($db, $name, '1', 'chaine', 0, '', $conf->entity) : dolibarr_del_const($db, $name, $conf->entity);
 }
@@ -125,8 +160,20 @@ if ($action == 'nsdtools_set' || $action == 'nsdtools_setall') {
 			$targets = $objects;
 		}
 		foreach ($targets as $obj) {
-			if (nsdtoolsOptionAvailable($obj, $suffix) && nsdtoolsSetOption($db, 'NSDTOOLS_'.$obj['key'].'_'.$suffix, $value) < 0) {
-				$error++;
+			if (!nsdtoolsOptionAvailable($obj, $suffix)) {
+				continue;
+			}
+			// All the options of the object : each option available for the object
+			$names = array($suffix);
+			if ($suffix == 'ALLOPTIONS') {
+				$names = array_filter($alloptions, function ($name) use ($obj) {
+					return nsdtoolsOptionAvailable($obj, $name);
+				});
+			}
+			foreach ($names as $name) {
+				if (nsdtoolsSetOption($db, 'NSDTOOLS_'.$obj['key'].'_'.$name, $value) < 0) {
+					$error++;
+				}
 			}
 		}
 	}
@@ -197,12 +244,17 @@ if (empty($objects)) {
 
 		// All : enabled on all, disabled on all, or mixed (a click enables on all)
 		$nbon = 0;
+		$nbpart = 0;
 		foreach ($available as $obj) {
-			if (getDolGlobalInt('NSDTOOLS_'.$obj['key'].'_'.$suffix)) {
+			$state = nsdtoolsOptionState($obj, $suffix, $alloptions);
+			if ($state == 1) {
 				$nbon++;
+			} elseif ($state == -1) {
+				$nbpart++;
 			}
 		}
 		$allon = ($nbon == count($available));
+		$nbon += $nbpart;
 		$picto = $allon ? img_picto($langs->trans('NsdtoolsAllEnabled'), 'switch_on') : ($nbon ? img_picto($langs->trans('NsdtoolsMixed'), 'switch_on', 'class="opacitymedium"') : img_picto($langs->trans('NsdtoolsAllDisabled'), 'switch_off'));
 		print '<td class="center"><a href="'.$url.'&action=nsdtools_setall&suffix='.urlencode($suffix).'&value='.($allon ? 0 : 1).'">'.$picto.'</a></td>';
 
@@ -211,8 +263,10 @@ if (empty($objects)) {
 				print '<td class="center opacitymedium" title="'.dol_escape_htmltag($langs->trans('NsdtoolsNotAvailable')).'">—</td>';
 				continue;
 			}
-			$on = getDolGlobalInt('NSDTOOLS_'.$obj['key'].'_'.$suffix);
-			print '<td class="center"><a href="'.$url.'&action=nsdtools_set&element='.urlencode($element).'&suffix='.urlencode($suffix).'&value='.($on ? 0 : 1).'">'.img_picto($langs->trans($on ? 'Enabled' : 'Disabled'), $on ? 'switch_on' : 'switch_off').'</a></td>';
+			// Partly enabled (all the options : some options only) : pale switch, a click enables all
+			$state = nsdtoolsOptionState($obj, $suffix, $alloptions);
+			$picto = ($state == 1) ? img_picto($langs->trans('Enabled'), 'switch_on') : ($state == -1 ? img_picto($langs->trans('NsdtoolsMixedOptions'), 'switch_on', 'class="opacitymedium"') : img_picto($langs->trans('Disabled'), 'switch_off'));
+			print '<td class="center"><a href="'.$url.'&action=nsdtools_set&element='.urlencode($element).'&suffix='.urlencode($suffix).'&value='.($state == 1 ? 0 : 1).'">'.$picto.'</a></td>';
 		}
 		print '</tr>';
 	}

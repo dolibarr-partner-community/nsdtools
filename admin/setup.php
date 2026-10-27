@@ -77,12 +77,18 @@ $arrayofparameters = array(
 	'NSDTOOLS_GENERAL'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_GENERAL'),
 	'TABDEB0'					=> array('type' => 'tabdeb'),
 	'NSDTOOLS_DELETELINES'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_DELETELINES_NOCONFIRM'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYBUTTONS'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYHEADER'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYTABS'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_STICKYBREADCRUMB'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYLISTHEADER'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'TABFIN0'					=> array('type' => 'tabfin'),
 );
+// Breadcrumb always visible : only with the module Breadcrumb
+if (!isModEnabled('breadcrumb')) {
+	unset($arrayofparameters['NSDTOOLS_STICKYBREADCRUMB']);
+}
 
 
 // Labels / colors of the buttons saved by the first versions for the proposals only : moved to the common options
@@ -91,6 +97,11 @@ nsdtoolsMigrateButtonOptions($db);
 $error = 0;
 $setupnotempty = 0;
 $defaultvalue = isset($arrayofparameters[$var]['default']) ? $arrayofparameters[$var]['default'] : '';
+// Labels of the buttons : "Default value" empties the label, so that the standard label stays translated for each user
+// (the default declared above only shows the button)
+if ($action == 'reset' && in_array($var, array('NSDTOOLS_HIDEDESC_LABEL', 'NSDTOOLS_SHOWDESC_LABEL', 'NSDTOOLS_SAVELINES_LABEL'))) {
+	$defaultvalue = '';
+}
 
 /*
  * Actions
@@ -99,6 +110,18 @@ $defaultvalue = isset($arrayofparameters[$var]['default']) ? $arrayofparameters[
 include DOL_DOCUMENT_ROOT.'/core/actions_setmoduleoptions.inc.php';
 
 nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue, $varcolor);
+
+// Labels / colors of the buttons not set (default values) : show the values really used (translated label, color of the
+// action buttons of the theme) instead of an empty field and a black color (display only, nothing saved)
+$themebtncolor = implode(', ', array_slice(array_map('trim', explode(',', getDolGlobalString('THEME_ELDY_BTNACTION', '150, 110, 162'))), 0, 3));
+foreach (array('HIDEDESC' => 'NsdtoolsHideLinesDesc', 'SHOWDESC' => 'NsdtoolsShowLinesDesc', 'SAVELINES' => 'NsdtoolsSaveLines') as $button => $langkey) {
+	if (getDolGlobalString('NSDTOOLS_'.$button.'_LABEL') === '') {
+		$conf->global->{'NSDTOOLS_'.$button.'_LABEL'} = $langs->transnoentitiesnoconv($langkey);
+	}
+	if (getDolGlobalString('NSDTOOLS_'.$button.'_COLOR') === '') {
+		$conf->global->{'NSDTOOLS_'.$button.'_COLOR'} = $themebtncolor;
+	}
+}
 
 
 /*

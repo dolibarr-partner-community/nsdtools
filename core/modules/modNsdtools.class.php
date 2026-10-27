@@ -62,7 +62,7 @@ class modNsdtools extends DolibarrModules
 		// Define some features supported by module (triggers, login, substitutions, menus, css, etc...)
 		$this->module_parts = array(
 			'triggers' => 0,
-			'hooks' => array('propalcard', 'ordercard', 'expeditioncard', 'invoicecard', 'invoicereccard', 'supplier_proposalcard', 'ordersuppliercard', 'receptioncard', 'invoicesuppliercard', 'supplierinvoicereccard'),
+			'hooks' => array('propalcard', 'ordercard', 'expeditioncard', 'invoicecard', 'invoicereccard', 'supplier_proposalcard', 'ordersuppliercard', 'receptioncard', 'invoicesuppliercard', 'supplierinvoicereccard', 'pdfgeneration'),
 			'css' => array('/nsdtools/css/nsdtools.css.php'),
 			'js' => array('/nsdtools/js/nsdtools.js.php'),
 		);
@@ -75,8 +75,9 @@ class modNsdtools extends DolibarrModules
 		$this->langfiles = array("nsdtools@nsdtools");
 
 		// Prerequisites
-		$this->phpmin = array(7, 1); // Minimum version of PHP required by module
+		$this->phpmin = array(7, 4); // Minimum version of PHP required by module
 		$this->need_dolibarr_version = array(19, -3); // Minimum version of Dolibarr required by module
+		$this->max_dolibarr_version = array(24, 0); // Maximum version of Dolibarr supported by module
 		$this->need_javascript_ajax = 0;
 
 		// Messages at activation
