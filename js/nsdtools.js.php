@@ -92,6 +92,10 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 (function () {
 	var stickytabs = <?php echo getDolGlobalInt('NSDTOOLS_STICKYTABS') ? 'true' : 'false'; ?>;
 	var stickybc = <?php echo (getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && isModEnabled('breadcrumb')) ? 'true' : 'false'; ?>;
+	/* Pages where the tabs must stay free: ModuleBuilder (modulebuilder/index.php has its own blocks of tabs) */
+	if (/\/modulebuilder\//.test(window.location.pathname)) {
+		stickytabs = false;
+	}
 	function nsdtoolsSticky() {
 		var tabs = stickytabs ? document.querySelector('div.tabs') : null;
 		if (tabs) {

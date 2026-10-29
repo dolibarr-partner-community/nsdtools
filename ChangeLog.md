@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.2.4 - 29/10/2026
+- Onglets fixés en haut de l'écran : désactivé sur les pages de ModuleBuilder (modulebuilder/index.php), dont les blocs d'onglets ne doivent pas être bloqués
+
 ## 23.2.3 - 27/10/2026
 - Réglages, option générale (activée par défaut à l'activation) « Listes : sélection des dates de début et de fin avec le calendrier NSINFO » : dans les listes de Dolibarr, les deux filtres de date « du » et « au » sont remplacés par un calendrier de plage (module NS INFO 23.8.2 ou plus) : sélection à la souris ou au doigt par glisser d'un jour à l'autre, ou un clic sur le premier jour puis un clic sur le dernier ; le filtre est appliqué aussitôt
 - Listes : les filtres de date nommés « _dtstart / _dtend » (listes générées par ModuleBuilder, comme celles de digilocplus) sont aussi remplacés par le calendrier de plage ; les filtres dont le préfixe se termine par « _ » (liste des commandes : search_dateorder_start_) sont aussi pris en compte
