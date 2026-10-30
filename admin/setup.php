@@ -107,6 +107,7 @@ $arrayofparameters = array(
 	'NSDTOOLS_EXPENSEREPORT_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_TRIP_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_JOURNAL_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_REPORT_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_BOOKKEEPING_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_FISCALYEAR_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'TABFIN2'					=> array('type' => 'tabfin'),
