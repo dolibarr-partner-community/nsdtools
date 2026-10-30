@@ -83,13 +83,33 @@ $arrayofparameters = array(
 	'NSDTOOLS_STICKYTABS'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYBREADCRUMB'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYLISTHEADER'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_TIMECLOCK'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'TABFIN0'					=> array('type' => 'tabfin'),
 	'NSDTOOLS_DATES'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_DATES'),
 	'TABDEB1'					=> array('type' => 'tabdeb'),
-	'NSDTOOLS_LISTRANGE'		=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_SALARY_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_SALARY_DAYS'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_LISTRANGE'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_PROPAL_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_ORDER_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_SUPPLIERPROPOSAL_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_CONTRACT_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_PROJECT_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'TABFIN1'					=> array('type' => 'tabfin'),
+	'NSDTOOLS_DATES_ACCOUNTING'	=> array('type' => 'titletab', 'title' => 'NSDTOOLS_DATES_ACCOUNTING'),
+	'TABDEB2'					=> array('type' => 'tabdeb'),
+	'NSDTOOLS_INVOICE_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_SUPPLIERINVOICE_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_SALARY_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_SALARY_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_SOCIALCONTRIB_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_VAT_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_LOAN_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_DONATION_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_EXPENSEREPORT_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_TRIP_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_JOURNAL_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_BOOKKEEPING_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_FISCALYEAR_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'TABFIN2'					=> array('type' => 'tabfin'),
 );
 // Breadcrumb always visible : only with the module Breadcrumb
 if (!isModEnabled('breadcrumb')) {
@@ -149,7 +169,54 @@ print load_fiche_titre($langs->trans($page_name), $linkback, 'object_nsdtools@ns
 $head = nsdtoolsAdminPrepareHead();
 print dol_get_fiche_head($head, 'settings', $langs->trans("Settings"), -1, "nsdtools@nsdtools");
 
+// One tab by section of options (the sections are the titles of the table above), each with its colored icon ; the tab chosen is kept
+ob_start();
 nsinfoSetup($arrayofparameters);
+$html = ob_get_clean();
+$sections = array(
+	array('NsdtoolsSectionButtons', 'fa-palette', '#e67e22'),
+	array('NsdtoolsSectionGeneral', 'fa-sliders-h', '#3879B2'),
+	array('NsdtoolsSectionDates', 'fa-calendar-alt', '#2e9e6b'),
+	array('NsdtoolsSectionAccounting', 'fa-calculator', '#8e44ad'),
+);
+$parts = preg_split('/(?=<table class="centpercent notopnoleftnoright table-fiche-title)/', $html, -1, PREG_SPLIT_NO_EMPTY);
+$parts = array_values(array_filter($parts, function ($part) {
+	return trim($part) !== '';
+}));
+if (count($parts) == count($sections)) {
+	print '<div class="nsdtools-subtabs" role="tablist">';
+	foreach ($sections as $i => $section) {
+		print '<a href="#section'.$i.'" class="nsdtools-subtab" data-section="'.$i.'" role="tab"><i class="fas '.$section[1].' paddingright" style="color: '.$section[2].';"></i>'.$langs->trans($section[0]).'</a>';
+	}
+	print '</div>';
+	foreach ($parts as $i => $part) {
+		print '<div class="nsdtools-section" data-section="'.$i.'">'.$part.'</div>';
+	}
+	print '<style>
+.nsdtools-subtabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--colortopbordertitle1, #d5dbe3); margin: 0 0 14px; }
+.nsdtools-subtab { padding: 8px 16px; border-radius: 10px 10px 0 0; color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
+.nsdtools-subtab:hover { background: rgba(127, 127, 127, 0.12); }
+.nsdtools-subtab.active { font-weight: 600; background: rgba(127, 127, 127, 0.1); border-bottom-color: var(--colortextlink, #3879B2); }
+</style>
+<script>
+jQuery(function() {
+	var tabs = jQuery(".nsdtools-subtab"), sections = jQuery(".nsdtools-section"), key = "nsdtools_section";
+	function show(i) {
+		i = +i;
+		if (!sections.filter("[data-section=" + i + "]").length) { i = 0; }
+		tabs.removeClass("active").filter("[data-section=" + i + "]").addClass("active");
+		sections.hide().filter("[data-section=" + i + "]").show();
+		try { window.localStorage.setItem(key, i); } catch (e) {}
+	}
+	var start = 0, m = /^#section(\\d+)$/.exec(window.location.hash || "");
+	if (m) { start = +m[1]; } else { try { start = +(window.localStorage.getItem(key) || 0); } catch (e) {} }
+	tabs.on("click", function(ev) { ev.preventDefault(); show(jQuery(this).data("section")); });
+	show(start);
+});
+</script>';
+} else {
+	print $html;
+}
 
 // Page end
 print dol_get_fiche_end();

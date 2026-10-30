@@ -1201,16 +1201,24 @@ $(document).ready(function() {
 	 */
 	public function printCommonFooter($parameters, &$object, &$action, $hookmanager)
 	{
+		// All the pages : clock (module NS INFO) instead of the selects hour / minute
+		if (getDolGlobalInt('NSDTOOLS_TIMECLOCK')) {
+			print $this->clockScript();
+		}
+
+		// Pages with their own fields of date (cards, journals, balance) : see below
+		$carddates = $this->getCardDates();
+
 		// Lists of Dolibarr : one calendar of range (module NS INFO) instead of the two filters of date "from" and "to"
-		if (getDolGlobalInt('NSDTOOLS_LISTRANGE') && (strpos((string) ($parameters['context'] ?? ''), 'list') !== false || strpos((string) basename($_SERVER['PHP_SELF'] ?? ''), 'list') !== false)) {
+		if (!$carddates && getDolGlobalInt('NSDTOOLS_LISTRANGE') && (strpos((string) ($parameters['context'] ?? ''), 'list') !== false || strpos((string) basename($_SERVER['PHP_SELF'] ?? ''), 'list') !== false || strpos((string) ($_SERVER['PHP_SELF'] ?? ''), '/accountancy/') !== false)) {
 			print $this->listRangeScript();
 			return 0;
 		}
 
-		// Card of the salaries : one calendar of range for the start and the end of the period
-		if ((getDolGlobalInt('NSDTOOLS_SALARY_PERIOD') || getDolGlobalInt('NSDTOOLS_SALARY_DAYS')) && basename(dirname($_SERVER['PHP_SELF'] ?? '')) == 'salaries' && basename($_SERVER['PHP_SELF'] ?? '') == 'card.php') {
-			print $this->listRangeScript(true);
-			return 0;
+		// Cards with fields of date (salaries, customer invoices) : calendar of range or of one day instead of the fields day / month / year
+		if ($carddates) {
+			// No return : the buttons of the card (invoices) are managed below
+			print $this->listRangeScript(true, $carddates);
 		}
 
 		$card = (isset($GLOBALS['object']) && is_object($GLOBALS['object'])) ? $GLOBALS['object'] : null;
@@ -1256,14 +1264,146 @@ $(document).ready(function() {
 	}
 
 	/**
+	 * Script of all the pages : the pairs of selects hour / minute of Dolibarr (id xxxhour and xxxmin) are replaced by a
+	 * chip that opens the clock of the module NS INFO (the hour on a dial, then the minutes, like Android) ; the selects
+	 * are kept (hidden) and filled with the time chosen. The script of the clock is loaded only if a pair is found.
+	 *
+	 * @return	string	HTML (script), empty if the module NS INFO is too old
+	 */
+	protected function clockScript()
+	{
+		global $langs;
+
+		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
+		if (!function_exists('nsinfoTimePickerLoad') || !is_file(dol_buildpath('/nsinfo/js/modules/timePicker.js', 0))) {
+			return '';
+		}
+		$langs->load('nsdtools@nsdtools');
+		$labels = array('ok' => $langs->transnoentities('NsdtoolsClockOk'), 'cancel' => $langs->transnoentities('NsdtoolsClockCancel'), 'now' => $langs->transnoentities('NsdtoolsClockNow'), 'clear' => $langs->transnoentities('NsdtoolsClockClear'));
+		$version = trim((string) @file_get_contents(dol_buildpath('/nsinfo/VERSION', 0)));
+
+		return '<script>
+jQuery(function() {
+	var pairs = [];
+	jQuery("select[id$=\\"hour\\"]").each(function() {
+		var prefix = this.id.replace(/hour$/, ""), minute = jQuery("#" + prefix + "min");
+		if (minute.length && !this.disabled && jQuery(this).is(":visible") && !jQuery(this).data("nsdtoolsclock")) { pairs.push([jQuery(this), minute]); }
+	});
+	if (!pairs.length) { return; }
+	var lang = '.json_encode(str_replace('_', '-', $langs->defaultlang)).', labels = '.json_encode($labels).';
+	function pad(n) { return (n < 10 ? "0" : "") + n; }
+	function build(hs, ms) {
+		hs.data("nsdtoolsclock", 1);
+		var nodes = hs.parent().contents(), first = nodes.index(hs[0]), last = nodes.index(ms[0]);
+		if (first < 0 || last < first) { return; }
+		var step = 1, opts = ms.find("option").map(function() { return jQuery(this).val() === "" ? null : +jQuery(this).val(); }).get();
+		if (opts.length > 1 && opts[1] - opts[0] > 0) { step = opts[1] - opts[0]; }
+		function read() {
+			var h = hs.val(), m = ms.val();
+			return (h === null || h === "" || h === "-1") ? "" : pad(+h) + ":" + pad(+(m === null || m === "" || m === "-1" ? 0 : m));
+		}
+		function set(sel, v) {
+			if (sel.find("option").filter(function() { return jQuery(this).val() === String(v); }).length === 0) { sel.append("<option value=\\"" + v + "\\">" + pad(+v) + "</option>"); }
+			sel.val(String(v)).trigger("change");
+		}
+		function text() {
+			var v = read();
+			return "<span class=\\"fa fa-clock\\"></span> " + (v ? v : "--:--");
+		}
+		var chip = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip\\"></a>").html(text());
+		nodes.slice(first, last + 1).wrapAll("<span style=\\"display: none;\\"></span>").parent().before(chip);
+		chip.on("click", function(ev) {
+			ev.preventDefault();
+			nsinfoTimePicker(chip[0], {value: read(), lang: lang, step: step, labels: labels, onChange: function(v) {
+				if (v === "") {
+					var empty = hs.find("option").filter(function() { return jQuery(this).val() === "" || jQuery(this).val() === "-1"; }).first().val();
+					hs.val(empty === undefined ? hs.val() : empty).trigger("change");
+					if (empty !== undefined) { ms.val(ms.find("option").first().val()).trigger("change"); }
+				} else {
+					set(hs, +v.substr(0, 2));
+					set(ms, +v.substr(3, 2));
+				}
+				chip.html(text());
+			}});
+		});
+	}
+	jQuery.getScript('.json_encode(dol_buildpath('/nsinfo/js/modules/timePicker.js', 1).'?v='.urlencode($version)).').done(function() {
+		jQuery.each(pairs, function(k, pair) { build(pair[0], pair[1]); });
+	});
+});
+</script>';
+	}
+
+	/**
+	 * Cards with fields of date replaced by the calendars of the module NS INFO : file of the card, option of the setup,
+	 * pairs of fields start / end (calendar of range) and fields of one date (calendar of one day). Only the fields of
+	 * a day (without hour) are listed, ids of the fields as built by selectDate() / form_date() / editfieldval() of Dolibarr
+	 * ('' as prefix gives "re").
+	 *
+	 * @return	array<int,array{file:string,option:string,pairs:array<int,array<int,string>>,days:string[],submit?:int}>
+	 */
+	public static function getCardDatesList()
+	{
+		return array(
+			array('file' => '/accountancy/journal/variousjournal.php', 'option' => 'NSDTOOLS_JOURNAL_PERIOD', 'submit' => 1, 'pairs' => array(array('date_start', 'date_end')), 'days' => array()),
+			array('file' => '/accountancy/journal/sellsjournal.php', 'option' => 'NSDTOOLS_JOURNAL_PERIOD', 'submit' => 1, 'pairs' => array(array('date_start', 'date_end')), 'days' => array()),
+			array('file' => '/accountancy/journal/purchasesjournal.php', 'option' => 'NSDTOOLS_JOURNAL_PERIOD', 'submit' => 1, 'pairs' => array(array('date_start', 'date_end')), 'days' => array()),
+			array('file' => '/accountancy/journal/bankjournal.php', 'option' => 'NSDTOOLS_JOURNAL_PERIOD', 'submit' => 1, 'pairs' => array(array('date_start', 'date_end')), 'days' => array()),
+			array('file' => '/accountancy/journal/treasuryjournal.php', 'option' => 'NSDTOOLS_JOURNAL_PERIOD', 'submit' => 1, 'pairs' => array(array('date_start', 'date_end')), 'days' => array()),
+			array('file' => '/accountancy/journal/expensereportsjournal.php', 'option' => 'NSDTOOLS_JOURNAL_PERIOD', 'submit' => 1, 'pairs' => array(array('date_start', 'date_end')), 'days' => array()),
+			array('file' => '/accountancy/bookkeeping/balance.php', 'option' => 'NSDTOOLS_JOURNAL_PERIOD', 'submit' => 1, 'pairs' => array(array('date_start', 'date_end')), 'days' => array()),
+			array('file' => '/accountancy/bookkeeping/card.php', 'option' => 'NSDTOOLS_BOOKKEEPING_DAYS', 'pairs' => array(), 'days' => array('doc_date')),
+			array('file' => '/accountancy/admin/fiscalyear_card.php', 'option' => 'NSDTOOLS_FISCALYEAR_PERIOD', 'pairs' => array(array('fiscalyear', 'fiscalyearend')), 'days' => array()),
+			array('file' => '/salaries/card.php', 'option' => 'NSDTOOLS_SALARY_PERIOD', 'pairs' => array(array('datesp', 'dateep')), 'days' => array()),
+			array('file' => '/salaries/card.php', 'option' => 'NSDTOOLS_SALARY_DAYS', 'pairs' => array(), 'days' => array('datep', 'datev')),
+			// Date of the invoice (creation: re), date of the point of tax, due date (paymentterm), end of the retained warranty
+			array('file' => '/compta/facture/card.php', 'option' => 'NSDTOOLS_INVOICE_DAYS', 'pairs' => array(), 'days' => array('re', 'invoicedate', 'date_pointoftax', 'paymentterm', 'retained_warranty_date_limit')),
+			array('file' => '/fourn/facture/card.php', 'option' => 'NSDTOOLS_SUPPLIERINVOICE_DAYS', 'pairs' => array(), 'days' => array('re', 'ech', 'datef', 'date_lim_reglement')),
+			array('file' => '/comm/propal/card.php', 'option' => 'NSDTOOLS_PROPAL_DAYS', 'pairs' => array(), 'days' => array('re', 'ech', 'date_livraison')),
+			array('file' => '/commande/card.php', 'option' => 'NSDTOOLS_ORDER_DAYS', 'pairs' => array(), 'days' => array('re', 'order_')),
+			array('file' => '/supplier_proposal/card.php', 'option' => 'NSDTOOLS_SUPPLIERPROPOSAL_DAYS', 'pairs' => array(), 'days' => array('liv_')),
+			array('file' => '/contrat/card.php', 'option' => 'NSDTOOLS_CONTRACT_DAYS', 'pairs' => array(), 'days' => array('re')),
+			array('file' => '/expensereport/card.php', 'option' => 'NSDTOOLS_EXPENSEREPORT_PERIOD', 'pairs' => array(array('date_debut', 'date_fin')), 'days' => array()),
+			array('file' => '/loan/card.php', 'option' => 'NSDTOOLS_LOAN_PERIOD', 'pairs' => array(array('start', 'end')), 'days' => array()),
+			array('file' => '/projet/card.php', 'option' => 'NSDTOOLS_PROJECT_PERIOD', 'pairs' => array(array('projectstart', 'projectend')), 'days' => array()),
+			array('file' => '/compta/sociales/card.php', 'option' => 'NSDTOOLS_SOCIALCONTRIB_DAYS', 'pairs' => array(), 'days' => array('ech', 'period')),
+			array('file' => '/don/card.php', 'option' => 'NSDTOOLS_DONATION_DAYS', 'pairs' => array(), 'days' => array('re')),
+			array('file' => '/compta/tva/card.php', 'option' => 'NSDTOOLS_VAT_DAYS', 'pairs' => array(), 'days' => array('datev', 'datep')),
+			array('file' => '/compta/localtax/card.php', 'option' => 'NSDTOOLS_VAT_DAYS', 'pairs' => array(), 'days' => array('datev', 'datep')),
+			array('file' => '/compta/deplacement/card.php', 'option' => 'NSDTOOLS_TRIP_DAYS', 'pairs' => array(), 'days' => array('re', 'dated')),
+		);
+	}
+
+	/**
+	 * Fields of date of the card displayed, replaced by the calendars of the module NS INFO (options of the setup)
+	 *
+	 * @return	array{pairs:array<int,array<int,string>>,days:string[],submit:int}|array{}	Pairs of fields start / end (calendar of range), fields of one date and 1 if the form is submitted at once (pages of search), empty if none
+	 */
+	protected function getCardDates()
+	{
+		$self = str_replace('\\', '/', (string) ($_SERVER['PHP_SELF'] ?? ''));
+		$res = array('pairs' => array(), 'days' => array(), 'submit' => 0);
+		foreach (self::getCardDatesList() as $card) {
+			if (substr($self, -strlen($card['file'])) == $card['file'] && getDolGlobalInt($card['option'])) {
+				$res['pairs'] = array_merge($res['pairs'], $card['pairs']);
+				$res['days'] = array_merge($res['days'], $card['days']);
+				$res['submit'] = empty($card['submit']) ? $res['submit'] : 1;
+			}
+		}
+
+		return ($res['pairs'] || $res['days']) ? $res : array();
+	}
+
+	/**
 	 * Script of the lists : the pairs of filters of date search_xxx_start / search_xxx_end, search_xxx_dtstart / search_xxx_dtend or search_xxx_from / search_xxx_to, with or without a final "_" (text field of the date picker or
 	 * selects day / month / year) are replaced by a chip that opens the calendar of range of the module NS INFO ; the
 	 * dates chosen are copied into the fields of the filters (kept, hidden) and the search is launched at once.
 	 *
-	 * @param	bool	$card	True on the cards (pairs of fields of a period, no search launched)
+	 * @param	bool	$card		True on the cards (pairs of fields of a period, no search launched)
+	 * @param	array{pairs:array<int,array<int,string>>,days:string[],submit:int}	$carddates	Fields of the card (see getCardDates())
 	 * @return	string	HTML (scripts), empty if the module NS INFO is too old
 	 */
-	protected function listRangeScript($card = false)
+	protected function listRangeScript($card = false, $carddates = array())
 	{
 		global $langs;
 
@@ -1290,7 +1430,7 @@ jQuery(function() {
 		jQuery("#" + id + "month").val(d ? d.getMonth() + 1 : "");
 		jQuery("#" + id + "year").val(d ? d.getFullYear() : "");
 	}
-	var card = '.($card ? 'true' : 'false').', cardperiod = '.(getDolGlobalInt('NSDTOOLS_SALARY_PERIOD') ? 'true' : 'false').', carddays = '.(getDolGlobalInt('NSDTOOLS_SALARY_DAYS') ? 'true' : 'false').';
+	var card = '.($card ? 'true' : 'false').', carddates = '.json_encode($carddates ?: array('pairs' => array(), 'days' => array(), 'submit' => 0)).';
 	function build(startid, endid, cell, form, endcell) {
 		if (cell.data("nsdtoolsrange")) { return; }
 		cell.data("nsdtoolsrange", 1);
@@ -1300,20 +1440,40 @@ jQuery(function() {
 			if (!s && !e) { return "<span class=\\"fa fa-calendar-alt\\"></span> " + labels.pick; }
 			return "<span class=\\"fa fa-calendar-alt\\"></span> " + (s ? new Date(s + "T00:00:00").toLocaleDateString(lang) : "\\u2026") + " &rarr; " + (e ? new Date(e + "T00:00:00").toLocaleDateString(lang) : "\\u2026");
 		}
-		cell.children().hide();
-		if (endcell) {
+		var samecell = endcell && (endcell[0] === cell[0] || (cell.closest("tr").length > 0 && endcell.closest("tr")[0] === cell.closest("tr")[0]));
+		if (samecell) {	/* both dates in the same cell with other fields : only the nodes from the first date to the last one are hidden */
+			var nodes = cell.contents();
+			function holder(id) {	/* node of the cell that holds the field (the field itself or one of its parents) */
+				var t = jQuery("#" + id);
+				while (t.length && t.parent()[0] !== cell[0]) { t = t.parent(); }
+				return t[0];
+			}
+			var first = nodes.index(holder(startid)), last = nodes.index(holder(endid + "year"));
+			if (first < 0 || last < first) { nodes.wrapAll("<span style=\\"display: none;\\"></span>").parent().before(chip.html(text())); } else {
+				var lead = "";
+				var j = first - 1;
+				while (j >= 0 && (nodes[j].nodeType === 8 || nodes[j].nodeName === "SCRIPT")) { j--; }	/* the script of the date picker is before the field */
+				if (j >= 0 && nodes[j].nodeType === 3 && /:\\s*$/.test(nodes[j].nodeValue)) { first = j; lead = labels.period + ": "; }	/* label of the first date : replaced by one label */
+				var wrap = nodes.slice(first, last + 1).wrapAll("<span style=\\"display: none;\\"></span>").parent();
+				wrap.before(chip.html(text()));
+				if (lead) { chip.before(document.createTextNode(lead)); }
+			}
+		} else {
+			cell.children().hide();
+		}
+		if (endcell && !samecell) {	/* dates in two rows : one row is enough */
 			endcell.closest("tr").hide();
 			var label = cell.closest("tr").children("td").first(), target = label.find(".fieldrequired, .fieldrequired a").last();
 			(target.length ? target : label).first().text(labels.period);
 		}
-		cell.append(chip.html(text()));
+		if (!chip.parent().length) { cell.append(chip.html(text())); }
 		chip.on("click", function(ev) {
 			ev.preventDefault();
 			nsinfoRangePicker(chip[0], {start: read(startid), end: read(endid), workdays: [1, 2, 3, 4, 5, 6, 7], lang: lang, labels: labels, onChange: function(s, e) {
 				write(startid, s);
 				write(endid, e);
 				chip.html(text());
-				if (card) { return; }
+				if (card && !carddates.submit) { return; }
 				var button = form.find("[name=button_search], [name=button_search_x]").first();
 				if (button.length) { button.trigger("click"); } else { form.trigger("submit"); }
 			}});
@@ -1321,16 +1481,16 @@ jQuery(function() {
 	}
 	if (card) {
 		// Cards : pairs of fields start / end of a period (salaries)
-		jQuery.each(cardperiod ? [["datesp", "dateep"]] : [], function(k, pair) {
+		jQuery.each(carddates.pairs, function(k, pair) {
 			var start = jQuery("#" + pair[0] + "day"), end = jQuery("#" + pair[1] + "day");
 			if (!start.length || !end.length) { return; }
-			build(pair[0], pair[1], start.closest("td"), start.closest("form"), end.closest("td"));
+			build(pair[0], pair[1], start.closest("td, div.divsearchfield"), start.closest("form"), end.closest("td, div.divsearchfield"));
 		});
 		// Cards : fields of one date (payment date, value date of the salaries) : one day chosen with the calendar
-		jQuery.each(carddays ? ["datep", "datev"] : [], function(k, id) {
+		jQuery.each(carddates.days, function(k, id) {
 			var field = jQuery("#" + id + "day");
 			if (!field.length) { return; }
-			var cell = field.closest("td");
+			var cell = field.closest("td, div.divsearchfield");
 			if (cell.data("nsdtoolsrange")) { return; }
 			cell.data("nsdtoolsrange", 1);
 			var chip = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip\\"></a>");
@@ -1345,6 +1505,7 @@ jQuery(function() {
 				nsinfoRangePicker(chip[0], {single: true, start: read(id), workdays: [1, 2, 3, 4, 5, 6, 7], lang: lang, labels: labels, onChange: function(d) {
 					write(id, d);
 					chip.html(text());
+					if (/^set/.test(field.closest("form").find("input[name=action]").val() || "")) { field.closest("form").trigger("submit"); }
 				}});
 			});
 		});
