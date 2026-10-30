@@ -48,6 +48,7 @@ NsdtoolsObjInvoiceSupplierRec=Invoice templates
 
 # General options (tab Settings)
 NSDTOOLS_GENERAL=General options (all the objects)
+NSDTOOLS_DATES=Date entry (NSINFO calendar)
 NSDTOOLS_DELETELINES=Delete several lines at once
 NSDTOOLS_DELETELINES_Tooltip=On a draft document (or a document back to draft), whether the descriptions are hidden or not, adds in the first column of the lines the line number and a checkbox, with in the header of this column a checkbox to check all and a bin (shown as soon as a line is checked) that deletes the checked lines after confirmation (unless next option), then recalculates the document (except shipments and receptions). All or nothing. Permission needed: create / modify the document.
 NSDTOOLS_DELETELINES_NOCONFIRM=Delete several lines at once without confirmation
@@ -64,7 +65,13 @@ NSDTOOLS_STICKYLISTHEADER=Lists: column titles always visible at the top of the 
 NSDTOOLS_STICKYLISTHEADER_Tooltip=In all the lists of Dolibarr (proposals, orders, invoices, thirdparties, products…), the row of column titles stays visible at the top of the screen while scrolling; the search area, above the titles, goes away with the scroll. The list no longer scrolls horizontally on small screens. After a change of this option, reload the pages with Ctrl + F5.
 NSDTOOLS_LISTRANGE=Lists: start and end dates chosen with the NSINFO calendar
 NSDTOOLS_LISTRANGE_Tooltip=In the lists of Dolibarr, replaces the two date filters "from" and "to" (day, month, year) by a single range calendar: select with the mouse or the finger by dragging from one day to another, or click the first day then the last day; the filter is applied at once. Needs the module NS INFO in version 23.8.2 or more.
+NSDTOOLS_SALARY_PERIOD=Card of a salary: start and end of the period with the NSINFO calendar
+NSDTOOLS_SALARY_PERIOD_Tooltip=On the card of a salary (creation and edition), replaces the dates "Start date of the period" and "End date of the period" by a single range calendar (label "Start/end date"). Needs the module NS INFO in version 23.8.2 or more.
+NSDTOOLS_SALARY_DAYS=Card of a salary: payment date and value date with the NSINFO calendar
+NSDTOOLS_SALARY_DAYS_Tooltip=On the card of a salary (creation), chooses the payment date and the value date with a one day calendar (one click). Needs the module NS INFO in version 23.8.5 or more.
 NsdtoolsRangePick=Choose the period
+NsdtoolsRangePeriod=Start/end date
+NsdtoolsRangePickDay=Choose the date
 NsdtoolsRangeToday=Today
 NsdtoolsRangeClear=Clear
 NsdtoolsRangeDays=day(s)

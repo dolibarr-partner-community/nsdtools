@@ -48,6 +48,7 @@ NsdtoolsObjInvoiceSupplierRec=Modèles de factures
 
 # General options (tab Settings)
 NSDTOOLS_GENERAL=Options générales (tous les objets)
+NSDTOOLS_DATES=Saisie des dates (calendrier NSINFO)
 NSDTOOLS_DELETELINES=Suppression groupée des lignes
 NSDTOOLS_DELETELINES_Tooltip=Sur un document au statut brouillon (ou repassé en modification), que les descriptions soient masquées ou non, ajoute en première colonne des lignes le numéro de ligne et une case à cocher, avec dans l'en-tête de cette colonne une case pour tout cocher et une corbeille (affichée dès qu'une ligne est cochée) qui supprime les lignes cochées après confirmation (sauf option suivante), puis recalcule le document (sauf expéditions et réceptions). Tout ou rien. Droit nécessaire : créer / modifier le document.
 NSDTOOLS_DELETELINES_NOCONFIRM=Suppression groupée des lignes sans confirmation
@@ -64,7 +65,13 @@ NSDTOOLS_STICKYLISTHEADER=Listes : titres des colonnes toujours visibles en haut
 NSDTOOLS_STICKYLISTHEADER_Tooltip=Dans toutes les listes de Dolibarr (propositions, commandes, factures, tiers, produits…), la ligne de titres des colonnes reste visible en haut de l'écran pendant le défilement ; la zone de recherche, au-dessus des titres, disparaît avec le défilement. La liste ne défile plus horizontalement sur les petits écrans. Après un changement de cette option, recharger les pages avec Ctrl + F5.
 NSDTOOLS_LISTRANGE=Listes : sélection des dates de début et de fin avec le calendrier NSINFO
 NSDTOOLS_LISTRANGE_Tooltip=Dans les listes de Dolibarr, remplace les deux filtres de date « du » et « au » (jour, mois, année) par un seul calendrier de plage : sélection à la souris ou au doigt par glisser d'un jour à l'autre, ou un clic sur le premier jour puis un clic sur le dernier ; le filtre est appliqué aussitôt. Nécessite le module NS INFO en version 23.8.2 ou plus.
+NSDTOOLS_SALARY_PERIOD=Fiche d'un salaire : début et fin de période avec le calendrier NSINFO
+NSDTOOLS_SALARY_PERIOD_Tooltip=Sur la fiche d'un salaire (création et modification), remplace les dates « Date de début de période » et « Date de fin de période » par un seul calendrier de plage (libellé « Date de début/fin »). Nécessite le module NS INFO en version 23.8.2 ou plus.
+NSDTOOLS_SALARY_DAYS=Fiche d'un salaire : date de paiement et date de valeur avec le calendrier NSINFO
+NSDTOOLS_SALARY_DAYS_Tooltip=Sur la fiche d'un salaire (création), choisit la date de paiement et la date de valeur avec un calendrier d'un seul jour (un clic). Nécessite le module NS INFO en version 23.8.5 ou plus.
 NsdtoolsRangePick=Choisir la période
+NsdtoolsRangePeriod=Date de début/fin
+NsdtoolsRangePickDay=Choisir la date
 NsdtoolsRangeToday=Aujourd'hui
 NsdtoolsRangeClear=Effacer
 NsdtoolsRangeDays=jour(s)

@@ -1,5 +1,12 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.2.5 - 30/10/2026
+- Listes : le calendrier de plage remplace aussi les filtres de date « du / au » nommés search_xxx_from / search_xxx_to (ex. liste des salaires : dates de début et de fin)
+- Réglages : nouveau tableau « Saisie des dates (calendrier NSINFO) » qui regroupe les options des calendriers (listes, période et dates de la fiche d'un salaire)
+- Réglages : deux options propres à la fiche d'un salaire, activées par défaut à l'activation du module : NSDTOOLS_SALARY_PERIOD (début et fin de période) et NSDTOOLS_SALARY_DAYS (date de paiement et date de valeur) ; elles ne dépendent plus de l'option des listes (désactiver puis réactiver le module pour les créer sur une installation existante)
+- Fiche d'un salaire (salaries/card.php), création et modification : dates de début et de fin de période choisies avec le même calendrier de plage, libellé « Date de début/fin »
+- Fiche d'un salaire, création : « Date de paiement » et « Date de valeur » choisies avec le calendrier d'un seul jour (option single du calendrier NS INFO, nécessite le module NS INFO 23.8.5 ou plus)
+
 ## 23.2.4 - 29/10/2026
 - Onglets fixés en haut de l'écran : désactivé sur les pages de ModuleBuilder (modulebuilder/index.php), dont les blocs d'onglets ne doivent pas être bloqués
 

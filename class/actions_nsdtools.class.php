@@ -1207,6 +1207,12 @@ $(document).ready(function() {
 			return 0;
 		}
 
+		// Card of the salaries : one calendar of range for the start and the end of the period
+		if ((getDolGlobalInt('NSDTOOLS_SALARY_PERIOD') || getDolGlobalInt('NSDTOOLS_SALARY_DAYS')) && basename(dirname($_SERVER['PHP_SELF'] ?? '')) == 'salaries' && basename($_SERVER['PHP_SELF'] ?? '') == 'card.php') {
+			print $this->listRangeScript(true);
+			return 0;
+		}
+
 		$card = (isset($GLOBALS['object']) && is_object($GLOBALS['object'])) ? $GLOBALS['object'] : null;
 		$cardaction = isset($GLOBALS['action']) ? (string) $GLOBALS['action'] : '';
 		$obj = $this->getManagedObject($parameters, $card);
@@ -1250,13 +1256,14 @@ $(document).ready(function() {
 	}
 
 	/**
-	 * Script of the lists : the pairs of filters of date search_xxx_start / search_xxx_end or search_xxx_dtstart / search_xxx_dtend, with or without a final "_" (text field of the date picker or
+	 * Script of the lists : the pairs of filters of date search_xxx_start / search_xxx_end, search_xxx_dtstart / search_xxx_dtend or search_xxx_from / search_xxx_to, with or without a final "_" (text field of the date picker or
 	 * selects day / month / year) are replaced by a chip that opens the calendar of range of the module NS INFO ; the
 	 * dates chosen are copied into the fields of the filters (kept, hidden) and the search is launched at once.
 	 *
+	 * @param	bool	$card	True on the cards (pairs of fields of a period, no search launched)
 	 * @return	string	HTML (scripts), empty if the module NS INFO is too old
 	 */
-	protected function listRangeScript()
+	protected function listRangeScript($card = false)
 	{
 		global $langs;
 
@@ -1265,7 +1272,7 @@ $(document).ready(function() {
 			return '';
 		}
 		$langs->load('nsdtools@nsdtools');
-		$labels = array('today' => $langs->transnoentities('NsdtoolsRangeToday'), 'clear' => $langs->transnoentities('NsdtoolsRangeClear'), 'days' => $langs->transnoentities('NsdtoolsRangeDays'), 'from' => $langs->transnoentities('NsdtoolsRangeFrom'), 'to' => $langs->transnoentities('NsdtoolsRangeTo'), 'pick' => $langs->transnoentities('NsdtoolsRangePick'));
+		$labels = array('today' => $langs->transnoentities('NsdtoolsRangeToday'), 'clear' => $langs->transnoentities('NsdtoolsRangeClear'), 'days' => $langs->transnoentities('NsdtoolsRangeDays'), 'from' => $langs->transnoentities('NsdtoolsRangeFrom'), 'to' => $langs->transnoentities('NsdtoolsRangeTo'), 'pick' => $langs->transnoentities('NsdtoolsRangePick'), 'period' => $langs->transnoentities('NsdtoolsRangePeriod'), 'pickday' => $langs->transnoentities('NsdtoolsRangePickDay'));
 
 		return nsinfoRangePickerLoad().'<script>
 jQuery(function() {
@@ -1283,10 +1290,8 @@ jQuery(function() {
 		jQuery("#" + id + "month").val(d ? d.getMonth() + 1 : "");
 		jQuery("#" + id + "year").val(d ? d.getFullYear() : "");
 	}
-	jQuery("form [id^=\\"search_\\"][id$=\\"startday\\"], form [id^=\\"search_\\"][id$=\\"start_day\\"]").each(function() {
-		var startid = this.id.replace(/day$/, ""), endid = startid.replace(/_dtstart(_?)$/, "_dtend$1").replace(/_start(_?)$/, "_end$1");
-		if (jQuery("#" + endid + "day").length === 0) { return; }
-		var form = jQuery(this).closest("form"), cell = jQuery(this).closest("td, div.divsearchfield");
+	var card = '.($card ? 'true' : 'false').', cardperiod = '.(getDolGlobalInt('NSDTOOLS_SALARY_PERIOD') ? 'true' : 'false').', carddays = '.(getDolGlobalInt('NSDTOOLS_SALARY_DAYS') ? 'true' : 'false').';
+	function build(startid, endid, cell, form, endcell) {
 		if (cell.data("nsdtoolsrange")) { return; }
 		cell.data("nsdtoolsrange", 1);
 		var chip = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip\\"></a>");
@@ -1296,6 +1301,11 @@ jQuery(function() {
 			return "<span class=\\"fa fa-calendar-alt\\"></span> " + (s ? new Date(s + "T00:00:00").toLocaleDateString(lang) : "\\u2026") + " &rarr; " + (e ? new Date(e + "T00:00:00").toLocaleDateString(lang) : "\\u2026");
 		}
 		cell.children().hide();
+		if (endcell) {
+			endcell.closest("tr").hide();
+			var label = cell.closest("tr").children("td").first(), target = label.find(".fieldrequired, .fieldrequired a").last();
+			(target.length ? target : label).first().text(labels.period);
+		}
 		cell.append(chip.html(text()));
 		chip.on("click", function(ev) {
 			ev.preventDefault();
@@ -1303,10 +1313,47 @@ jQuery(function() {
 				write(startid, s);
 				write(endid, e);
 				chip.html(text());
+				if (card) { return; }
 				var button = form.find("[name=button_search], [name=button_search_x]").first();
 				if (button.length) { button.trigger("click"); } else { form.trigger("submit"); }
 			}});
 		});
+	}
+	if (card) {
+		// Cards : pairs of fields start / end of a period (salaries)
+		jQuery.each(cardperiod ? [["datesp", "dateep"]] : [], function(k, pair) {
+			var start = jQuery("#" + pair[0] + "day"), end = jQuery("#" + pair[1] + "day");
+			if (!start.length || !end.length) { return; }
+			build(pair[0], pair[1], start.closest("td"), start.closest("form"), end.closest("td"));
+		});
+		// Cards : fields of one date (payment date, value date of the salaries) : one day chosen with the calendar
+		jQuery.each(carddays ? ["datep", "datev"] : [], function(k, id) {
+			var field = jQuery("#" + id + "day");
+			if (!field.length) { return; }
+			var cell = field.closest("td");
+			if (cell.data("nsdtoolsrange")) { return; }
+			cell.data("nsdtoolsrange", 1);
+			var chip = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip\\"></a>");
+			function text() {
+				var d = read(id);
+				return "<span class=\\"fa fa-calendar-alt\\"></span> " + (d ? new Date(d + "T00:00:00").toLocaleDateString(lang) : labels.pickday);
+			}
+			cell.children().hide();
+			cell.append(chip.html(text()));
+			chip.on("click", function(ev) {
+				ev.preventDefault();
+				nsinfoRangePicker(chip[0], {single: true, start: read(id), workdays: [1, 2, 3, 4, 5, 6, 7], lang: lang, labels: labels, onChange: function(d) {
+					write(id, d);
+					chip.html(text());
+				}});
+			});
+		});
+		return;
+	}
+	jQuery("form [id^=\\"search_\\"][id$=\\"startday\\"], form [id^=\\"search_\\"][id$=\\"start_day\\"], form [id^=\\"search_\\"][id$=\\"fromday\\"], form [id^=\\"search_\\"][id$=\\"from_day\\"]").each(function() {
+		var startid = this.id.replace(/day$/, ""), endid = startid.replace(/_dtstart(_?)$/, "_dtend$1").replace(/_start(_?)$/, "_end$1").replace(/_from(_?)$/, "_to$1");
+		if (jQuery("#" + endid + "day").length === 0) { return; }
+		build(startid, endid, jQuery(this).closest("td, div.divsearchfield"), jQuery(this).closest("form"), null);
 	});
 });
 </script>';

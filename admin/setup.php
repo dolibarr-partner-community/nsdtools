@@ -83,8 +83,13 @@ $arrayofparameters = array(
 	'NSDTOOLS_STICKYTABS'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYBREADCRUMB'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYLISTHEADER'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_LISTRANGE'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'TABFIN0'					=> array('type' => 'tabfin'),
+	'NSDTOOLS_DATES'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_DATES'),
+	'TABDEB1'					=> array('type' => 'tabdeb'),
+	'NSDTOOLS_LISTRANGE'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_SALARY_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_SALARY_DAYS'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'TABFIN1'					=> array('type' => 'tabfin'),
 );
 // Breadcrumb always visible : only with the module Breadcrumb
 if (!isModEnabled('breadcrumb')) {
