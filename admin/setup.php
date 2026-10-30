@@ -93,6 +93,7 @@ $arrayofparameters = array(
 	'NSDTOOLS_SUPPLIERPROPOSAL_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_CONTRACT_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_PROJECT_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_EVENT_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'TABFIN1'					=> array('type' => 'tabfin'),
 	'NSDTOOLS_DATES_ACCOUNTING'	=> array('type' => 'titletab', 'title' => 'NSDTOOLS_DATES_ACCOUNTING'),
 	'TABDEB2'					=> array('type' => 'tabdeb'),
@@ -191,6 +192,8 @@ if (count($parts) == count($sections)) {
 	}
 	print '</div>';
 	foreach ($parts as $i => $part) {
+		// The tab already gives the title of the section
+		$part = preg_replace('#^\s*<table class="centpercent notopnoleftnoright table-fiche-title.*?</table>\s*#s', '', $part, 1);
 		print '<div class="nsdtools-section" data-section="'.$i.'">'.$part.'</div>';
 	}
 	print '<style>

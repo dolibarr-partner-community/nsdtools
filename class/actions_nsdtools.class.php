@@ -1374,6 +1374,7 @@ jQuery(function() {
 			array('file' => '/compta/journal/purchasesjournal.php', 'option' => 'NSDTOOLS_REPORT_PERIOD', 'submit' => 1, 'pairs' => array(array('date_start', 'date_end')), 'days' => array()),
 			array('file' => '/accountancy/bookkeeping/card.php', 'option' => 'NSDTOOLS_BOOKKEEPING_DAYS', 'pairs' => array(), 'days' => array('doc_date')),
 			array('file' => '/accountancy/admin/fiscalyear_card.php', 'option' => 'NSDTOOLS_FISCALYEAR_PERIOD', 'pairs' => array(array('fiscalyear', 'fiscalyearend')), 'days' => array()),
+			array('file' => '/comm/action/card.php', 'option' => 'NSDTOOLS_EVENT_DAYS', 'pairs' => array(), 'days' => array('ap', 'p2', 'limit')),
 			array('file' => '/salaries/card.php', 'option' => 'NSDTOOLS_SALARY_PERIOD', 'pairs' => array(array('datesp', 'dateep')), 'days' => array()),
 			array('file' => '/salaries/card.php', 'option' => 'NSDTOOLS_SALARY_DAYS', 'pairs' => array(), 'days' => array('datep', 'datev')),
 			// Date of the invoice (creation: re), date of the point of tax, due date (paymentterm), end of the retained warranty
@@ -1510,20 +1511,25 @@ jQuery(function() {
 		jQuery.each(carddates.days, function(k, id) {
 			var field = jQuery("#" + id + "day");
 			if (!field.length) { return; }
-			var cell = field.closest("td, div.divsearchfield");
-			if (cell.data("nsdtoolsrange")) { return; }
-			cell.data("nsdtoolsrange", 1);
+			/* only the field of the date is replaced (the hours, the clock, the other fields of the cell stay) */
+			var input = jQuery("#" + id), box = input.closest("div.divfordateinput");
+			var widgets = box.length ? box : (input.is("input") ? input : jQuery("#" + id + "day, #" + id + "month, #" + id + "year").filter("select"));
+			if (!widgets.length || widgets.first().data("nsdtoolsrange")) { return; }
+			widgets.first().data("nsdtoolsrange", 1);
 			var chip = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip\\"></a>");
 			function text() {
 				var d = read(id);
 				return "<span class=\\"fa fa-calendar-alt\\"></span> " + (d ? new Date(d + "T00:00:00").toLocaleDateString(lang) : labels.pickday);
 			}
-			cell.children().hide();
-			cell.append(chip.html(text()));
+			widgets.hide();
+			widgets.first().before(chip.html(text()));
+			jQuery("#" + id + "ButtonNow").on("click", function() { setTimeout(function() { chip.html(text()); }, 50); });	/* link "Now" of Dolibarr */
 			chip.on("click", function(ev) {
 				ev.preventDefault();
 				nsinfoRangePicker(chip[0], {single: true, start: read(id), workdays: [1, 2, 3, 4, 5, 6, 7], lang: lang, labels: labels, onChange: function(d) {
+					jQuery("#" + id).trigger("focus");	/* the pages keep the old date on focus (to move the end date with the start date) */
 					write(id, d);
+					jQuery("#" + id).trigger("change");
 					chip.html(text());
 					if (/^set/.test(field.closest("form").find("input[name=action]").val() || "")) { field.closest("form").trigger("submit"); }
 				}});
