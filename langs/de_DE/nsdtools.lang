@@ -273,3 +273,5 @@ NsdtoolsModAllOff=Spalten im Modul nicht verschiebbar (klicken, um überall zu a
 NsdtoolsDatesCustomTitle=Zusatzmodule: Kalender und Uhr bei Datumsfeldern
 NsdtoolsDatesCustomHelp=Die Datumsfelder der Seiten der installierten Zusatzmodule (Ordner custom, auf jeder Installation automatisch erkannt) erhalten den Kalender und die Uhr von nsdtools, mit demselben Verhalten wie die Datumsfelder von Dolibarr; ein Schalter pro Modul (standardmäßig aktiviert).
 NsdtoolsSubDatesElements=Dolibarr-Elemente
+NSDTOOLS_POPUPDATES=Bestätigungsfenster: Datum mit Kalender (Klonen einer Rechnung …)
+NSDTOOLS_POPUPDATES_Tooltip=In den Bestätigungsfenstern von Dolibarr (Klonen einer Rechnung, Aktivieren einer Vertragsleistung …) erhalten die Datumsfelder den NSINFO-Kalender, wie auf den Karten.

@@ -1,6 +1,7 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
 ## 23.2.6 - 30/10/2026
+- Fenêtres de confirmation de Dolibarr (clonage d'une facture, activation d'un service d'un contrat, clonage d'un salaire…) : les champs de date de la fenêtre prennent le calendrier NSINFO (option NSDTOOLS_POPUPDATES, activée par défaut ; réactiver le module pour la créer)
 - Réglages : l'onglet « Dates et heures » passe au niveau de l'onglet « Colonnes » (admin/dates.php) avec ses sous-onglets Général (horloge, filtres de listes), Éléments de Dolibarr, Comptabilité et Modules complémentaires (interrupteur par module, avec un interrupteur pour tous) ; l'onglet Réglages ne garde que les sous-onglets Boutons et Général
 - Fiches Dolibarr (propositions, commandes, factures…) en affichage : le crayon de chaque date est remplacé par la pastille calendrier (un clic sur la date ouvre le calendrier, enregistrement dès le choix), et l'horloge des heures s'ajoute à côté des dates qui ont une heure (option horloge générale)
 - Modules complémentaires (dossier custom) : toutes les dates des pages des modules (hors listes) prennent le calendrier, l'horloge et la pastille à la place du crayon ; trouvées à la volée sur chaque installation, un interrupteur par module (activé par défaut) dans Réglages > Dates et heures (constante NSDTOOLS_DATES_OFF_<MODULE> quand il est désactivé)

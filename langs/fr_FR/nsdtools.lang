@@ -273,3 +273,5 @@ NsdtoolsModAllOff=Colonnes non déplaçables dans le module (cliquer pour active
 NsdtoolsDatesCustomTitle=Modules complémentaires : calendrier et horloge sur les dates
 NsdtoolsDatesCustomHelp=Les dates des pages des modules complémentaires installés (dossier custom, trouvés à la volée sur chaque installation) prennent le calendrier et l'horloge de nsdtools, avec le même fonctionnement que les dates de Dolibarr ; un interrupteur par module (activé par défaut).
 NsdtoolsSubDatesElements=Éléments de Dolibarr
+NSDTOOLS_POPUPDATES=Popups de confirmation : dates avec le calendrier (clonage d'une facture…)
+NSDTOOLS_POPUPDATES_Tooltip=Dans les fenêtres de confirmation de Dolibarr (clonage d'une facture, activation d'un service d'un contrat…), les champs de date prennent le calendrier NSINFO, comme sur les fiches.

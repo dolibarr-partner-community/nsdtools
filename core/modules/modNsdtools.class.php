@@ -104,6 +104,7 @@ class modNsdtools extends DolibarrModules
 			array('NSDTOOLS_TRIP_DAYS', 'chaine', '1', 'Card of a trip : the date of the trip with the one day calendar of the module NS INFO (needs NS INFO 23.8.5)', 0, 'current', 0),
 			array('NSDTOOLS_JOURNAL_PERIOD', 'chaine', '1', 'Accounting journals and balance : period chosen with the range calendar of the module NS INFO (needs NS INFO 23.8.2)', 0, 'current', 0),
 			array('NSDTOOLS_TIMECLOCK', 'chaine', '1', 'All the pages : time chosen with the clock of the module NS INFO instead of the selects hour and minute (needs NS INFO 23.8.5)', 0, 'current', 0),
+			array('NSDTOOLS_POPUPDATES', 'chaine', '1', 'Popups of confirmation (clone of an invoice...) : dates chosen with the calendar of the module NS INFO (needs NS INFO 23.8.5)', 0, 'current', 0),
 			array('NSDTOOLS_BOOKKEEPING_DAYS', 'chaine', '1', 'Card of an accounting entry : date of the document chosen with the one day calendar of the module NS INFO (needs NS INFO 23.8.5)', 0, 'current', 0),
 			array('NSDTOOLS_FISCALYEAR_PERIOD', 'chaine', '1', 'Card of a fiscal year : start and end chosen with the range calendar of the module NS INFO (needs NS INFO 23.8.2)', 0, 'current', 0),
 			array('NSDTOOLS_REPORT_PERIOD', 'chaine', '1', 'Accounting reports (result, turnover, VAT, local taxes, journals of the accounting) : period chosen with the range calendar of the module NS INFO (needs NS INFO 23.8.2)', 0, 'current', 0),

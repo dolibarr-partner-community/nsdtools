@@ -1612,6 +1612,12 @@ jQuery(function() {
 			return array('pairs' => array(), 'days' => array(), 'submit' => 0, 'auto' => 1);
 		}
 
+		// Popups of confirmation (clone of an invoice, activation of a service...) : the dates of the popup get the calendar, on the cards (not the lists)
+		if (getDolGlobalInt('NSDTOOLS_POPUPDATES') && !preg_match('/list/i', basename($self)) && !preg_match('#/custom/nsdtools/#', $self)) {
+			$res['popup'] = 1;
+			return $res;
+		}
+
 		return ($res['pairs'] || $res['days']) ? $res : array();
 	}
 
@@ -1790,6 +1796,12 @@ jQuery(function() {
 		var inform = false;
 		jQuery.each(carddates.days, function(k, id) { if (jQuery("#" + id + "day").length) { inform = true; } });
 		if (!inform && (carddates.days.length || carddates.auto)) { viewDates(carddates.days, !!carddates.auto); }
+		if (carddates.popup) {	/* popups of confirmation : the dates of the popup (the content stays in the div dialog-confirm) */
+			jQuery("[id^=\\"dialog-confirm\\"]").find("input[id$=\\"day\\"], select[id$=\\"day\\"]").each(function() {
+				var base = this.id.replace(/day$/, "");
+				if (base && base.indexOf("search_") !== 0 && jQuery("#" + base + "month").length && jQuery("#" + base + "year").length && jQuery.inArray(base, carddates.days) < 0) { carddates.days.push(base); }
+			});
+		}
 		jQuery.each(carddates.pairs, function(k, pair) {
 			var start = jQuery("#" + pair[0] + "day"), end = jQuery("#" + pair[1] + "day");
 			if (!start.length || !end.length) { return; }
