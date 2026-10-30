@@ -144,14 +144,10 @@ print dol_get_fiche_head($head, 'lists', $langs->trans("Settings"), -1, "nsdtool
 
 // Sub-tabs : lists of Dolibarr (native) and lists of the complementary modules (folder custom)
 print '<style>
-.nsdtools-subtabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--colortopbordertitle1, #d5dbe3); margin: 0 0 14px; }
-.nsdtools-subtab { padding: 8px 16px; border-radius: 10px 10px 0 0; color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
-.nsdtools-subtab:hover { background: rgba(127, 127, 127, 0.12); }
-.nsdtools-subtab.active { font-weight: 600; background: rgba(127, 127, 127, 0.1); border-bottom-color: var(--colortextlink, #3879B2); }
 </style>';
-print '<div class="nsdtools-subtabs" role="tablist">';
+print '<div class="nsinfo-subtabs" role="tablist">';
 foreach (array('native' => array('NsdtoolsSubNative', 'fa-columns', '#2e9e6b'), 'custom' => array('NsdtoolsSubCustom', 'fa-puzzle-piece', '#8e44ad')) as $subkey => $subtab) {
-	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$subkey.'" class="nsdtools-subtab'.($sub == $subkey ? ' active' : '').'" role="tab"><i class="fas '.$subtab[1].' paddingright" style="color: '.$subtab[2].';"></i>'.$langs->trans($subtab[0]).'</a>';
+	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$subkey.'" class="nsinfo-subtab'.($sub == $subkey ? ' active' : '').'" role="tab"><i class="fas '.$subtab[1].' paddingright" style="color: '.$subtab[2].';"></i>'.$langs->trans($subtab[0]).'</a>';
 }
 print '</div>';
 

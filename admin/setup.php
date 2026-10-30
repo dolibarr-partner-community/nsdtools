@@ -186,9 +186,9 @@ $parts = array_values(array_filter($parts, function ($part) {
 	return trim($part) !== '';
 }));
 if (count($parts) == count($sections)) {
-	print '<div class="nsdtools-subtabs" role="tablist">';
+	print '<div class="nsinfo-subtabs" role="tablist">';
 	foreach ($sections as $i => $section) {
-		print '<a href="#section'.$i.'" class="nsdtools-subtab" data-section="'.$i.'" role="tab"><i class="fas '.$section[1].' paddingright" style="color: '.$section[2].';"></i>'.$langs->trans($section[0]).'</a>';
+		print '<a href="#section'.$i.'" class="nsinfo-subtab" data-section="'.$i.'" role="tab"><i class="fas '.$section[1].' paddingright" style="color: '.$section[2].';"></i>'.$langs->trans($section[0]).'</a>';
 	}
 	print '</div>';
 	foreach ($parts as $i => $part) {
@@ -197,14 +197,10 @@ if (count($parts) == count($sections)) {
 		print '<div class="nsdtools-section" data-section="'.$i.'">'.$part.'</div>';
 	}
 	print '<style>
-.nsdtools-subtabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--colortopbordertitle1, #d5dbe3); margin: 0 0 14px; }
-.nsdtools-subtab { padding: 8px 16px; border-radius: 10px 10px 0 0; color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
-.nsdtools-subtab:hover { background: rgba(127, 127, 127, 0.12); }
-.nsdtools-subtab.active { font-weight: 600; background: rgba(127, 127, 127, 0.1); border-bottom-color: var(--colortextlink, #3879B2); }
 </style>
 <script>
 jQuery(function() {
-	var tabs = jQuery(".nsdtools-subtab"), sections = jQuery(".nsdtools-section"), key = "nsdtools_section";
+	var tabs = jQuery(".nsinfo-subtab"), sections = jQuery(".nsdtools-section"), key = "nsdtools_section";
 	function show(i) {
 		i = +i;
 		if (!sections.filter("[data-section=" + i + "]").length) { i = 0; }

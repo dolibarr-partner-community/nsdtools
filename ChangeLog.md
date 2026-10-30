@@ -1,6 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
 ## 23.2.5 - 30/10/2026
+- Langues : traductions allemande, espagnole et italienne (de_DE, es_ES, it_IT)
+- Admin : les sous-onglets utilisent maintenant le style commun de nsinfo (classes nsinfo-subtabs / nsinfo-subtab, nsinfo 23.8.5 minimum)
 - Listes : le calendrier de plage remplace aussi les filtres de date « du / au » nommés search_xxx_from / search_xxx_to (ex. liste des salaires : dates de début et de fin)
 - Fiche d'une facture client (compta/facture/card.php) : date de facture, date de point de taxe, date limite de règlement et date de fin de garantie choisies avec le calendrier d'un seul jour (option NSDTOOLS_INVOICE_DAYS, activée par défaut) ; en modification (formulaires « Modifier » de Dolibarr), la date est enregistrée dès le choix
 - Fiche d'une facture fournisseur (fourn/facture/card.php) : date de facture et date limite de règlement choisies avec le calendrier d'un seul jour (option NSDTOOLS_SUPPLIERINVOICE_DAYS, activée par défaut) ; enregistrement aussitôt en modification, y compris pour la fiche d'une facture client

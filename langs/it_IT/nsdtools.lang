@@ -1,0 +1,272 @@
+# Copyright (C) 2026 Nicolas Silobre <contact@ns-info.fr>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Generic
+#
+
+# Module label 'ModuleNsdtoolsName'
+ModuleNsdtoolsName=Strumenti per Dolibarr
+# Module description 'ModuleNsdtoolsDesc'
+ModuleNsdtoolsDesc=Strumenti per Dolibarr
+NsdtoolsDescription=Strumenti per Dolibarr
+
+#
+# Admin page
+#
+NsdtoolsSetup=Strumenti per Dolibarr - Impostazioni
+Settings=Impostazioni
+About=Informazioni
+NsdtoolsAbout=Strumenti per Dolibarr - Informazioni
+NsdtoolsArea=Strumenti per Dolibarr
+NsdtoolsErrorNsinfoRequired=Il framework NSINFO è obbligatorio: il modulo "NS INFO" (nsinfo) deve essere installato e attivato prima di attivare il modulo "Strumenti per Dolibarr".
+
+# Objects (tabs of the setup)
+NsdtoolsTabCustomer=Clienti
+NsdtoolsTabDocuments=Documenti
+NsdtoolsTabSupplier=Fornitori
+NsdtoolsObjPropal=Proposte commerciali
+NsdtoolsObjCommande=Ordini
+NsdtoolsObjFacture=Fatture
+NsdtoolsObjSupplierProposal=Richieste di prezzo
+NsdtoolsObjOrderSupplier=Ordini
+NsdtoolsObjInvoiceSupplier=Fatture
+NsdtoolsObjShipping=Spedizioni
+NsdtoolsObjFactureRec=Modelli di fattura
+NsdtoolsObjReception=Ricezioni
+NsdtoolsObjInvoiceSupplierRec=Modelli di fattura
+
+# General options (tab Settings)
+NSDTOOLS_GENERAL=Opzioni generali (tutti gli oggetti)
+NSDTOOLS_DATES=Inserimento date (calendario NSINFO)
+NSDTOOLS_DATES_ACCOUNTING=Contabilità: inserimento date (calendario NSINFO)
+NsdtoolsSectionButtons=Pulsanti
+NsdtoolsSectionGeneral=Generale
+NsdtoolsSectionDates=Date e ore
+NsdtoolsSectionAccounting=Contabilità
+NSDTOOLS_DELETELINES=Eliminazione multipla delle righe
+NSDTOOLS_DELETELINES_Tooltip=Su un documento in stato bozza (o riportato in bozza), che le descrizioni siano nascoste o no, aggiunge nella prima colonna delle righe il numero di riga e una casella di spunta, con nell'intestazione di questa colonna una casella per selezionare tutto e un cestino (visibile non appena una riga è selezionata) che elimina le righe selezionate dopo conferma (salvo opzione successiva), poi ricalcola il documento (eccetto spedizioni e ricezioni). Tutto o niente. Permesso necessario: creare / modificare il documento.
+NSDTOOLS_DELETELINES_NOCONFIRM=Eliminazione multipla delle righe senza conferma
+NSDTOOLS_DELETELINES_NOCONFIRM_Tooltip=Con l'eliminazione multipla delle righe, il cestino elimina direttamente le righe selezionate, senza chiedere conferma.
+NSDTOOLS_STICKYBUTTONS=Pulsanti di azione sempre visibili in fondo alla pagina
+NSDTOOLS_STICKYBUTTONS_Tooltip=Su tutte le schede di Dolibarr (terzi, prodotti, documenti, progetti…), qualunque sia il loro stato, la barra dei pulsanti di azione resta visibile in fondo allo schermo durante lo scorrimento della pagina. Dopo una modifica di questa opzione, ricaricare le pagine con Ctrl + F5.
+NSDTOOLS_STICKYHEADER=Intestazioni delle colonne delle righe sempre visibili in cima alla pagina
+NSDTOOLS_STICKYHEADER_Tooltip=Su tutte le schede di Dolibarr che mostrano una tabella di righe (proposte, ordini, fatture, spedizioni…), la riga delle intestazioni delle colonne resta visibile in cima allo schermo durante lo scorrimento delle righe. La tabella delle righe non scorre più orizzontalmente sugli schermi piccoli. Dopo una modifica di questa opzione, ricaricare le pagine con Ctrl + F5.
+NSDTOOLS_STICKYTABS=Linguette delle schede sempre visibili in cima alla pagina
+NSDTOOLS_STICKYTABS_Tooltip=Su tutte le schede di Dolibarr, la barra delle linguette (Scheda, Contatti, Documenti…) resta visibile in cima allo schermo, sotto il menu, durante lo scorrimento della pagina. Con l'opzione delle intestazioni delle colonne, le intestazioni restano sotto le linguette. Con l'opzione del breadcrumb, le linguette restano sotto il breadcrumb. Dopo una modifica di questa opzione, ricaricare le pagine con Ctrl + F5.
+NSDTOOLS_STICKYBREADCRUMB=Breadcrumb sempre visibile in cima alla pagina
+NSDTOOLS_STICKYBREADCRUMB_Tooltip=Opzione proposta quando il modulo Breadcrumb è attivo: su tutte le pagine di Dolibarr, il breadcrumb resta visibile in cima allo schermo, sotto il menu, durante lo scorrimento della pagina. Le linguette e le intestazioni delle colonne sempre visibili si posizionano sotto il breadcrumb. Dopo una modifica di questa opzione, ricaricare le pagine con Ctrl + F5.
+NSDTOOLS_STICKYLISTHEADER=Elenchi: intestazioni delle colonne sempre visibili in cima alla pagina
+NSDTOOLS_STICKYLISTHEADER_Tooltip=In tutti gli elenchi di Dolibarr (proposte, ordini, fatture, terzi, prodotti…), la riga delle intestazioni delle colonne resta visibile in cima allo schermo durante lo scorrimento; l'area di ricerca, sopra le intestazioni, scompare con lo scorrimento. L'elenco non scorre più orizzontalmente sugli schermi piccoli. Dopo una modifica di questa opzione, ricaricare le pagine con Ctrl + F5.
+NSDTOOLS_TIMECLOCK=Ore: selettore a orologio (come su Android)
+NSDTOOLS_TIMECLOCK_Tooltip=Su tutte le pagine di Dolibarr, sostituisce i due elenchi "ora" e "minuto" con una pastiglia che apre un orologio: l'ora si sceglie sul quadrante (anello esterno da 1 a 12, anello interno da 13 a 00), poi i minuti, con il mouse o con il dito. Gli elenchi originali sono conservati (nascosti) e riempiti con l'ora scelta. Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NsdtoolsClockOk=OK
+NsdtoolsClockCancel=Annulla
+NsdtoolsClockNow=Adesso
+NsdtoolsClockClear=Cancella
+NSDTOOLS_LISTRANGE=Elenchi: date di inizio e fine scelte con il calendario NSINFO
+NSDTOOLS_LISTRANGE_Tooltip=Negli elenchi di Dolibarr, sostituisce i due filtri di data "da" e "a" (giorno, mese, anno) con un unico calendario di intervallo: selezione con il mouse o con il dito trascinando da un giorno all'altro, oppure un clic sul primo giorno e poi un clic sull'ultimo; il filtro viene applicato subito. Richiede il modulo NS INFO versione 23.8.2 o superiore.
+NSDTOOLS_SALARY_PERIOD=Scheda di uno stipendio: inizio e fine periodo con il calendario NSINFO
+NSDTOOLS_SALARY_PERIOD_Tooltip=Sulla scheda di uno stipendio (creazione e modifica), sostituisce le date "Data di inizio periodo" e "Data di fine periodo" con un unico calendario di intervallo (etichetta "Data inizio/fine"). Richiede il modulo NS INFO versione 23.8.2 o superiore.
+NSDTOOLS_SALARY_DAYS=Scheda di uno stipendio: data di pagamento e data valuta con il calendario NSINFO
+NSDTOOLS_SALARY_DAYS_Tooltip=Sulla scheda di uno stipendio (creazione), sceglie la data di pagamento e la data valuta con un calendario di un solo giorno (un clic). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_INVOICE_DAYS=Scheda di una fattura cliente: date con il calendario NSINFO
+NSDTOOLS_INVOICE_DAYS_Tooltip=Sulla scheda di una fattura cliente (creazione e modifica), sceglie la data fattura, la data di esigibilità IVA, la data di scadenza e la data di fine garanzia con un calendario di un solo giorno (un clic; in modifica, la data viene salvata subito). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_SUPPLIERINVOICE_DAYS=Scheda di una fattura fornitore: date con il calendario NSINFO
+NSDTOOLS_SUPPLIERINVOICE_DAYS_Tooltip=Sulla scheda di una fattura fornitore (creazione e modifica), sceglie la data fattura e la data di scadenza con un calendario di un solo giorno (un clic; in modifica, la data viene salvata subito). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_PROPAL_DAYS=Scheda di una proposta commerciale: date con il calendario NSINFO
+NSDTOOLS_PROPAL_DAYS_Tooltip=Sulla scheda di una proposta commerciale (creazione e modifica), sceglie la data della proposta, la data di fine validità e la data di consegna con un calendario di un solo giorno (un clic; in modifica, la data viene salvata subito). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_ORDER_DAYS=Scheda di un ordine cliente: date con il calendario NSINFO
+NSDTOOLS_ORDER_DAYS_Tooltip=Sulla scheda di un ordine cliente (creazione e modifica), sceglie la data dell'ordine con un calendario di un solo giorno (un clic; in modifica, la data viene salvata subito). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_SUPPLIERPROPOSAL_DAYS=Scheda di una richiesta di prezzo fornitore: date con il calendario NSINFO
+NSDTOOLS_SUPPLIERPROPOSAL_DAYS_Tooltip=Sulla scheda di una richiesta di prezzo fornitore (creazione e modifica), sceglie la data di consegna desiderata con un calendario di un solo giorno (un clic; in modifica, la data viene salvata subito). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_CONTRACT_DAYS=Scheda di un contratto: date con il calendario NSINFO
+NSDTOOLS_CONTRACT_DAYS_Tooltip=Sulla scheda di un contratto (creazione e modifica), sceglie la data del contratto con un calendario di un solo giorno (un clic; in modifica, la data viene salvata subito). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_EXPENSEREPORT_PERIOD=Scheda di una nota spese: date con il calendario NSINFO
+NSDTOOLS_EXPENSEREPORT_PERIOD_Tooltip=Sulla scheda di una nota spese (creazione e modifica), sceglie l'inizio e la fine del periodo (calendario di intervallo) con un calendario di intervallo. Richiede il modulo NS INFO versione 23.8.2 o superiore.
+NSDTOOLS_LOAN_PERIOD=Scheda di un prestito: date con il calendario NSINFO
+NSDTOOLS_LOAN_PERIOD_Tooltip=Sulla scheda di un prestito (creazione e modifica), sceglie l'inizio e la fine del prestito (calendario di intervallo) con un calendario di intervallo. Richiede il modulo NS INFO versione 23.8.2 o superiore.
+NSDTOOLS_PROJECT_PERIOD=Scheda di un progetto: date con il calendario NSINFO
+NSDTOOLS_PROJECT_PERIOD_Tooltip=Sulla scheda di un progetto (creazione e modifica), sceglie l'inizio e la fine del progetto (calendario di intervallo) con un calendario di intervallo. Richiede il modulo NS INFO versione 23.8.2 o superiore.
+NSDTOOLS_EVENT_DAYS=Scheda di un evento dell'agenda: date con il calendario NSINFO
+NSDTOOLS_EVENT_DAYS_Tooltip=Sulla scheda di un evento dell'agenda (creazione e modifica), sceglie la data di inizio, la data di fine e la data di fine ripetizione con un calendario di un solo giorno; gli orari mantengono il loro orologio. La data di fine segue la data di inizio come prima. Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_SOCIALCONTRIB_DAYS=Scheda di un contributo sociale o fiscale: date con il calendario NSINFO
+NSDTOOLS_SOCIALCONTRIB_DAYS_Tooltip=Sulla scheda di un contributo sociale o fiscale (creazione e modifica), sceglie la data di scadenza e la fine del periodo con un calendario di un solo giorno (un clic; in modifica, la data viene salvata subito). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_DONATION_DAYS=Scheda di una donazione: date con il calendario NSINFO
+NSDTOOLS_DONATION_DAYS_Tooltip=Sulla scheda di una donazione (creazione e modifica), sceglie la data della donazione con un calendario di un solo giorno (un clic; in modifica, la data viene salvata subito). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_VAT_DAYS=Scheda di un pagamento IVA o di tassa locale: date con il calendario NSINFO
+NSDTOOLS_VAT_DAYS_Tooltip=Sulla scheda di un pagamento IVA o di tassa locale (creazione e modifica), sceglie la data di pagamento e la data valuta con un calendario di un solo giorno (un clic; in modifica, la data viene salvata subito). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_TRIP_DAYS=Scheda di una trasferta: date con il calendario NSINFO
+NSDTOOLS_TRIP_DAYS_Tooltip=Sulla scheda di una trasferta (creazione e modifica), sceglie la data della trasferta con un calendario di un solo giorno (un clic; in modifica, la data viene salvata subito). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_JOURNAL_PERIOD=Registri contabili e bilancio di verifica: periodo con il calendario NSINFO
+NSDTOOLS_JOURNAL_PERIOD_Tooltip=Nelle pagine dei registri contabili (vendite, acquisti, banca, note spese, tesoreria, vari) e del bilancio di verifica, sostituisce le due date del periodo con un unico calendario di intervallo; la pagina viene aggiornata non appena il periodo è scelto. Richiede il modulo NS INFO versione 23.8.2 o superiore.
+NSDTOOLS_REPORT_PERIOD=Report contabili: periodo con il calendario NSINFO
+NSDTOOLS_REPORT_PERIOD_Tooltip=Nei report della contabilità (risultato, fatturato, IVA, tasse locali, registri vendite e acquisti), sostituisce le due date del periodo con un unico calendario di intervallo; il report viene aggiornato non appena il periodo è scelto. Richiede il modulo NS INFO versione 23.8.2 o superiore.
+NSDTOOLS_BOOKKEEPING_DAYS=Scheda di una scrittura contabile: data del documento con il calendario NSINFO
+NSDTOOLS_BOOKKEEPING_DAYS_Tooltip=Sulla scheda di una scrittura contabile (creazione e modifica), sceglie la data del documento con un calendario di un solo giorno (un clic; in modifica, la data viene salvata subito). Richiede il modulo NS INFO versione 23.8.5 o superiore.
+NSDTOOLS_FISCALYEAR_PERIOD=Scheda di un esercizio contabile: inizio e fine con il calendario NSINFO
+NSDTOOLS_FISCALYEAR_PERIOD_Tooltip=Sulla scheda di un esercizio contabile (creazione e modifica), sostituisce le date di inizio e di fine con un unico calendario di intervallo. Richiede il modulo NS INFO versione 23.8.2 o superiore.
+NsdtoolsRangePick=Scegli il periodo
+NsdtoolsRangePeriod=Data inizio/fine
+NsdtoolsRangePickDay=Scegli la data
+NsdtoolsRangeToday=Oggi
+NsdtoolsRangeClear=Cancella
+NsdtoolsRangeDays=giorno/i
+NsdtoolsRangeFrom=Dal
+NsdtoolsRangeTo=al
+
+# Buttons of the cards (tab Settings, common to all the objects)
+NSDTOOLS_BUTTONS=Pulsanti delle schede (comuni a tutti gli oggetti)
+NSDTOOLS_HIDEDESC_LABEL=Etichetta del pulsante "Attiva modifica multipla"
+NSDTOOLS_HIDEDESC_LABEL_Tooltip=Testo mostrato sul pulsante. Vuoto: "Attiva modifica multipla" (tradotto nella lingua dell'utente).
+NSDTOOLS_HIDEDESC_COLOR=Colore del pulsante "Attiva modifica multipla"
+NSDTOOLS_HIDEDESC_COLOR_Tooltip=Colore di sfondo del pulsante (il testo è mostrato in nero o in bianco a seconda del colore scelto). "Valore predefinito": colore standard dei pulsanti del tema.
+NSDTOOLS_SHOWDESC_LABEL=Etichetta del pulsante "Visualizzazione normale"
+NSDTOOLS_SHOWDESC_LABEL_Tooltip=Testo mostrato sul pulsante quando le descrizioni sono nascoste. Vuoto: "Visualizzazione normale" (tradotto nella lingua dell'utente).
+NSDTOOLS_SHOWDESC_COLOR=Colore del pulsante "Visualizzazione normale"
+NSDTOOLS_SHOWDESC_COLOR_Tooltip=Colore di sfondo del pulsante (il testo è mostrato in nero o in bianco a seconda del colore scelto). "Valore predefinito": colore standard dei pulsanti del tema.
+NSDTOOLS_SAVELINES_LABEL=Etichetta del pulsante "Salva le righe"
+NSDTOOLS_SAVELINES_LABEL_Tooltip=Un solo pulsante salva in una volta tutti i campi modificati delle righe (il tasto Invio in un campo fa lo stesso). Vuoto: "Salva le righe" (tradotto nella lingua dell'utente).
+NSDTOOLS_SAVELINES_COLOR=Colore del pulsante "Salva le righe"
+NSDTOOLS_SAVELINES_COLOR_Tooltip=Colore di sfondo del pulsante (il testo è mostrato in nero o in bianco a seconda del colore scelto). "Valore predefinito": colore standard dei pulsanti del tema.
+
+# Tabs Customers / Suppliers : table of the options by document
+NsdtoolsMatrixHelp=Una riga per opzione, una colonna per documento. Fare clic su un interruttore per modificare l'opzione di un documento, oppure nella colonna "Tutti" per modificarla su tutti i documenti (interruttore pallido: opzione attiva su alcuni documenti). "—": opzione non applicabile a questo documento.
+NsdtoolsMatrixSection1=Pulsante "Attiva modifica multipla"
+NsdtoolsMatrixSection2=Campi delle righe modificabili quando le descrizioni sono nascoste (bozza)
+NsdtoolsAll=Tutti
+NsdtoolsAllEnabled=Attiva su tutti i documenti (clic per disattivarla ovunque)
+NsdtoolsAllDisabled=Disattivata su tutti i documenti (clic per attivarla ovunque)
+NsdtoolsMixed=Attiva su alcuni documenti (clic per attivarla ovunque)
+NsdtoolsNotAvailable=Opzione non applicabile a questo documento (o funzione non usata: unità dei prodotti, modulo Margini)
+NsdtoolsNoObjectEnabled=Nessun modulo di questi documenti è attivato.
+
+# Options of an object (tab of the object, %s = name of the object)
+NsdtoolsSet_HIDEDESC=Mostra il pulsante "Attiva modifica multipla"
+NsdtoolsSet_HIDEDESC_Tooltip=Aggiunge sulla scheda di un documento in stato bozza (o riportato in bozza) un pulsante che nasconde, solo per questo documento, le descrizioni delle righe di prodotti / servizi: restano visibili nel tooltip del prodotto, come quando l'opzione "Mostra le descrizioni dei prodotti nelle righe degli articoli" delle impostazioni dei prodotti è disattivata. Il pulsante è mostrato qualunque sia il valore di questa opzione; dà anche accesso alla modifica delle righe. Finché le descrizioni sono nascoste, i pulsanti Convalida, Clona ed Elimina sono disattivati. I documenti PDF non vengono modificati.
+NsdtoolsSet_EDITLINES=Attiva la modifica delle righe
+NsdtoolsSet_EDITLINES_Tooltip=Interruttore generale del documento: disattivato, nessun campo delle righe è modificabile, qualunque siano i campi selezionati sotto (sono conservati per una nuova attivazione).
+NsdtoolsSet_ALLOPTIONS=Tutte le opzioni del documento
+NsdtoolsSet_ALLOPTIONS_Tooltip=Attiva o disattiva con un solo clic tutte le opzioni del documento: pulsante "Attiva modifica multipla", inserimento delle righe, campi modificabili e ritorno alla visualizzazione normale (interruttore pallido: solo alcune opzioni).
+NsdtoolsMixedOptions=Alcune opzioni sono attive (clic per attivarle tutte)
+NsdtoolsSet_EDITLABEL=Etichetta della riga
+NsdtoolsSet_EDITLABEL_Tooltip=Campo di inserimento sotto il prodotto, nella colonna Descrizione: etichetta personalizzata della riga (per impostazione predefinita, l'etichetta del prodotto). Vuoto: viene usata l'etichetta del prodotto. Le descrizioni non vengono modificate. Ordini e fatture fornitore: Dolibarr non gestisce questa etichetta, viene salvata dal modulo e mostrata nella scheda e nel PDF al posto dell'etichetta del prodotto.
+NsdtoolsSet_EDITREFSUPPLIER=Rif. prodotto fornitore
+NsdtoolsSet_EDITREFSUPPLIER_Tooltip=Riferimento del prodotto presso il fornitore, nella colonna Rif. prodotto fornitore della riga. Viene modificata solo la riga del documento, non i prezzi fornitore del prodotto.
+NsdtoolsSet_EDITVAT=Aliquota IVA
+NsdtoolsSet_EDITPUHT=Prezzo unitario IVA esclusa
+NsdtoolsSet_EDITPUTTC=Prezzo unitario IVA inclusa
+NsdtoolsSet_EDITPUTTC_Tooltip=Se la colonna è mostrata nel documento. Se il prezzo IVA esclusa e il prezzo IVA inclusa della stessa riga vengono modificati, viene preso in considerazione il prezzo IVA esclusa.
+NsdtoolsSet_EDITQTY=Quantità
+NsdtoolsSet_EDITUNIT=Unità
+NsdtoolsSet_EDITUNIT_Tooltip=Solo se le unità sono usate sui prodotti (impostazioni dei prodotti).
+NsdtoolsSet_EDITDISCOUNT=Sconto (%)
+NsdtoolsSet_EDITBUYPRICE=Prezzo d'acquisto
+NsdtoolsSet_EDITBUYPRICE_Tooltip=Solo se il modulo Margini è attivo e per gli utenti autorizzati a modificare i margini. Un prezzo d'acquisto digitato non è più collegato a un prezzo fornitore.
+NsdtoolsSet_SAVELINES_NORMAL="Salva le righe" torna a "Visualizzazione normale"
+NsdtoolsSet_SAVELINES_NORMAL_Tooltip=Dopo un salvataggio riuscito delle righe, il documento torna alla visualizzazione normale (descrizioni delle righe mostrate, campi non modificabili). Altrimenti resta in modalità inserimento.
+
+#
+# Cards of the objects
+#
+NsdtoolsHideLinesDesc=Attiva la modifica multipla
+NsdtoolsHideLinesDescTooltip=Modificare in una sola volta le righe di questo documento: i campi scelti nelle impostazioni (prezzo, quantità, IVA, sconto…) diventano modificabili e vengono salvati insieme con il pulsante "Salva le righe". Le descrizioni delle righe sono nascoste (visibili nel tooltip del prodotto). I documenti PDF non vengono modificati.
+NsdtoolsShowLinesDesc=Visualizzazione normale
+NsdtoolsShowLinesDescTooltip=Tornare alla visualizzazione normale di questo documento: descrizioni delle righe di prodotti / servizi mostrate, campi delle righe non modificabili
+NsdtoolsSaveLines=Salva le righe
+NsdtoolsSaveLinesTooltip=Salvare i campi modificati delle righe di questo documento
+NsdtoolsErrorTooManyFields=Troppi campi modificati (%s) per un solo salvataggio: il server ne accetta al massimo %s. Nulla è stato salvato: salvare le righe in più volte.
+NsdtoolsLinesSaved=Righe salvate (%s riga/e modificata/e)
+NsdtoolsNoLineChanged=Nessuna riga è stata modificata
+NsdtoolsErrorNothingSaved=Nessuna modifica è stata salvata:
+NsdtoolsErrorBadValue=Riga n. %s: valore non valido per "%s"
+NsdtoolsLineNb=Riga n. %s
+NsdtoolsErrorQtyZero=Riga n. %s: la quantità non può essere 0 su un ordine fornitore
+NsdtoolsAddLineRefusedDescHidden=Le descrizioni delle righe sono nascoste: tornare a "Visualizzazione normale" per aggiungere righe
+NsdtoolsActionRefusedDescHidden=Le descrizioni delle righe sono nascoste: tornare a "Visualizzazione normale" per convalidare, clonare o eliminare il documento
+NsdtoolsCheckAll=Seleziona / deseleziona tutto
+NsdtoolsDeleteLinesTooltip=Eliminare le righe selezionate e ricalcolare il documento
+NsdtoolsConfirmDeleteLines=Eliminare le %s riga/e selezionata/e? Il documento verrà ricalcolato.
+NsdtoolsConfirmDeleteLinesNoRecalc=Eliminare le %s riga/e selezionata/e?
+NsdtoolsNoLineSelected=Nessuna riga è selezionata
+NsdtoolsLinesDeleted=%s riga/e eliminata/e, documento ricalcolato
+NsdtoolsLinesDeletedNoRecalc=%s riga/e eliminata/e
+NsdtoolsErrorLinesNotDeleted=Le righe non sono state eliminate:
+NSDTOOLS_LISTS=Elenchi: colonne spostabili
+NsdtoolsTabLists=Colonne
+NsdtoolsSubNative=Native (Dolibarr)
+NsdtoolsSubCustom=Moduli aggiuntivi
+NsdtoolsListsCustomHelp=Elenchi dei moduli aggiuntivi (cartella custom di questa installazione), trovati al volo: le colonne sono spostabili in tutti questi elenchi, eccetto quelli disattivati qui. I moduli installati più tardi compaiono senza riattivare nulla.
+NsdtoolsListsHelp=Un'opzione per elenco: gli utenti spostano le colonne trascinando la maniglia del titolo (mouse o dito); la disposizione viene salvata per ciascun utente e riapplicata ad ogni visualizzazione dell'elenco. Le colonne delle azioni (ricerca, selezione) restano al loro posto.
+NsdtoolsListsResetMine=Ripristina il mio ordine delle colonne (tutti gli elenchi)
+NsdtoolsListsReset=Ordine delle colonne ripristinato per tutti gli elenchi
+NSDTOOLS_LISTCOLS_PROPAL=Colonne spostabili: Proposte commerciali
+NSDTOOLS_LISTCOLS_PROPAL_Tooltip=Nell'elenco "Proposte commerciali", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_ORDER=Colonne spostabili: Ordini clienti
+NSDTOOLS_LISTCOLS_ORDER_Tooltip=Nell'elenco "Ordini clienti", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_SHIPPING=Colonne spostabili: Spedizioni
+NSDTOOLS_LISTCOLS_SHIPPING_Tooltip=Nell'elenco "Spedizioni", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_INVOICE=Colonne spostabili: Fatture clienti
+NSDTOOLS_LISTCOLS_INVOICE_Tooltip=Nell'elenco "Fatture clienti", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_SUPPLIER_PROPOSAL=Colonne spostabili: Richieste di prezzo fornitori
+NSDTOOLS_LISTCOLS_SUPPLIER_PROPOSAL_Tooltip=Nell'elenco "Richieste di prezzo fornitori", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_SUPPLIER_ORDER=Colonne spostabili: Ordini fornitori
+NSDTOOLS_LISTCOLS_SUPPLIER_ORDER_Tooltip=Nell'elenco "Ordini fornitori", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_RECEPTION=Colonne spostabili: Ricezioni
+NSDTOOLS_LISTCOLS_RECEPTION_Tooltip=Nell'elenco "Ricezioni", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_SUPPLIER_INVOICE=Colonne spostabili: Fatture fornitori
+NSDTOOLS_LISTCOLS_SUPPLIER_INVOICE_Tooltip=Nell'elenco "Fatture fornitori", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_CONTRACT=Colonne spostabili: Contratti
+NSDTOOLS_LISTCOLS_CONTRACT_Tooltip=Nell'elenco "Contratti", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_INTERVENTION=Colonne spostabili: Interventi
+NSDTOOLS_LISTCOLS_INTERVENTION_Tooltip=Nell'elenco "Interventi", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_PRODUCT=Colonne spostabili: Prodotti e servizi
+NSDTOOLS_LISTCOLS_PRODUCT_Tooltip=Nell'elenco "Prodotti e servizi", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_THIRDPARTY=Colonne spostabili: Terzi
+NSDTOOLS_LISTCOLS_THIRDPARTY_Tooltip=Nell'elenco "Terzi", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_CONTACT=Colonne spostabili: Contatti
+NSDTOOLS_LISTCOLS_CONTACT_Tooltip=Nell'elenco "Contatti", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_PROJECT=Colonne spostabili: Progetti
+NSDTOOLS_LISTCOLS_PROJECT_Tooltip=Nell'elenco "Progetti", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_TASK=Colonne spostabili: Attività
+NSDTOOLS_LISTCOLS_TASK_Tooltip=Nell'elenco "Attività", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_EVENT=Colonne spostabili: Eventi dell'agenda
+NSDTOOLS_LISTCOLS_EVENT_Tooltip=Nell'elenco "Eventi dell'agenda", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_TICKET=Colonne spostabili: Ticket
+NSDTOOLS_LISTCOLS_TICKET_Tooltip=Nell'elenco "Ticket", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_USER=Colonne spostabili: Utenti
+NSDTOOLS_LISTCOLS_USER_Tooltip=Nell'elenco "Utenti", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_DONATION=Colonne spostabili: Donazioni
+NSDTOOLS_LISTCOLS_DONATION_Tooltip=Nell'elenco "Donazioni", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_SALARY=Colonne spostabili: Stipendi
+NSDTOOLS_LISTCOLS_SALARY_Tooltip=Nell'elenco "Stipendi", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_HOLIDAY=Colonne spostabili: Ferie
+NSDTOOLS_LISTCOLS_HOLIDAY_Tooltip=Nell'elenco "Ferie", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_EXPENSEREPORT=Colonne spostabili: Note spese
+NSDTOOLS_LISTCOLS_EXPENSEREPORT_Tooltip=Nell'elenco "Note spese", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_BOOKKEEPING=Colonne spostabili: Scritture contabili
+NSDTOOLS_LISTCOLS_BOOKKEEPING_Tooltip=Nell'elenco "Scritture contabili", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_MEMBER=Colonne spostabili: Soci
+NSDTOOLS_LISTCOLS_MEMBER_Tooltip=Nell'elenco "Soci", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NSDTOOLS_LISTCOLS_BANKENTRY=Colonne spostabili: Movimenti bancari
+NSDTOOLS_LISTCOLS_BANKENTRY_Tooltip=Nell'elenco "Movimenti bancari", gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NsdtoolsColumnGrip=Trascina per spostare la colonna
+NsdtoolsColumnReset=Rimetti le colonne nell'ordine originale
+NSDTOOLS_LISTS_CUSTOM=Elenchi dei moduli aggiuntivi (cartella custom)
+NsdtoolsListsMovable=Colonne spostabili
+NsdtoolsListsCustomTooltip=Pagina %s: gli utenti spostano le colonne trascinando la maniglia del titolo; l'ordine viene salvato per ciascun utente.
+NsdtoolsListsOfModule=%s elenco/elenchi
+NsdtoolsModAllOn=Colonne spostabili in tutti gli elenchi del modulo (clic per disattivare)
+NsdtoolsModMixed=Colonne spostabili in alcuni elenchi del modulo (clic per attivare ovunque)
+NsdtoolsModAllOff=Colonne non spostabili nel modulo (clic per attivare ovunque)

@@ -229,14 +229,10 @@ if (empty($objects)) {
 		$sub = key($subtabs);
 	}
 	print '<style>
-.nsdtools-subtabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--colortopbordertitle1, #d5dbe3); margin: 0 0 14px; }
-.nsdtools-subtab { padding: 8px 16px; border-radius: 10px 10px 0 0; color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
-.nsdtools-subtab:hover { background: rgba(127, 127, 127, 0.12); }
-.nsdtools-subtab.active { font-weight: 600; background: rgba(127, 127, 127, 0.1); border-bottom-color: var(--colortextlink, #3879B2); }
 </style>';
-	print '<div class="nsdtools-subtabs" role="tablist">';
+	print '<div class="nsinfo-subtabs" role="tablist">';
 	foreach ($subtabs as $group => $groupinfo) {
-		print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$group.'" class="nsdtools-subtab'.($sub == $group ? ' active' : '').'" role="tab">'.img_picto('', $groupinfo[1], 'class="pictofixedwidth"').$langs->trans($groupinfo[0]).'</a>';
+		print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$group.'" class="nsinfo-subtab'.($sub == $group ? ' active' : '').'" role="tab">'.img_picto('', $groupinfo[1], 'class="pictofixedwidth"').$langs->trans($groupinfo[0]).'</a>';
 	}
 	print '</div>';
 

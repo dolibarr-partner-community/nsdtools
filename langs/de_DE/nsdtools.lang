@@ -1,0 +1,272 @@
+# Copyright (C) 2026 Nicolas Silobre <contact@ns-info.fr>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Generic
+#
+
+# Module label 'ModuleNsdtoolsName'
+ModuleNsdtoolsName=Werkzeuge für Dolibarr
+# Module description 'ModuleNsdtoolsDesc'
+ModuleNsdtoolsDesc=Werkzeuge für Dolibarr
+NsdtoolsDescription=Werkzeuge für Dolibarr
+
+#
+# Admin page
+#
+NsdtoolsSetup=Werkzeuge für Dolibarr - Einstellungen
+Settings=Einstellungen
+About=Über
+NsdtoolsAbout=Werkzeuge für Dolibarr - Über
+NsdtoolsArea=Werkzeuge für Dolibarr
+NsdtoolsErrorNsinfoRequired=Das NSINFO-Framework ist erforderlich: Das Modul "NS INFO" (nsinfo) muss installiert und aktiviert sein, bevor das Modul "Werkzeuge für Dolibarr" aktiviert wird.
+
+# Objects (tabs of the setup)
+NsdtoolsTabCustomer=Kunden
+NsdtoolsTabDocuments=Dokumente
+NsdtoolsTabSupplier=Lieferanten
+NsdtoolsObjPropal=Angebote
+NsdtoolsObjCommande=Aufträge
+NsdtoolsObjFacture=Rechnungen
+NsdtoolsObjSupplierProposal=Preisanfragen
+NsdtoolsObjOrderSupplier=Bestellungen
+NsdtoolsObjInvoiceSupplier=Rechnungen
+NsdtoolsObjShipping=Versand
+NsdtoolsObjFactureRec=Rechnungsvorlagen
+NsdtoolsObjReception=Wareneingänge
+NsdtoolsObjInvoiceSupplierRec=Rechnungsvorlagen
+
+# General options (tab Settings)
+NSDTOOLS_GENERAL=Allgemeine Optionen (alle Objekte)
+NSDTOOLS_DATES=Datumseingabe (NSINFO-Kalender)
+NSDTOOLS_DATES_ACCOUNTING=Buchhaltung: Datumseingabe (NSINFO-Kalender)
+NsdtoolsSectionButtons=Schaltflächen
+NsdtoolsSectionGeneral=Allgemein
+NsdtoolsSectionDates=Datum und Uhrzeit
+NsdtoolsSectionAccounting=Buchhaltung
+NSDTOOLS_DELETELINES=Mehrere Zeilen auf einmal löschen
+NSDTOOLS_DELETELINES_Tooltip=Bei einem Dokument im Entwurfsstatus (oder zurück in den Entwurf gesetzt) fügt diese Option, unabhängig davon, ob die Beschreibungen ausgeblendet sind oder nicht, in der ersten Spalte der Zeilen die Zeilennummer und ein Kontrollkästchen hinzu. Im Kopf dieser Spalte befinden sich ein Kästchen zum Alles-Auswählen und ein Papierkorb (sichtbar, sobald eine Zeile markiert ist), der die markierten Zeilen nach Bestätigung löscht (sofern nicht die folgende Option gilt) und danach das Dokument neu berechnet (außer Versand und Wareneingänge). Alles oder nichts. Erforderliches Recht: Dokument erstellen / ändern.
+NSDTOOLS_DELETELINES_NOCONFIRM=Mehrere Zeilen auf einmal ohne Bestätigung löschen
+NSDTOOLS_DELETELINES_NOCONFIRM_Tooltip=Beim Löschen mehrerer Zeilen auf einmal löscht der Papierkorb die markierten Zeilen direkt, ohne eine Bestätigung anzufordern.
+NSDTOOLS_STICKYBUTTONS=Aktionsschaltflächen immer am unteren Seitenrand sichtbar
+NSDTOOLS_STICKYBUTTONS_Tooltip=Auf allen Karteikarten von Dolibarr (Drittanbieter, Produkte, Dokumente, Projekte …), unabhängig von ihrem Status, bleibt die Leiste der Aktionsschaltflächen beim Scrollen der Seite am unteren Bildschirmrand sichtbar. Nach einer Änderung dieser Option die Seiten mit Strg + F5 neu laden.
+NSDTOOLS_STICKYHEADER=Spaltenüberschriften der Zeilen immer am oberen Seitenrand sichtbar
+NSDTOOLS_STICKYHEADER_Tooltip=Auf allen Karteikarten von Dolibarr mit einer Zeilentabelle (Angebote, Aufträge, Rechnungen, Versand …) bleibt die Zeile mit den Spaltenüberschriften beim Scrollen der Zeilen am oberen Bildschirmrand sichtbar. Die Zeilentabelle scrollt auf kleinen Bildschirmen nicht mehr horizontal. Nach einer Änderung dieser Option die Seiten mit Strg + F5 neu laden.
+NSDTOOLS_STICKYTABS=Registerkarten der Karteikarten immer am oberen Seitenrand sichtbar
+NSDTOOLS_STICKYTABS_Tooltip=Auf allen Karteikarten von Dolibarr bleibt die Registerleiste (Karte, Kontakte, Dokumente …) beim Scrollen der Seite unterhalb des Menüs am oberen Bildschirmrand sichtbar. Mit der Option für Spaltenüberschriften bleiben die Überschriften unter den Registerkarten. Mit der Option für die Navigationsleiste bleiben die Registerkarten unter der Navigationsleiste. Nach einer Änderung dieser Option die Seiten mit Strg + F5 neu laden.
+NSDTOOLS_STICKYBREADCRUMB=Navigationsleiste immer am oberen Seitenrand sichtbar
+NSDTOOLS_STICKYBREADCRUMB_Tooltip=Option, die angezeigt wird, wenn das Modul Breadcrumb (Navigationsleiste) aktiv ist: Auf allen Seiten von Dolibarr bleibt die Navigationsleiste beim Scrollen der Seite unterhalb des Menüs am oberen Bildschirmrand sichtbar. Die immer sichtbaren Registerkarten und Spaltenüberschriften werden unterhalb der Navigationsleiste platziert. Nach einer Änderung dieser Option die Seiten mit Strg + F5 neu laden.
+NSDTOOLS_STICKYLISTHEADER=Listen: Spaltenüberschriften immer am oberen Seitenrand sichtbar
+NSDTOOLS_STICKYLISTHEADER_Tooltip=In allen Listen von Dolibarr (Angebote, Aufträge, Rechnungen, Drittanbieter, Produkte …) bleibt die Zeile mit den Spaltenüberschriften beim Scrollen am oberen Bildschirmrand sichtbar; der Suchbereich oberhalb der Überschriften verschwindet beim Scrollen. Die Liste scrollt auf kleinen Bildschirmen nicht mehr horizontal. Nach einer Änderung dieser Option die Seiten mit Strg + F5 neu laden.
+NSDTOOLS_TIMECLOCK=Uhrzeiten: Uhrenauswahl (wie unter Android)
+NSDTOOLS_TIMECLOCK_Tooltip=Auf allen Seiten von Dolibarr ersetzen die beiden Listen "Stunde" und "Minute" durch einen Chip, der eine Uhr öffnet: Die Stunde wird auf dem Zifferblatt gewählt (äußerer Ring von 1 bis 12, innerer Ring von 13 bis 00), danach die Minuten, mit Maus oder Finger. Die ursprünglichen Listen bleiben erhalten (ausgeblendet) und werden mit der gewählten Uhrzeit gefüllt. Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NsdtoolsClockOk=OK
+NsdtoolsClockCancel=Abbrechen
+NsdtoolsClockNow=Jetzt
+NsdtoolsClockClear=Leeren
+NSDTOOLS_LISTRANGE=Listen: Anfangs- und Enddatum mit dem NSINFO-Kalender wählen
+NSDTOOLS_LISTRANGE_Tooltip=In den Listen von Dolibarr werden die beiden Datumsfilter "von" und "bis" (Tag, Monat, Jahr) durch einen einzigen Bereichskalender ersetzt: Auswahl mit Maus oder Finger durch Ziehen von einem Tag zum anderen oder durch einen Klick auf den ersten und danach auf den letzten Tag; der Filter wird sofort angewendet. Benötigt das Modul NS INFO in Version 23.8.2 oder höher.
+NSDTOOLS_SALARY_PERIOD=Gehaltskarte: Beginn und Ende des Zeitraums mit dem NSINFO-Kalender
+NSDTOOLS_SALARY_PERIOD_Tooltip=Auf der Gehaltskarte (Erstellung und Bearbeitung) werden die Daten "Beginn des Zeitraums" und "Ende des Zeitraums" durch einen einzigen Bereichskalender ersetzt (Bezeichnung "Beginn-/Enddatum"). Benötigt das Modul NS INFO in Version 23.8.2 oder höher.
+NSDTOOLS_SALARY_DAYS=Gehaltskarte: Zahlungsdatum und Valutadatum mit dem NSINFO-Kalender
+NSDTOOLS_SALARY_DAYS_Tooltip=Auf der Gehaltskarte (Erstellung) werden das Zahlungsdatum und das Valutadatum mit einem Tageskalender gewählt (ein Klick). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_INVOICE_DAYS=Kundenrechnungskarte: Daten mit dem NSINFO-Kalender
+NSDTOOLS_INVOICE_DAYS_Tooltip=Auf der Kundenrechnungskarte (Erstellung und Bearbeitung) werden Rechnungsdatum, Datum des Steuerpunkts, Fälligkeitsdatum und Enddatum der Garantie mit einem Tageskalender gewählt (ein Klick; bei der Bearbeitung wird das Datum sofort gespeichert). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_SUPPLIERINVOICE_DAYS=Lieferantenrechnungskarte: Daten mit dem NSINFO-Kalender
+NSDTOOLS_SUPPLIERINVOICE_DAYS_Tooltip=Auf der Lieferantenrechnungskarte (Erstellung und Bearbeitung) werden Rechnungsdatum und Fälligkeitsdatum mit einem Tageskalender gewählt (ein Klick; bei der Bearbeitung wird das Datum sofort gespeichert). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_PROPAL_DAYS=Karte eines Angebots: Daten mit dem NSINFO-Kalender
+NSDTOOLS_PROPAL_DAYS_Tooltip=Auf der Angebotskarte (Erstellung und Bearbeitung) werden Angebotsdatum, Ende der Gültigkeit und Lieferdatum mit einem Tageskalender gewählt (ein Klick; bei der Bearbeitung wird das Datum sofort gespeichert). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_ORDER_DAYS=Kundenauftragskarte: Daten mit dem NSINFO-Kalender
+NSDTOOLS_ORDER_DAYS_Tooltip=Auf der Kundenauftragskarte (Erstellung und Bearbeitung) wird das Auftragsdatum mit einem Tageskalender gewählt (ein Klick; bei der Bearbeitung wird das Datum sofort gespeichert). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_SUPPLIERPROPOSAL_DAYS=Karte einer Lieferantenpreisanfrage: Daten mit dem NSINFO-Kalender
+NSDTOOLS_SUPPLIERPROPOSAL_DAYS_Tooltip=Auf der Karte einer Lieferantenpreisanfrage (Erstellung und Bearbeitung) wird das gewünschte Lieferdatum mit einem Tageskalender gewählt (ein Klick; bei der Bearbeitung wird das Datum sofort gespeichert). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_CONTRACT_DAYS=Vertragskarte: Daten mit dem NSINFO-Kalender
+NSDTOOLS_CONTRACT_DAYS_Tooltip=Auf der Vertragskarte (Erstellung und Bearbeitung) wird das Vertragsdatum mit einem Tageskalender gewählt (ein Klick; bei der Bearbeitung wird das Datum sofort gespeichert). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_EXPENSEREPORT_PERIOD=Karte einer Spesenabrechnung: Daten mit dem NSINFO-Kalender
+NSDTOOLS_EXPENSEREPORT_PERIOD_Tooltip=Auf der Karte einer Spesenabrechnung (Erstellung und Bearbeitung) werden Beginn und Ende des Zeitraums mit einem Bereichskalender gewählt. Benötigt das Modul NS INFO in Version 23.8.2 oder höher.
+NSDTOOLS_LOAN_PERIOD=Darlehenskarte: Daten mit dem NSINFO-Kalender
+NSDTOOLS_LOAN_PERIOD_Tooltip=Auf der Darlehenskarte (Erstellung und Bearbeitung) werden Beginn und Ende des Darlehens mit einem Bereichskalender gewählt. Benötigt das Modul NS INFO in Version 23.8.2 oder höher.
+NSDTOOLS_PROJECT_PERIOD=Projektkarte: Daten mit dem NSINFO-Kalender
+NSDTOOLS_PROJECT_PERIOD_Tooltip=Auf der Projektkarte (Erstellung und Bearbeitung) werden Beginn und Ende des Projekts mit einem Bereichskalender gewählt. Benötigt das Modul NS INFO in Version 23.8.2 oder höher.
+NSDTOOLS_EVENT_DAYS=Karte eines Termins der Agenda: Daten mit dem NSINFO-Kalender
+NSDTOOLS_EVENT_DAYS_Tooltip=Auf der Karte eines Agenda-Termins (Erstellung und Bearbeitung) werden Startdatum, Enddatum und Enddatum der Wiederholung mit einem Tageskalender gewählt; die Uhrzeiten behalten ihre Uhr. Das Enddatum folgt wie bisher dem Startdatum. Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_SOCIALCONTRIB_DAYS=Karte eines Sozial- oder Steuerbeitrags: Daten mit dem NSINFO-Kalender
+NSDTOOLS_SOCIALCONTRIB_DAYS_Tooltip=Auf der Karte eines Sozial- oder Steuerbeitrags (Erstellung und Bearbeitung) werden Fälligkeitsdatum und Ende des Zeitraums mit einem Tageskalender gewählt (ein Klick; bei der Bearbeitung wird das Datum sofort gespeichert). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_DONATION_DAYS=Spendenkarte: Daten mit dem NSINFO-Kalender
+NSDTOOLS_DONATION_DAYS_Tooltip=Auf der Spendenkarte (Erstellung und Bearbeitung) wird das Spendendatum mit einem Tageskalender gewählt (ein Klick; bei der Bearbeitung wird das Datum sofort gespeichert). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_VAT_DAYS=Karte einer USt.- oder lokalen Steuerzahlung: Daten mit dem NSINFO-Kalender
+NSDTOOLS_VAT_DAYS_Tooltip=Auf der Karte einer USt.- oder lokalen Steuerzahlung (Erstellung und Bearbeitung) werden Zahlungsdatum und Valutadatum mit einem Tageskalender gewählt (ein Klick; bei der Bearbeitung wird das Datum sofort gespeichert). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_TRIP_DAYS=Reisekarte: Daten mit dem NSINFO-Kalender
+NSDTOOLS_TRIP_DAYS_Tooltip=Auf der Reisekarte (Erstellung und Bearbeitung) wird das Reisedatum mit einem Tageskalender gewählt (ein Klick; bei der Bearbeitung wird das Datum sofort gespeichert). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_JOURNAL_PERIOD=Buchungsjournale und Saldenliste: Zeitraum mit dem NSINFO-Kalender
+NSDTOOLS_JOURNAL_PERIOD_Tooltip=Auf den Seiten der Buchungsjournale (Verkauf, Einkauf, Bank, Spesenabrechnungen, Kasse, Verschiedenes) und der Saldenliste werden die beiden Zeitraumdaten durch einen einzigen Bereichskalender ersetzt; die Seite wird aktualisiert, sobald der Zeitraum gewählt ist. Benötigt das Modul NS INFO in Version 23.8.2 oder höher.
+NSDTOOLS_REPORT_PERIOD=Buchhaltungsberichte: Zeitraum mit dem NSINFO-Kalender
+NSDTOOLS_REPORT_PERIOD_Tooltip=Bei den Buchhaltungsberichten (Ergebnis, Umsatz, USt., lokale Steuern, Verkaufs- und Einkaufsjournale) werden die beiden Zeitraumdaten durch einen einzigen Bereichskalender ersetzt; der Bericht wird aktualisiert, sobald der Zeitraum gewählt ist. Benötigt das Modul NS INFO in Version 23.8.2 oder höher.
+NSDTOOLS_BOOKKEEPING_DAYS=Karte eines Buchungssatzes: Belegdatum mit dem NSINFO-Kalender
+NSDTOOLS_BOOKKEEPING_DAYS_Tooltip=Auf der Karte eines Buchungssatzes (Erstellung und Bearbeitung) wird das Belegdatum mit einem Tageskalender gewählt (ein Klick; bei der Bearbeitung wird das Datum sofort gespeichert). Benötigt das Modul NS INFO in Version 23.8.5 oder höher.
+NSDTOOLS_FISCALYEAR_PERIOD=Karte eines Geschäftsjahres: Beginn und Ende mit dem NSINFO-Kalender
+NSDTOOLS_FISCALYEAR_PERIOD_Tooltip=Auf der Karte eines Geschäftsjahres (Erstellung und Bearbeitung) werden Beginn- und Enddatum durch einen einzigen Bereichskalender ersetzt. Benötigt das Modul NS INFO in Version 23.8.2 oder höher.
+NsdtoolsRangePick=Zeitraum wählen
+NsdtoolsRangePeriod=Beginn-/Enddatum
+NsdtoolsRangePickDay=Datum wählen
+NsdtoolsRangeToday=Heute
+NsdtoolsRangeClear=Leeren
+NsdtoolsRangeDays=Tag(e)
+NsdtoolsRangeFrom=Von
+NsdtoolsRangeTo=bis
+
+# Buttons of the cards (tab Settings, common to all the objects)
+NSDTOOLS_BUTTONS=Schaltflächen der Karteikarten (gemeinsam für alle Objekte)
+NSDTOOLS_HIDEDESC_LABEL=Beschriftung der Schaltfläche "Massenbearbeitung aktivieren"
+NSDTOOLS_HIDEDESC_LABEL_Tooltip=Auf der Schaltfläche angezeigter Text. Leer: "Massenbearbeitung aktivieren" (in die Sprache des Benutzers übersetzt).
+NSDTOOLS_HIDEDESC_COLOR=Farbe der Schaltfläche "Massenbearbeitung aktivieren"
+NSDTOOLS_HIDEDESC_COLOR_Tooltip=Hintergrundfarbe der Schaltfläche (der Text wird je nach gewählter Farbe in Schwarz oder Weiß angezeigt). "Standardwert": Standardfarbe der Schaltflächen des Designs.
+NSDTOOLS_SHOWDESC_LABEL=Beschriftung der Schaltfläche "Normale Anzeige"
+NSDTOOLS_SHOWDESC_LABEL_Tooltip=Auf der Schaltfläche angezeigter Text, wenn die Beschreibungen ausgeblendet sind. Leer: "Normale Anzeige" (in die Sprache des Benutzers übersetzt).
+NSDTOOLS_SHOWDESC_COLOR=Farbe der Schaltfläche "Normale Anzeige"
+NSDTOOLS_SHOWDESC_COLOR_Tooltip=Hintergrundfarbe der Schaltfläche (der Text wird je nach gewählter Farbe in Schwarz oder Weiß angezeigt). "Standardwert": Standardfarbe der Schaltflächen des Designs.
+NSDTOOLS_SAVELINES_LABEL=Beschriftung der Schaltfläche "Zeilen speichern"
+NSDTOOLS_SAVELINES_LABEL_Tooltip=Eine Schaltfläche speichert auf einmal alle geänderten Felder der Zeilen (die Eingabetaste in einem Feld tut dasselbe). Leer: "Zeilen speichern" (in die Sprache des Benutzers übersetzt).
+NSDTOOLS_SAVELINES_COLOR=Farbe der Schaltfläche "Zeilen speichern"
+NSDTOOLS_SAVELINES_COLOR_Tooltip=Hintergrundfarbe der Schaltfläche (der Text wird je nach gewählter Farbe in Schwarz oder Weiß angezeigt). "Standardwert": Standardfarbe der Schaltflächen des Designs.
+
+# Tabs Customers / Suppliers : table of the options by document
+NsdtoolsMatrixHelp=Eine Zeile pro Option, eine Spalte pro Dokument. Auf einen Schalter klicken, um die Option eines Dokuments zu ändern, oder in der Spalte "Alle", um sie für alle Dokumente zu ändern (blasser Schalter: Option bei einigen Dokumenten aktiviert). "—": Option für dieses Dokument nicht anwendbar.
+NsdtoolsMatrixSection1=Schaltfläche "Massenbearbeitung aktivieren"
+NsdtoolsMatrixSection2=Bei ausgeblendeten Beschreibungen änderbare Zeilenfelder (Entwurf)
+NsdtoolsAll=Alle
+NsdtoolsAllEnabled=Auf allen Dokumenten aktiviert (klicken, um überall zu deaktivieren)
+NsdtoolsAllDisabled=Auf allen Dokumenten deaktiviert (klicken, um überall zu aktivieren)
+NsdtoolsMixed=Auf einigen Dokumenten aktiviert (klicken, um überall zu aktivieren)
+NsdtoolsNotAvailable=Option für dieses Dokument nicht anwendbar (oder Funktion nicht genutzt: Einheiten der Produkte, Modul Margen)
+NsdtoolsNoObjectEnabled=Kein Modul dieser Dokumente ist aktiviert.
+
+# Options of an object (tab of the object, %s = name of the object)
+NsdtoolsSet_HIDEDESC=Schaltfläche "Massenbearbeitung aktivieren" anzeigen
+NsdtoolsSet_HIDEDESC_Tooltip=Fügt auf der Karte eines Dokuments im Entwurfsstatus (oder zurück in den Entwurf gesetzt) eine Schaltfläche hinzu, die nur für dieses Dokument die Beschreibungen der Produkt- / Dienstleistungszeilen ausblendet: Sie bleiben im Tooltip des Produkts sichtbar, so wie wenn die Option "Produktbeschreibungen in Positionszeilen anzeigen" in den Produkteinstellungen deaktiviert ist. Die Schaltfläche wird unabhängig vom Wert dieser Option angezeigt; sie ermöglicht außerdem die Bearbeitung der Zeilen. Solange die Beschreibungen ausgeblendet sind, sind die Schaltflächen Validieren, Klonen und Löschen deaktiviert. PDF-Dokumente werden nicht verändert.
+NsdtoolsSet_EDITLINES=Bearbeitung der Zeilen aktivieren
+NsdtoolsSet_EDITLINES_Tooltip=Hauptschalter des Dokuments: Ist er deaktiviert, kann kein Zeilenfeld geändert werden, unabhängig von den unten angekreuzten Feldern (sie bleiben für eine erneute Aktivierung erhalten).
+NsdtoolsSet_ALLOPTIONS=Alle Optionen des Dokuments
+NsdtoolsSet_ALLOPTIONS_Tooltip=Aktiviert oder deaktiviert mit einem Klick alle Optionen des Dokuments: Schaltfläche "Massenbearbeitung aktivieren", Bearbeitung der Zeilen, bearbeitbare Felder und Rückkehr zur normalen Anzeige (blasser Schalter: nur einige Optionen).
+NsdtoolsMixedOptions=Einige Optionen sind aktiviert (klicken, um alle zu aktivieren)
+NsdtoolsSet_EDITLABEL=Zeilenbezeichnung
+NsdtoolsSet_EDITLABEL_Tooltip=Eingabefeld unter dem Produkt in der Spalte Beschreibung: individuelle Bezeichnung der Zeile (standardmäßig die Bezeichnung des Produkts). Leer: Die Bezeichnung des Produkts wird verwendet. Die Beschreibungen werden nicht verändert. Lieferantenbestellungen und Lieferantenrechnungen: Dolibarr verwaltet diese Bezeichnung nicht; sie wird vom Modul gespeichert und auf der Karte und im PDF anstelle der Bezeichnung des Produkts angezeigt.
+NsdtoolsSet_EDITREFSUPPLIER=Lieferanten-Produktref.
+NsdtoolsSet_EDITREFSUPPLIER_Tooltip=Referenz des Produkts beim Lieferanten, in der Spalte Lieferanten-Produktref. der Zeile. Nur die Zeile des Dokuments wird geändert, nicht die Lieferantenpreise des Produkts.
+NsdtoolsSet_EDITVAT=USt.-Satz
+NsdtoolsSet_EDITPUHT=Einzelpreis netto
+NsdtoolsSet_EDITPUTTC=Einzelpreis brutto
+NsdtoolsSet_EDITPUTTC_Tooltip=Falls die Spalte im Dokument angezeigt wird. Wenn Nettopreis und Bruttopreis derselben Zeile geändert werden, wird der Nettopreis berücksichtigt.
+NsdtoolsSet_EDITQTY=Menge
+NsdtoolsSet_EDITUNIT=Einheit
+NsdtoolsSet_EDITUNIT_Tooltip=Nur wenn Einheiten bei den Produkten verwendet werden (Produkteinstellungen).
+NsdtoolsSet_EDITDISCOUNT=Rabatt (%)
+NsdtoolsSet_EDITBUYPRICE=Einkaufspreis
+NsdtoolsSet_EDITBUYPRICE_Tooltip=Nur wenn das Modul Margen aktiviert ist und für Benutzer, die die Margen ändern dürfen. Ein eingegebener Einkaufspreis ist danach nicht mehr mit einem Lieferantenpreis verknüpft.
+NsdtoolsSet_SAVELINES_NORMAL="Zeilen speichern" kehrt zu "Normale Anzeige" zurück
+NsdtoolsSet_SAVELINES_NORMAL_Tooltip=Nach erfolgreichem Speichern der Zeilen kehrt das Dokument zur normalen Anzeige zurück (Zeilenbeschreibungen angezeigt, Felder nicht änderbar). Andernfalls bleibt es im Eingabemodus.
+
+#
+# Cards of the objects
+#
+NsdtoolsHideLinesDesc=Massenbearbeitung aktivieren
+NsdtoolsHideLinesDescTooltip=Die Zeilen dieses Dokuments auf einmal ändern: Die in den Einstellungen gewählten Felder (Preis, Menge, USt., Rabatt …) werden bearbeitbar und gemeinsam über die Schaltfläche "Zeilen speichern" gespeichert. Die Zeilenbeschreibungen sind ausgeblendet (sichtbar im Tooltip des Produkts). PDF-Dokumente werden nicht verändert.
+NsdtoolsShowLinesDesc=Normale Anzeige
+NsdtoolsShowLinesDescTooltip=Zur normalen Anzeige dieses Dokuments zurückkehren: Beschreibungen der Produkt- / Dienstleistungszeilen angezeigt, Zeilenfelder nicht änderbar
+NsdtoolsSaveLines=Zeilen speichern
+NsdtoolsSaveLinesTooltip=Die geänderten Felder der Zeilen dieses Dokuments speichern
+NsdtoolsErrorTooManyFields=Zu viele geänderte Felder (%s) für eine einzige Speicherung: Der Server akzeptiert höchstens %s. Nichts wurde gespeichert: Die Zeilen in mehreren Schritten speichern.
+NsdtoolsLinesSaved=Zeilen gespeichert (%s geänderte Zeile(n))
+NsdtoolsNoLineChanged=Keine Zeile wurde geändert
+NsdtoolsErrorNothingSaved=Keine Änderung wurde gespeichert:
+NsdtoolsErrorBadValue=Zeile Nr. %s: ungültiger Wert für "%s"
+NsdtoolsLineNb=Zeile Nr. %s
+NsdtoolsErrorQtyZero=Zeile Nr. %s: Die Menge darf bei einer Lieferantenbestellung nicht 0 sein
+NsdtoolsAddLineRefusedDescHidden=Die Zeilenbeschreibungen sind ausgeblendet: Zur "Normalen Anzeige" zurückwechseln, um Zeilen hinzuzufügen
+NsdtoolsActionRefusedDescHidden=Die Zeilenbeschreibungen sind ausgeblendet: Zur "Normalen Anzeige" zurückwechseln, um das Dokument zu validieren, zu klonen oder zu löschen
+NsdtoolsCheckAll=Alle auswählen / abwählen
+NsdtoolsDeleteLinesTooltip=Die markierten Zeilen löschen und das Dokument neu berechnen
+NsdtoolsConfirmDeleteLines=Die %s markierte(n) Zeile(n) löschen? Das Dokument wird neu berechnet.
+NsdtoolsConfirmDeleteLinesNoRecalc=Die %s markierte(n) Zeile(n) löschen?
+NsdtoolsNoLineSelected=Keine Zeile ist markiert
+NsdtoolsLinesDeleted=%s Zeile(n) gelöscht, Dokument neu berechnet
+NsdtoolsLinesDeletedNoRecalc=%s Zeile(n) gelöscht
+NsdtoolsErrorLinesNotDeleted=Die Zeilen wurden nicht gelöscht:
+NSDTOOLS_LISTS=Listen: verschiebbare Spalten
+NsdtoolsTabLists=Spalten
+NsdtoolsSubNative=Nativ (Dolibarr)
+NsdtoolsSubCustom=Zusatzmodule
+NsdtoolsListsCustomHelp=Listen der Zusatzmodule (Ordner custom dieser Installation), dynamisch gefunden: Die Spalten sind in allen diesen Listen verschiebbar, außer den hier deaktivierten. Später installierte Module erscheinen ohne erneute Aktivierung.
+NsdtoolsListsHelp=Eine Option pro Liste: Die Benutzer verschieben die Spalten, indem sie den Griff der Überschrift ziehen (Maus oder Finger); die Anordnung wird für jeden Benutzer gespeichert und bei jeder Anzeige der Liste wieder angewendet. Die Aktionsspalten (Suche, Auswahl) bleiben an ihrem Platz.
+NsdtoolsListsResetMine=Meine Spaltenreihenfolge wiederherstellen (alle Listen)
+NsdtoolsListsReset=Spaltenreihenfolge für alle Listen wiederhergestellt
+NSDTOOLS_LISTCOLS_PROPAL=Verschiebbare Spalten: Angebote
+NSDTOOLS_LISTCOLS_PROPAL_Tooltip=In der Liste "Angebote" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_ORDER=Verschiebbare Spalten: Kundenaufträge
+NSDTOOLS_LISTCOLS_ORDER_Tooltip=In der Liste "Kundenaufträge" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_SHIPPING=Verschiebbare Spalten: Versand
+NSDTOOLS_LISTCOLS_SHIPPING_Tooltip=In der Liste "Versand" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_INVOICE=Verschiebbare Spalten: Kundenrechnungen
+NSDTOOLS_LISTCOLS_INVOICE_Tooltip=In der Liste "Kundenrechnungen" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_SUPPLIER_PROPOSAL=Verschiebbare Spalten: Lieferantenpreisanfragen
+NSDTOOLS_LISTCOLS_SUPPLIER_PROPOSAL_Tooltip=In der Liste "Lieferantenpreisanfragen" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_SUPPLIER_ORDER=Verschiebbare Spalten: Lieferantenbestellungen
+NSDTOOLS_LISTCOLS_SUPPLIER_ORDER_Tooltip=In der Liste "Lieferantenbestellungen" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_RECEPTION=Verschiebbare Spalten: Wareneingänge
+NSDTOOLS_LISTCOLS_RECEPTION_Tooltip=In der Liste "Wareneingänge" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_SUPPLIER_INVOICE=Verschiebbare Spalten: Lieferantenrechnungen
+NSDTOOLS_LISTCOLS_SUPPLIER_INVOICE_Tooltip=In der Liste "Lieferantenrechnungen" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_CONTRACT=Verschiebbare Spalten: Verträge
+NSDTOOLS_LISTCOLS_CONTRACT_Tooltip=In der Liste "Verträge" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_INTERVENTION=Verschiebbare Spalten: Einsätze
+NSDTOOLS_LISTCOLS_INTERVENTION_Tooltip=In der Liste "Einsätze" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_PRODUCT=Verschiebbare Spalten: Produkte und Dienstleistungen
+NSDTOOLS_LISTCOLS_PRODUCT_Tooltip=In der Liste "Produkte und Dienstleistungen" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_THIRDPARTY=Verschiebbare Spalten: Drittanbieter
+NSDTOOLS_LISTCOLS_THIRDPARTY_Tooltip=In der Liste "Drittanbieter" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_CONTACT=Verschiebbare Spalten: Kontakte
+NSDTOOLS_LISTCOLS_CONTACT_Tooltip=In der Liste "Kontakte" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_PROJECT=Verschiebbare Spalten: Projekte
+NSDTOOLS_LISTCOLS_PROJECT_Tooltip=In der Liste "Projekte" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_TASK=Verschiebbare Spalten: Aufgaben
+NSDTOOLS_LISTCOLS_TASK_Tooltip=In der Liste "Aufgaben" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_EVENT=Verschiebbare Spalten: Termine der Agenda
+NSDTOOLS_LISTCOLS_EVENT_Tooltip=In der Liste "Termine der Agenda" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_TICKET=Verschiebbare Spalten: Tickets
+NSDTOOLS_LISTCOLS_TICKET_Tooltip=In der Liste "Tickets" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_USER=Verschiebbare Spalten: Benutzer
+NSDTOOLS_LISTCOLS_USER_Tooltip=In der Liste "Benutzer" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_DONATION=Verschiebbare Spalten: Spenden
+NSDTOOLS_LISTCOLS_DONATION_Tooltip=In der Liste "Spenden" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_SALARY=Verschiebbare Spalten: Gehälter
+NSDTOOLS_LISTCOLS_SALARY_Tooltip=In der Liste "Gehälter" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_HOLIDAY=Verschiebbare Spalten: Urlaub
+NSDTOOLS_LISTCOLS_HOLIDAY_Tooltip=In der Liste "Urlaub" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_EXPENSEREPORT=Verschiebbare Spalten: Spesenabrechnungen
+NSDTOOLS_LISTCOLS_EXPENSEREPORT_Tooltip=In der Liste "Spesenabrechnungen" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_BOOKKEEPING=Verschiebbare Spalten: Buchungssätze
+NSDTOOLS_LISTCOLS_BOOKKEEPING_Tooltip=In der Liste "Buchungssätze" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_MEMBER=Verschiebbare Spalten: Mitglieder
+NSDTOOLS_LISTCOLS_MEMBER_Tooltip=In der Liste "Mitglieder" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NSDTOOLS_LISTCOLS_BANKENTRY=Verschiebbare Spalten: Bankbuchungen
+NSDTOOLS_LISTCOLS_BANKENTRY_Tooltip=In der Liste "Bankbuchungen" verschieben die Benutzer die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NsdtoolsColumnGrip=Ziehen, um die Spalte zu verschieben
+NsdtoolsColumnReset=Spalten in die ursprüngliche Reihenfolge zurücksetzen
+NSDTOOLS_LISTS_CUSTOM=Listen der Zusatzmodule (Ordner custom)
+NsdtoolsListsMovable=Verschiebbare Spalten
+NsdtoolsListsCustomTooltip=Seite %s: Die Benutzer verschieben die Spalten, indem sie den Griff der Überschrift ziehen; die Reihenfolge wird für jeden Benutzer gespeichert.
+NsdtoolsListsOfModule=%s Liste(n)
+NsdtoolsModAllOn=Spalten in allen Listen des Moduls verschiebbar (klicken, um zu deaktivieren)
+NsdtoolsModMixed=Spalten in einigen Listen des Moduls verschiebbar (klicken, um überall zu aktivieren)
+NsdtoolsModAllOff=Spalten im Modul nicht verschiebbar (klicken, um überall zu aktivieren)
