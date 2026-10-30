@@ -19,15 +19,15 @@
 /**
  * \file    nsdtools/admin/objectsmatrix.inc.php
  * \ingroup nsdtools
- * \brief   Setup of the objects of a group (tab Customers or Suppliers) : table with a row by option and a column by object
- *          whose module is enabled (included by admin/customer.php or admin/supplier.php, $nsdtoolsgroup defined before).
+ * \brief   Setup of the objects of the documents (tab Documents) : for each group (customers, suppliers), table with a row by option and a column
+ *          by object whose module is enabled (included by admin/documents.php, $nsdtoolsgroup = 'documents' defined before).
  *
  * Each cell switches the option NSDTOOLS_<KEY>_<SUFFIX> of one object ; the column "All" switches the option for all the
  * objects of the group where it is available (a disabled option is a deleted constant, as with nsinfoSetup, except the input of
  * the lines EDITLINES : enabled if never set, set to 0 when disabled, see nsdtoolsOptionEnabled()).
  */
 
-if (empty($nsdtoolsgroup) || !in_array($nsdtoolsgroup, array('customer', 'supplier'))) {
+if (empty($nsdtoolsgroup) || !in_array($nsdtoolsgroup, array('customer', 'supplier', 'documents'))) {
 	die('Group not defined');
 }
 
@@ -48,7 +48,7 @@ $action = GETPOST('action', 'aZ09');
 // Objects of the group whose module is enabled
 $objects = array();
 foreach (nsdtoolsObjects() as $element => $obj) {
-	if ($obj['group'] == $nsdtoolsgroup && isModEnabled($obj['module'])) {
+	if (($nsdtoolsgroup == 'documents' || $obj['group'] == $nsdtoolsgroup) && isModEnabled($obj['module'])) {
 		$objects[$element] = $obj;
 	}
 }
@@ -157,7 +157,13 @@ if ($action == 'nsdtools_set' || $action == 'nsdtools_setall') {
 				$targets[] = $objects[$element];
 			}
 		} else {
-			$targets = $objects;
+			// All the objects of the group of the table
+			$group = GETPOST('group', 'aZ09');
+			foreach ($objects as $obj) {
+				if ($group == '' || $obj['group'] == $group) {
+					$targets[] = $obj;
+				}
+			}
 		}
 		foreach ($targets as $obj) {
 			if (!nsdtoolsOptionAvailable($obj, $suffix)) {
@@ -182,7 +188,7 @@ if ($action == 'nsdtools_set' || $action == 'nsdtools_setall') {
 	} else {
 		setEventMessages($langs->trans('SetupSaved'), null, 'mesgs');
 	}
-	header('Location: '.$_SERVER['PHP_SELF']);
+	header('Location: '.$_SERVER['PHP_SELF'].(GETPOST('sub', 'aZ09') ? '?sub='.GETPOST('sub', 'aZ09') : ''));
 	exit;
 }
 
@@ -193,20 +199,60 @@ if ($action == 'nsdtools_set' || $action == 'nsdtools_setall') {
 $form = new Form($db);
 
 $page_name = "NsdtoolsSetup";
-llxHeader('', $langs->trans($page_name).' - '.$langs->trans($nsdtoolsgroup == 'customer' ? 'NsdtoolsTabCustomer' : 'NsdtoolsTabSupplier'));
+llxHeader('', $langs->trans($page_name).' - '.$langs->trans('NsdtoolsTabDocuments'));
 
 $linkback = '<a href="'.DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1">'.$langs->trans("BackToModuleList").'</a>';
 print load_fiche_titre($langs->trans($page_name), $linkback, 'object_nsdtools@nsdtools');
 
 $head = nsdtoolsAdminPrepareHead();
-print dol_get_fiche_head($head, $nsdtoolsgroup, $langs->trans("Settings"), -1, "nsdtools@nsdtools");
+print dol_get_fiche_head($head, 'documents', $langs->trans("Settings"), -1, "nsdtools@nsdtools");
 
 if (empty($objects)) {
 	print '<span class="opacitymedium">'.$langs->trans('NsdtoolsNoObjectEnabled').'</span>';
 } else {
 	print '<span class="opacitymedium">'.$langs->trans('NsdtoolsMatrixHelp').'</span><br><br>';
 
-	$url = $_SERVER['PHP_SELF'].'?token='.newToken();
+	$allobjects = $objects;
+	$groups = array('customer' => array('NsdtoolsTabCustomer', 'company'), 'supplier' => array('NsdtoolsTabSupplier', 'supplier'));
+	// Sub-tabs : one by group (customers, suppliers) that has an object
+	$subtabs = array();
+	foreach ($groups as $group => $groupinfo) {
+		foreach ($allobjects as $obj) {
+			if ($obj['group'] == $group) {
+				$subtabs[$group] = $groupinfo;
+				break;
+			}
+		}
+	}
+	$sub = GETPOST('sub', 'aZ09');
+	if (!isset($subtabs[$sub])) {
+		$sub = key($subtabs);
+	}
+	print '<style>
+.nsdtools-subtabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--colortopbordertitle1, #d5dbe3); margin: 0 0 14px; }
+.nsdtools-subtab { padding: 8px 16px; border-radius: 10px 10px 0 0; color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
+.nsdtools-subtab:hover { background: rgba(127, 127, 127, 0.12); }
+.nsdtools-subtab.active { font-weight: 600; background: rgba(127, 127, 127, 0.1); border-bottom-color: var(--colortextlink, #3879B2); }
+</style>';
+	print '<div class="nsdtools-subtabs" role="tablist">';
+	foreach ($subtabs as $group => $groupinfo) {
+		print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$group.'" class="nsdtools-subtab'.($sub == $group ? ' active' : '').'" role="tab">'.img_picto('', $groupinfo[1], 'class="pictofixedwidth"').$langs->trans($groupinfo[0]).'</a>';
+	}
+	print '</div>';
+
+	foreach ($groups as $group => $groupinfo) {
+	if ($group != $sub) {
+		continue;
+	}
+	// Objects of the group shown
+	$objects = array_filter($allobjects, function ($obj) use ($group) {
+		return $obj['group'] == $group;
+	});
+	if (empty($objects)) {
+		continue;
+	}
+
+	$url = $_SERVER['PHP_SELF'].'?token='.newToken().'&sub='.$group;
 	$nbcol = count($objects) + 2;
 
 	print '<div class="div-table-responsive-no-min">';
@@ -256,7 +302,7 @@ if (empty($objects)) {
 		$allon = ($nbon == count($available));
 		$nbon += $nbpart;
 		$picto = $allon ? img_picto($langs->trans('NsdtoolsAllEnabled'), 'switch_on') : ($nbon ? img_picto($langs->trans('NsdtoolsMixed'), 'switch_on', 'class="opacitymedium"') : img_picto($langs->trans('NsdtoolsAllDisabled'), 'switch_off'));
-		print '<td class="center"><a href="'.$url.'&action=nsdtools_setall&suffix='.urlencode($suffix).'&value='.($allon ? 0 : 1).'">'.$picto.'</a></td>';
+		print '<td class="center"><a href="'.$url.'&action=nsdtools_setall&group='.urlencode($group).'&suffix='.urlencode($suffix).'&value='.($allon ? 0 : 1).'">'.$picto.'</a></td>';
 
 		foreach ($objects as $element => $obj) {
 			if (!isset($available[$element])) {
@@ -272,6 +318,8 @@ if (empty($objects)) {
 	}
 	print '</table>';
 	print '</div>';
+	print '<br>';
+	}
 }
 
 print dol_get_fiche_end();

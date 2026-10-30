@@ -36,5 +36,5 @@ if (!$res && file_exists("../../main.inc.php")) $res = @include "../../main.inc.
 if (!$res && file_exists("../../../main.inc.php")) $res = @include "../../../main.inc.php";
 if (!$res) die("Include of main fails");
 
-$nsdtoolsgroup = 'supplier';
+$nsdtoolsgroup = 'documents';
 include __DIR__.'/objectsmatrix.inc.php';

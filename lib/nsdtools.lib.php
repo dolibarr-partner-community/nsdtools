@@ -22,6 +22,111 @@
  */
 
 /**
+ * Lists of Dolibarr whose columns can be moved by the users (option NSDTOOLS_LISTCOLS_<KEY> of each list, order saved by
+ * user in the parameter NSDTOOLS_COLS_<KEY>, see ajax/listcolumns.php)
+ *
+ * Lists of the complementary modules (folder custom) are added : see nsdtoolsCustomLists().
+ *
+ * @param	bool	$withcustom		Add the lists of the complementary modules (scan of the folder custom, done once)
+ * @return array<string,array{file:string,label:string,picto:string,custom?:int}>	Lists by key (file : end of the path of the page, label : translation key)
+ */
+function nsdtoolsLists($withcustom = true)
+{
+	$lists = array(
+		'PROPAL' => array('file' => '/comm/propal/list.php', 'label' => 'NSDTOOLS_LISTCOLS_PROPAL', 'picto' => 'propal'),
+		'ORDER' => array('file' => '/commande/list.php', 'label' => 'NSDTOOLS_LISTCOLS_ORDER', 'picto' => 'order'),
+		'SHIPPING' => array('file' => '/expedition/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SHIPPING', 'picto' => 'dolly'),
+		'INVOICE' => array('file' => '/compta/facture/list.php', 'label' => 'NSDTOOLS_LISTCOLS_INVOICE', 'picto' => 'bill'),
+		'SUPPLIER_PROPOSAL' => array('file' => '/supplier_proposal/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SUPPLIER_PROPOSAL', 'picto' => 'supplier_proposal'),
+		'SUPPLIER_ORDER' => array('file' => '/fourn/commande/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SUPPLIER_ORDER', 'picto' => 'supplier_order'),
+		'RECEPTION' => array('file' => '/reception/list.php', 'label' => 'NSDTOOLS_LISTCOLS_RECEPTION', 'picto' => 'dolly'),
+		'SUPPLIER_INVOICE' => array('file' => '/fourn/facture/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SUPPLIER_INVOICE', 'picto' => 'supplier_invoice'),
+		'CONTRACT' => array('file' => '/contrat/list.php', 'label' => 'NSDTOOLS_LISTCOLS_CONTRACT', 'picto' => 'contract'),
+		'INTERVENTION' => array('file' => '/fichinter/list.php', 'label' => 'NSDTOOLS_LISTCOLS_INTERVENTION', 'picto' => 'intervention'),
+		'PRODUCT' => array('file' => '/product/list.php', 'label' => 'NSDTOOLS_LISTCOLS_PRODUCT', 'picto' => 'product'),
+		'THIRDPARTY' => array('file' => '/societe/list.php', 'label' => 'NSDTOOLS_LISTCOLS_THIRDPARTY', 'picto' => 'company'),
+		'CONTACT' => array('file' => '/contact/list.php', 'label' => 'NSDTOOLS_LISTCOLS_CONTACT', 'picto' => 'contact'),
+		'PROJECT' => array('file' => '/projet/list.php', 'label' => 'NSDTOOLS_LISTCOLS_PROJECT', 'picto' => 'project'),
+		'TASK' => array('file' => '/projet/tasks/list.php', 'label' => 'NSDTOOLS_LISTCOLS_TASK', 'picto' => 'projecttask'),
+		'EVENT' => array('file' => '/comm/action/list.php', 'label' => 'NSDTOOLS_LISTCOLS_EVENT', 'picto' => 'action'),
+		'TICKET' => array('file' => '/ticket/list.php', 'label' => 'NSDTOOLS_LISTCOLS_TICKET', 'picto' => 'ticket'),
+		'USER' => array('file' => '/user/list.php', 'label' => 'NSDTOOLS_LISTCOLS_USER', 'picto' => 'user'),
+		'DONATION' => array('file' => '/don/list.php', 'label' => 'NSDTOOLS_LISTCOLS_DONATION', 'picto' => 'donation'),
+		'SALARY' => array('file' => '/salaries/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SALARY', 'picto' => 'salary'),
+		'HOLIDAY' => array('file' => '/holiday/list.php', 'label' => 'NSDTOOLS_LISTCOLS_HOLIDAY', 'picto' => 'holiday'),
+		'EXPENSEREPORT' => array('file' => '/expensereport/list.php', 'label' => 'NSDTOOLS_LISTCOLS_EXPENSEREPORT', 'picto' => 'trip'),
+		'BOOKKEEPING' => array('file' => '/accountancy/bookkeeping/list.php', 'label' => 'NSDTOOLS_LISTCOLS_BOOKKEEPING', 'picto' => 'accountancy'),
+		'MEMBER' => array('file' => '/adherents/list.php', 'label' => 'NSDTOOLS_LISTCOLS_MEMBER', 'picto' => 'member'),
+		'BANKENTRY' => array('file' => '/compta/bank/bankentries_list.php', 'label' => 'NSDTOOLS_LISTCOLS_BANKENTRY', 'picto' => 'bank_account'),
+	);
+	foreach ($lists as $key => $list) {
+		if (!is_file(DOL_DOCUMENT_ROOT.$list['file'])) {
+			unset($lists[$key]);
+		}
+	}
+	if ($withcustom) {
+		$lists += nsdtoolsCustomLists();
+	}
+
+	return $lists;
+}
+
+/**
+ * Key of the option of a list of a complementary module (folder custom) from the path of the page :
+ * '/followathena/filerenew_list.php' gives 'CUSTOM_FOLLOWATHENA_FILERENEW_LIST'
+ *
+ * @param	string	$path	Path of the page from the folder custom (starts with /)
+ * @return	string			Key (letters, digits and _)
+ */
+function nsdtoolsCustomListKey($path)
+{
+	return 'CUSTOM_'.trim(preg_replace('/[^A-Z0-9]+/', '_', strtoupper(preg_replace('/\.php$/i', '', $path))), '_');
+}
+
+/**
+ * A list of a complementary module (folder custom) has its columns movable unless it was disabled in the setup
+ * (constant NSDTOOLS_LISTCOLS_OFF_<KEY> : the lists are found on the fly, nothing to create at the activation of the module)
+ *
+ * @param	string	$key	Key of the list (see nsdtoolsCustomListKey())
+ * @return	bool
+ */
+function nsdtoolsCustomListEnabled($key)
+{
+	return !getDolGlobalInt('NSDTOOLS_LISTCOLS_OFF_'.$key);
+}
+
+/**
+ * Lists of the complementary modules (folder custom) : pages list.php, xxx_list.php or xxx_listall.php at the root of the module
+ * or in core/<element>/, that print a table of titles of Dolibarr (liste_titre) ; the scan is done once by request
+ *
+ * @return array<string,array{file:string,label:string,picto:string,custom:int}>	Lists by key
+ */
+function nsdtoolsCustomLists()
+{
+	static $found = null;
+
+	if ($found !== null) {
+		return $found;
+	}
+	$found = array();
+	$root = DOL_DOCUMENT_ROOT.'/custom';
+	$files = array_merge((array) glob($root.'/*/*list*.php'), (array) glob($root.'/*/core/*/*list*.php'));
+	sort($files);
+	foreach ($files as $file) {
+		$rel = substr($file, strlen($root));
+		if (!preg_match('/(^|_|\/|[a-z])list(all|mod|copie|modcopie|fiche|om)?\.php$/i', $rel) || preg_match('#/(modules|boxes|triggers)/#', $rel) || strpos(basename($rel), 'class') !== false) {
+			continue;
+		}
+		if (!preg_match('/liste_titre|getTitleFieldOfList/', (string) @file_get_contents($file))) {
+			continue;
+		}
+		$found[nsdtoolsCustomListKey($rel)] = array('file' => $rel, 'label' => 'NSDTOOLS_LISTCOLS_'.nsdtoolsCustomListKey($rel), 'picto' => 'generic', 'custom' => 1);
+	}
+
+	return $found;
+}
+
+/**
  * Objects managed by the module (cards with the button to hide the descriptions of the lines, input and deletion of the lines)
  * - key : part of the names of the options of the setup (NSDTOOLS_<KEY>_...)
  * - group : tab of the setup ('customer' or 'supplier'), module : Dolibarr module of the object (column of the setup shown only if enabled)
@@ -185,23 +290,26 @@ function nsdtoolsAdminPrepareHead()
 	$head[$h][2] = 'settings';
 	$h++;
 
-	// One tab for the customer objects and one for the supplier objects (table of the options by object, see
-	// admin/objectsmatrix.inc.php), shown if the module of one of their objects is enabled
-	foreach (array('customer' => array('NsdtoolsTabCustomer', 'company'), 'supplier' => array('NsdtoolsTabSupplier', 'supplier')) as $group => $tab) {
-		$enabled = false;
-		foreach (nsdtoolsObjects() as $obj) {
-			if ($obj['group'] == $group && isModEnabled($obj['module'])) {
-				$enabled = true;
-			}
+	// One tab for the documents (customers and suppliers objects, table of the options by object, see admin/objectsmatrix.inc.php),
+	// shown if the module of one of their objects is enabled
+	$enabled = false;
+	foreach (nsdtoolsObjects() as $obj) {
+		if (isModEnabled($obj['module'])) {
+			$enabled = true;
 		}
-		if (!$enabled) {
-			continue;
-		}
-		$head[$h][0] = dol_buildpath("/nsdtools/admin/".$group.".php", 1);
-		$head[$h][1] = img_picto('', $tab[1], 'class="pictofixedwidth"').$langs->trans($tab[0]);
-		$head[$h][2] = $group;
+	}
+	if ($enabled) {
+		$head[$h][0] = dol_buildpath("/nsdtools/admin/documents.php", 1);
+		$head[$h][1] = '<i class="fas fa-file-invoice paddingright pictofixedwidth valignmiddle" style="color: #e67e22;"></i>' . $langs->trans("NsdtoolsTabDocuments");
+		$head[$h][2] = 'documents';
 		$h++;
 	}
+
+	$head[$h][0] = dol_buildpath("/nsdtools/admin/lists.php", 1);
+	$head[$h][1] = '<i class="fas fa-columns paddingright pictofixedwidth valignmiddle" style="color: #2e9e6b;"></i>' . $langs->trans("NsdtoolsTabLists");
+	$head[$h][2] = 'lists';
+	$h++;
+
 
 	$head[$h][0] = dol_buildpath("/nsinfo/admin/changelog_module.php?namemodule=nsdtools", 1);
 	$head[$h][1] = '<i class="fas fa-code-branch paddingright pictofixedwidth valignmiddle"></i>' . $langs->trans("NSINFOChangeLog");
@@ -219,3 +327,120 @@ function nsdtoolsAdminPrepareHead()
 	return $head;
 }
 
+
+/**
+ * Load the translation files of a complementary module (folder custom : all the files .lang of its folder langs, in the language
+ * of the user, else en_US)
+ *
+ * @param	string	$module		Folder of the module in custom
+ * @return	void
+ */
+function nsdtoolsLoadModuleLangs($module)
+{
+	global $langs;
+
+	static $done = array();
+
+	if (isset($done[$module])) {
+		return;
+	}
+	$done[$module] = 1;
+	$dir = DOL_DOCUMENT_ROOT.'/custom/'.$module.'/langs/';
+	foreach (array($langs->defaultlang, 'en_US') as $code) {
+		foreach ((array) glob($dir.$code.'/*.lang') as $file) {
+			$langs->load(basename($file, '.lang').'@'.$module);
+		}
+	}
+}
+
+/**
+ * Title of a list of a complementary module, read in its page and translated with its translation files : key of the title
+ * ($title = $langs->trans("Key"), print_barre_liste(), llxHeader()) ; the name of the page if no translation is found
+ *
+ * @param	string	$file	Path of the page from the folder custom (/module/page_list.php)
+ * @return	string			Title (without HTML)
+ */
+function nsdtoolsCustomListTitle($file)
+{
+	global $langs;
+
+	$parts = explode('/', trim($file, '/'));
+	$module = $parts[0];
+	nsdtoolsLoadModuleLangs($module);
+	$source = (string) @file_get_contents(DOL_DOCUMENT_ROOT.'/custom'.$file);
+	// Calls $langs->trans("Key", arguments...) : key, then text of the arguments (the keys of their own translation, e.g. "ListOf" and "Suivis")
+	$patterns = array(
+		'/\$title\s*=\s*\$langs->trans\(\s*["\']([A-Za-z0-9_]+)["\']([^;]*?)\)\s*;/',
+		'/print_barre_liste\(\s*\$langs->trans\(\s*["\']([A-Za-z0-9_]+)["\']([^;,]*?)\)\s*,/',
+		'/llxHeader\([^;]*?\$langs->trans\(\s*["\']([A-Za-z0-9_]+)["\']([^;,]*?)\)\s*,/',
+		'/\$langs->trans\(\s*["\'](ListOf[A-Za-z0-9_]*|List[A-Za-z0-9_]+)["\']([^;]*?)\)/',
+		'/\$title\s*=\s*["\']([A-Za-z0-9_]+)["\']\s*;()/',
+	);
+	foreach ($patterns as $pattern) {
+		if (preg_match_all($pattern, $source, $matches, PREG_SET_ORDER)) {
+			foreach ($matches as $match) {
+				// Text of the translation as it is written in the file (the %s are kept)
+				$title = isset($langs->tab_translate[$match[1]]) ? (string) $langs->tab_translate[$match[1]] : '';
+				if ($title === '' || $title === $match[1]) {
+					continue;
+				}
+				if (strpos($title, '%s') !== false) {
+					$args = array();
+					if (preg_match_all('/trans(?:noentities(?:noconv)?)?\(\s*["\']([A-Za-z0-9_]+)["\']/', (string) $match[2], $argkeys)) {
+						foreach ($argkeys[1] as $argkey) {
+							$args[] = $langs->transnoentitiesnoconv($argkey);	// without translation : the key itself (readable : Suivis, Datas...)
+						}
+					}
+					if (!$args) {
+						continue;
+					}
+					$title = @vsprintf(str_replace('%s', '%s', $title), array_pad($args, substr_count($title, '%s'), end($args)));
+				}
+				return dol_string_nohtmltag($title);
+			}
+		}
+	}
+
+	// No title found : the page, with its folder (core/xxx) to tell apart the pages of the same name
+	$page = array_slice($parts, 1);
+	if ($page && $page[0] === 'core') {
+		array_shift($page);
+	}
+
+	return preg_replace('/\.php$/', '', implode(' / ', $page));
+}
+
+/**
+ * Name of a complementary module : translation of its descriptor (ModuleXXXName of its translation files, number read in
+ * core/modules/modXxx.class.php), else the name of its folder
+ *
+ * @param	string	$module		Folder of the module in custom
+ * @return	string
+ */
+function nsdtoolsCustomModuleName($module)
+{
+	global $langs, $db;
+
+	nsdtoolsLoadModuleLangs($module);
+	foreach ((array) glob(DOL_DOCUMENT_ROOT.'/custom/'.$module.'/core/modules/mod*.class.php') as $descriptor) {
+		$source = (string) @file_get_contents($descriptor);
+		$class = basename($descriptor, '.class.php');
+		if (!preg_match('/class\s+'.preg_quote($class, '/').'\s+extends\s+DolibarrModules/i', $source)) {
+			continue;
+		}
+		try {
+			require_once $descriptor;
+			if (class_exists($class)) {
+				$mod = new $class($db);
+				$name = dol_string_nohtmltag((string) $mod->getName());
+				if ($name !== '' && strtolower($name) !== strtolower($module)) {
+					return $name;
+				}
+			}
+		} catch (Throwable $e) {
+			// descriptor not usable : the folder name is used
+		}
+	}
+
+	return $module;
+}

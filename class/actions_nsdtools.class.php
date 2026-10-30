@@ -1206,6 +1206,9 @@ $(document).ready(function() {
 			print $this->clockScript();
 		}
 
+		// Lists whose columns can be moved by the user (option of the list, order saved by user)
+		print $this->listColumnsScript();
+
 		// Pages with their own fields of date (cards, journals, balance) : see below
 		$carddates = $this->getCardDates();
 
@@ -1261,6 +1264,198 @@ $(document).ready(function() {
 </script>';
 
 		return 0;
+	}
+
+	/**
+	 * Script of the lists whose option NSDTOOLS_LISTCOLS_<KEY> is enabled (see nsdtoolsLists()) : the titles of the columns are
+	 * moved with the mouse or the finger (press, drag, release) ; the cells of all the rows follow ; the order is saved for the user
+	 * logged (ajax/listcolumns.php, parameter NSDTOOLS_COLS_<KEY>) and applied at each display of the list. The columns of the
+	 * actions (search / selection) stay at their place.
+	 *
+	 * @return	string	HTML (script), empty if the page is not one of the lists or if its option is disabled
+	 */
+	protected function listColumnsScript()
+	{
+		global $user, $langs;
+
+		dol_include_once('/nsdtools/lib/nsdtools.lib.php');
+		$langs->load('nsdtools@nsdtools');
+		$self = str_replace('\\', '/', (string) ($_SERVER['PHP_SELF'] ?? ''));
+		$key = '';
+		foreach (nsdtoolsLists(false) as $listkey => $list) {
+			if (substr($self, -strlen($list['file'])) == $list['file'] && getDolGlobalInt('NSDTOOLS_LISTCOLS_'.$listkey)) {
+				$key = $listkey;
+			}
+		}
+		// Lists of the complementary modules (folder custom) : key built from the path, no scan of the modules at each page
+		if ($key === '' && ($pos = strpos($self, '/custom/')) !== false && preg_match('/(^|_|\/|[a-z])list(all|mod|copie|modcopie|fiche|om)?\.php$/i', $self)) {
+			$customkey = nsdtoolsCustomListKey(substr($self, $pos + 7));
+			if (nsdtoolsCustomListEnabled($customkey)) {
+				$key = $customkey;
+			}
+		}
+		if ($key === '' || empty($user->id)) {
+			return '';
+		}
+		$saved = json_decode((string) ($user->conf->{'NSDTOOLS_COLS_'.$key} ?? ''), true);
+		$cfg = array('key' => $key, 'order' => is_array($saved) ? $saved : array(), 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnGrip')), 'reset' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnReset')));
+
+		return '<style>
+.nsdtools-colgrip { display: inline-grid; grid-template-columns: repeat(2, 4px); gap: 2px; margin-right: 6px; padding: 3px 2px; vertical-align: middle; cursor: grab; touch-action: none; opacity: 0.55; }
+.nsdtools-colgrip i { display: block; width: 4px; height: 4px; border-radius: 1px; background: #1f3a6b; }
+.nsdtools-colgrip:hover { opacity: 1; }
+.nsdtools-colreset { display: inline-block; margin: 0 4px; padding: 2px 5px; border-radius: 6px; color: #1f3a6b; cursor: pointer; opacity: 0.6; }
+.nsdtools-colreset:hover { opacity: 1; background: rgba(127, 127, 127, 0.15); }
+@media (pointer: coarse) { .nsdtools-colgrip { gap: 3px; padding: 8px 6px; grid-template-columns: repeat(2, 5px); } .nsdtools-colgrip i { width: 5px; height: 5px; } }
+.nsdtools-coldragging, .nsdtools-coldragging * { user-select: none; -webkit-user-select: none; cursor: grabbing !important; }
+.nsdtools-colsrc { opacity: 0.45; }
+.nsdtools-coltarget-before { box-shadow: inset 3px 0 0 #3879B2; }
+.nsdtools-coltarget-after { box-shadow: inset -3px 0 0 #3879B2; }
+.nsdtools-colghost { position: fixed; z-index: 3000; pointer-events: none; padding: 4px 12px; border-radius: 8px; background: #3879B2; color: #fff; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.3); font-size: 0.9em; }
+</style>
+<script>
+jQuery(function() {
+	var cfg = '.json_encode($cfg).';
+	var table = null, best = 0;
+	/* Row of the titles of the columns : the first row "liste_titre" without field of search (in the lists of some modules the row of the filters is a row "liste_titre" too, before the titles ; the column of actions is ignored, its menu of the fields has a search field) */
+	function titleRow(t) {
+		var rows = jQuery(t.rows).filter(".liste_titre"), found = rows.filter(function() {
+			return jQuery(this).children("th, td").length >= 3 && jQuery(this).children("th, td").not(".maxwidthsearch").find("input:not([type=hidden]):not([type=checkbox]), select, textarea").length === 0;
+		}).first();
+		return found.length ? found : rows.first();
+	}
+	jQuery("table.liste").each(function() {
+		var n = titleRow(this).children("th, td").length;
+		if (n >= 3 && this.rows.length > best) { table = jQuery(this); best = this.rows.length; }
+	});
+	if (!table) { return; }
+	var head = titleRow(table[0]), n = head.children("th, td").length;
+	if (head.children("th, td").filter(function() { return (this.colSpan || 1) > 1; }).length) { return; }
+
+	function cells(row) { return Array.prototype.slice.call(row.cells); }
+	function dataRows() {	/* rows with one cell by column (the rows with colspan, totals, groups, stay as they are) */
+		return jQuery(table[0].rows).filter(function() {
+			return this.cells.length === n && !cells(this).some(function(c) { return c.colSpan > 1; });
+		});
+	}
+	function titles() { return head.children("th, td"); }
+	function fixed(cell) { return jQuery(cell).is(".maxwidthsearch") || jQuery(cell).find("input[type=checkbox]").length > 0; }
+	function signature(cell, i, seen) {
+		var link = jQuery(cell).find("a[href*=\"sortfield=\"]").first().attr("href") || "", m = /[?&]sortfield=([^&]+)/.exec(link);
+		var sig = m ? decodeURIComponent(m[1]) : (jQuery.trim(jQuery(cell).attr("title") || jQuery(cell).text()).toLowerCase() || "col" + i);
+		sig = sig.substr(0, 100);
+		while (seen[sig]) { sig += "+"; }
+		seen[sig] = 1;
+		return sig;
+	}
+	function signatures() {
+		var seen = {}, out = [];
+		titles().each(function(i) { out.push(signature(this, i, seen)); });
+		return out;
+	}
+
+	/* Puts the columns in the order given (signatures) : the fixed columns stay at their place, the others follow the order, the unknown ones after */
+	function applyOrder(order) {
+		var sigs = signatures(), movable = [], perm = [], i;
+		titles().each(function(k) { if (!fixed(this)) { movable.push(k); } });
+		var sorted = movable.slice().sort(function(a, b) {
+			var pa = order.indexOf(sigs[a]), pb = order.indexOf(sigs[b]);
+			pa = pa < 0 ? 100000 + a : pa; pb = pb < 0 ? 100000 + b : pb;
+			return pa - pb;
+		});
+		var next = 0;
+		for (i = 0; i < n; i++) { perm.push(movable.indexOf(i) < 0 ? i : sorted[next++]); }
+		if (perm.every(function(v, k) { return v === k; })) { return; }
+		dataRows().each(function() {
+			var row = this, c = cells(row);
+			perm.forEach(function(from) { row.appendChild(c[from]); });
+		});
+		mark();
+	}
+
+	/* The titles of the columns that can be moved get a handle (grid of six squares) : only the handle starts the drag, the title still sorts the list */
+	function mark() {
+		titles().each(function() {
+			if (!fixed(this) && !jQuery(this).children(".nsdtools-colgrip").length) {
+				jQuery(this).prepend("<span class=\"nsdtools-colgrip\" title=\"" + cfg.title + "\"><i></i><i></i><i></i><i></i><i></i><i></i></span>");
+			}
+		});
+	}
+
+	function save(order) {
+		jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, order: JSON.stringify(order)});
+	}
+
+	if (cfg.order.length) { applyOrder(cfg.order); }
+	mark();
+
+	/* Button to put the columns back in the order of Dolibarr (in the column of actions of the titles, else above the list) : the order saved is deleted, the list is displayed again */
+	var reset = jQuery("<a href=\"#\" class=\"nsdtools-colreset\" title=\"" + cfg.reset + "\"><span class=\"fa fa-undo\"></span></a>");
+	var actions = titles().filter(function() { return fixed(this); }).first();
+	if (actions.length) { actions.prepend(reset); } else { table.before(jQuery("<div class=\"right\"></div>").append(reset)); }
+	reset.on("click", function(ev) {
+		ev.preventDefault();
+		jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, order: "[]"}).always(function() { window.location.reload(); });
+	});
+
+	var drag = null, suppress = false;
+	function titleAt(x) {
+		var found = null;
+		titles().each(function() {
+			var r = this.getBoundingClientRect();
+			if (x >= r.left && x <= r.right) { found = this; }
+		});
+		return found;
+	}
+	function clearMarks() { titles().removeClass("nsdtools-coltarget-before nsdtools-coltarget-after"); }
+	table.on("pointerdown", ".nsdtools-colgrip", function(ev) {
+		if (ev.button > 0) { return; }
+		ev.preventDefault();
+		drag = {cell: jQuery(this).closest("th, td")[0], x: ev.clientX, y: ev.clientY, on: false, ghost: null, target: null, after: false};
+	});
+	jQuery(document).on("pointermove.nsdtoolscols", function(ev) {
+		if (!drag) { return; }
+		if (!drag.on) {
+			if (Math.abs(ev.clientX - drag.x) < 7 && Math.abs(ev.clientY - drag.y) < 7) { return; }
+			drag.on = true;
+			jQuery(drag.cell).addClass("nsdtools-colsrc");
+			jQuery("body").addClass("nsdtools-coldragging");
+			drag.ghost = jQuery("<div class=\"nsdtools-colghost\"></div>").text(jQuery.trim(jQuery(drag.cell).text())).appendTo(document.body);
+		}
+		drag.ghost.css({left: ev.clientX + 12, top: ev.clientY + 12});
+		clearMarks();
+		var over = titleAt(ev.clientX);
+		drag.target = null;
+		if (over && over !== drag.cell && !fixed(over)) {
+			var r = over.getBoundingClientRect();
+			drag.after = ev.clientX > r.left + r.width / 2;
+			drag.target = over;
+			jQuery(over).addClass(drag.after ? "nsdtools-coltarget-after" : "nsdtools-coltarget-before");
+		}
+	});
+	jQuery(document).on("pointerup.nsdtoolscols pointercancel.nsdtoolscols", function() {
+		if (!drag) { return; }
+		var d = drag;
+		drag = null;
+		if (!d.on) { return; }
+		suppress = true;
+		setTimeout(function() { suppress = false; }, 0);
+		jQuery(d.cell).removeClass("nsdtools-colsrc");
+		jQuery("body").removeClass("nsdtools-coldragging");
+		d.ghost.remove();
+		clearMarks();
+		if (!d.target) { return; }
+		var sigs = signatures(), all = titles().get(), from = all.indexOf(d.cell), to = all.indexOf(d.target), moved = sigs.splice(from, 1)[0];
+		to = all.indexOf(d.target) > from ? to - 1 : to;
+		sigs.splice(d.after ? to + 1 : to, 0, moved);
+		applyOrder(sigs);
+		save(signatures());
+	});
+	document.addEventListener("click", function(ev) {	/* the drag of a title must not sort the list */
+		if (suppress) { ev.stopPropagation(); ev.preventDefault(); }
+	}, true);
+});
+</script>';
 	}
 
 	/**
