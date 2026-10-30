@@ -270,3 +270,6 @@ NsdtoolsListsOfModule=%s list(s)
 NsdtoolsModAllOn=Columns movable in all the lists of the module (click to disable)
 NsdtoolsModMixed=Columns movable in some lists of the module (click to enable everywhere)
 NsdtoolsModAllOff=Columns not movable in the module (click to enable everywhere)
+NsdtoolsDatesCustomTitle=Complementary modules: calendar and clock on the dates
+NsdtoolsDatesCustomHelp=The dates of the pages of the installed complementary modules (folder custom, found on the fly on each installation) get the calendar and the clock of nsdtools, with the same behavior as the dates of Dolibarr; one switch by module (enabled by default).
+NsdtoolsSubDatesElements=Dolibarr elements

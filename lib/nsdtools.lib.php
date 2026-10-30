@@ -310,6 +310,11 @@ function nsdtoolsAdminPrepareHead()
 	$head[$h][2] = 'lists';
 	$h++;
 
+	$head[$h][0] = dol_buildpath("/nsdtools/admin/dates.php", 1);
+	$head[$h][1] = '<i class="fas fa-calendar-alt paddingright pictofixedwidth valignmiddle" style="color: #3879B2;"></i>' . $langs->trans("NsdtoolsSectionDates");
+	$head[$h][2] = 'dates';
+	$h++;
+
 
 	$head[$h][0] = dol_buildpath("/nsinfo/admin/changelog_module.php?namemodule=nsdtools", 1);
 	$head[$h][1] = '<i class="fas fa-code-branch paddingright pictofixedwidth valignmiddle"></i>' . $langs->trans("NSINFOChangeLog");
@@ -408,6 +413,48 @@ function nsdtoolsCustomListTitle($file)
 	}
 
 	return preg_replace('/\.php$/', '', implode(' / ', $page));
+}
+
+/**
+ * Key of the option of the dates of a complementary module (folder custom) : 'followathena' gives 'FOLLOWATHENA'
+ *
+ * @param	string	$module		Folder of the module in custom
+ * @return	string
+ */
+function nsdtoolsCustomDatesKey($module)
+{
+	return trim(preg_replace('/[^A-Z0-9]+/', '_', strtoupper($module)), '_');
+}
+
+/**
+ * The dates of the pages of a complementary module (folder custom) get the calendar and the clock unless it was disabled in the setup
+ * (constant NSDTOOLS_DATES_OFF_<KEY> : the pages are found on the fly, nothing to create at the activation of the module)
+ *
+ * @param	string	$module		Folder of the module in custom
+ * @return	bool
+ */
+function nsdtoolsCustomDatesEnabled($module)
+{
+	return !getDolGlobalInt('NSDTOOLS_DATES_OFF_'.nsdtoolsCustomDatesKey($module));
+}
+
+/**
+ * Complementary modules installed (folder custom, with a descriptor of module), found on the fly
+ *
+ * @return	string[]	Folders of the modules, sorted
+ */
+function nsdtoolsCustomDatesModules()
+{
+	$modules = array();
+	foreach ((array) glob(DOL_DOCUMENT_ROOT.'/custom/*/core/modules/mod*.class.php') as $descriptor) {
+		$module = basename(dirname(dirname(dirname($descriptor))));
+		if (!in_array($module, array('nsdtools', 'nsinfo'))) {
+			$modules[$module] = $module;
+		}
+	}
+	ksort($modules);
+
+	return array_values($modules);
 }
 
 /**

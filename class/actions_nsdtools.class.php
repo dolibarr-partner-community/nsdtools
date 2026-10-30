@@ -1575,8 +1575,8 @@ jQuery(function() {
 			// Date of the invoice (creation: re), date of the point of tax, due date (paymentterm), end of the retained warranty
 			array('file' => '/compta/facture/card.php', 'option' => 'NSDTOOLS_INVOICE_DAYS', 'pairs' => array(), 'days' => array('re', 'invoicedate', 'date_pointoftax', 'paymentterm', 'retained_warranty_date_limit')),
 			array('file' => '/fourn/facture/card.php', 'option' => 'NSDTOOLS_SUPPLIERINVOICE_DAYS', 'pairs' => array(), 'days' => array('re', 'ech', 'datef', 'date_lim_reglement')),
-			array('file' => '/comm/propal/card.php', 'option' => 'NSDTOOLS_PROPAL_DAYS', 'pairs' => array(), 'days' => array('re', 'ech', 'date_livraison')),
-			array('file' => '/commande/card.php', 'option' => 'NSDTOOLS_ORDER_DAYS', 'pairs' => array(), 'days' => array('re', 'order_')),
+			array('file' => '/comm/propal/card.php', 'option' => 'NSDTOOLS_PROPAL_DAYS', 'pairs' => array(array('options_digiloc_doc_start', 'options_digiloc_doc_end')), 'days' => array('re', 'ech', 'date_livraison', 'options_digiloc_doc_start', 'options_digiloc_doc_end')),
+			array('file' => '/commande/card.php', 'option' => 'NSDTOOLS_ORDER_DAYS', 'pairs' => array(array('options_digiloc_doc_start', 'options_digiloc_doc_end')), 'days' => array('re', 'order_', 'options_digiloc_doc_start', 'options_digiloc_doc_end')),
 			array('file' => '/supplier_proposal/card.php', 'option' => 'NSDTOOLS_SUPPLIERPROPOSAL_DAYS', 'pairs' => array(), 'days' => array('liv_')),
 			array('file' => '/contrat/card.php', 'option' => 'NSDTOOLS_CONTRACT_DAYS', 'pairs' => array(), 'days' => array('re')),
 			array('file' => '/expensereport/card.php', 'option' => 'NSDTOOLS_EXPENSEREPORT_PERIOD', 'pairs' => array(array('date_debut', 'date_fin')), 'days' => array()),
@@ -1607,6 +1607,11 @@ jQuery(function() {
 			}
 		}
 
+		// Pages of the complementary modules (folder custom), found on the fly : all the dates of the page (not the lists), unless the module is disabled
+		if (!$res['pairs'] && !$res['days'] && preg_match('#/custom/([^/]+)/#', $self, $reg) && !preg_match('/list/i', basename($self)) && !in_array($reg[1], array('nsdtools', 'nsinfo')) && nsdtoolsCustomDatesEnabled($reg[1])) {
+			return array('pairs' => array(), 'days' => array(), 'submit' => 0, 'auto' => 1);
+		}
+
 		return ($res['pairs'] || $res['days']) ? $res : array();
 	}
 
@@ -1630,10 +1635,13 @@ jQuery(function() {
 		$langs->load('nsdtools@nsdtools');
 		$labels = array('today' => $langs->transnoentities('NsdtoolsRangeToday'), 'clear' => $langs->transnoentities('NsdtoolsRangeClear'), 'days' => $langs->transnoentities('NsdtoolsRangeDays'), 'from' => $langs->transnoentities('NsdtoolsRangeFrom'), 'to' => $langs->transnoentities('NsdtoolsRangeTo'), 'pick' => $langs->transnoentities('NsdtoolsRangePick'), 'period' => $langs->transnoentities('NsdtoolsRangePeriod'), 'pickday' => $langs->transnoentities('NsdtoolsRangePickDay'));
 
-		return nsinfoRangePickerLoad().'<script>
+		$clockloader = (getDolGlobalInt('NSDTOOLS_TIMECLOCK') && function_exists('nsinfoTimePickerLoad') && is_file(dol_buildpath('/nsinfo/js/modules/timePicker.js', 0))) ? nsinfoTimePickerLoad() : '';
+		$clocklabels = array('ok' => $langs->transnoentities('NsdtoolsClockOk'), 'cancel' => $langs->transnoentities('NsdtoolsClockCancel'), 'now' => $langs->transnoentities('NsdtoolsClockNow'), 'clear' => $langs->transnoentities('NsdtoolsClockClear'));
+
+		return nsinfoRangePickerLoad().$clockloader.'<script>
 jQuery(function() {
 	if (typeof nsinfoRangePicker === "undefined") { return; }
-	var lang = '.json_encode(str_replace('_', '-', $langs->defaultlang)).', labels = '.json_encode($labels).';
+	var lang = '.json_encode(str_replace('_', '-', $langs->defaultlang)).', labels = '.json_encode($labels).', clockLabels = '.json_encode($clocklabels).';
 	function pad(n) { return (n < 10 ? "0" : "") + n; }
 	function read(id) {
 		var y = jQuery("#" + id + "year").val(), m = jQuery("#" + id + "month").val(), d = jQuery("#" + id + "day").val();
@@ -1695,8 +1703,93 @@ jQuery(function() {
 			}});
 		});
 	}
+	/* View of a card : the pencil of each date is replaced by the calendar (a chip in place of the date). The form of the pencil is read once
+	   (page parsed without running its scripts) to know the field and the other values ; it is posted as soon as a day is chosen. */
+	function viewDates(days, auto) {
+		/* the pencil is in the cell of the label, often inside a small table : the value is in the next cell of the first level that has one */
+		function valueCell(pencil) {
+			var td = pencil.closest("td");
+			while (td.length && !td.next("td").length) { td = td.parent().closest("td"); }
+			return td.next("td");
+		}
+		var pencils = jQuery("a.editfielda[href*=\\"action=edit\\"]").filter(function() {
+			var text = jQuery.trim(valueCell(jQuery(this)).text());	/* a date, or nothing yet (the form tells if the field is a date) */
+			return text === "" || /\\d{2}\\/\\d{2}\\/\\d{4}/.test(text);
+		});
+		pencils.each(function() {
+			var pencil = jQuery(this), valuecell = valueCell(pencil), href = this.href;
+			jQuery.get(href).done(function(html) {
+				var doc = new DOMParser().parseFromString(html, "text/html"), found = null;
+				if (auto) {	/* page of a complementary module : the first date of the form */
+					jQuery(doc).find("input[name$=\\"day\\"], select[name$=\\"day\\"]").each(function() {
+						var base = this.name.replace(/day$/, "");
+						if (base && base.indexOf("search_") !== 0 && jQuery(doc).find("[name=\\"" + base + "month\\"]").length && jQuery(doc).find("[name=\\"" + base + "year\\"]").length) { found = {id: base, form: jQuery(this).closest("form")}; return false; }
+					});
+				} else {
+					jQuery.each(days, function(k, id) {
+						var f = jQuery(doc).find("[name=\\"" + id + "day\\"]").first();
+						if (f.length) { found = {id: id, form: f.closest("form")}; return false; }
+					});
+				}
+				if (!found) { return; }
+				var id = found.id, form = found.form;
+				function val(suffix) { return form.find("[name=\\"" + id + suffix + "\\"]").first().val() || ""; }
+				function text() {
+					var y = val("year"), m = val("month"), d = val("day");
+					return "<span class=\\"fa fa-calendar-alt\\"></span> " + ((y && m && d) ? new Date(y + "-" + pad(+m) + "-" + pad(+d) + "T00:00:00").toLocaleDateString(lang) : labels.pickday);
+				}
+				var chip = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip\\"></a>").html(text());
+				pencil.hide();
+				valuecell.empty().append(chip);
+				/* posts the form of the pencil with the values to change */
+				function send(set) {
+					var params = form.serializeArray(), seen = {};
+					jQuery.each(params, function(k, p) { if (set.hasOwnProperty(p.name)) { p.value = set[p.name]; seen[p.name] = 1; } });
+					jQuery.each(set, function(name, value) { if (!seen[name]) { params.push({name: name, value: value}); } });
+					var url = form.attr("action") ? new URL(form.attr("action"), href).href : href;
+					jQuery.post(url, params).always(function() { window.location.reload(); });
+				}
+				chip.on("click", function(ev) {
+					ev.preventDefault();
+					var y = val("year"), m = val("month"), d = val("day");
+					nsinfoRangePicker(chip[0], {single: true, start: (y && m && d) ? y + "-" + pad(+m) + "-" + pad(+d) : "", workdays: [1, 2, 3, 4, 5, 6, 7], lang: lang, labels: labels, onChange: function(iso) {
+						var dt = new Date(iso + "T00:00:00"), set = {};
+						set[id + "day"] = dt.getDate(); set[id + "month"] = dt.getMonth() + 1; set[id + "year"] = dt.getFullYear();
+						if (/^options_digiloc_.*_end$/.test(id)) { set[id + "hour"] = 23; set[id + "min"] = 59; } else if (/^options_digiloc_/.test(id)) { set[id + "hour"] = 0; set[id + "min"] = 0; }
+						chip.html("<span class=\\"fa fa-calendar-alt\\"></span> " + dt.toLocaleDateString(lang) + " \\u2026");
+						send(set);
+					}});
+				});
+				/* a date with hours : the clock of the hours (not for the period of the rentals, whose hours are fixed) */
+				if (form.find("[name=\\"" + id + "hour\\"]").length && !/^options_digiloc_/.test(id) && typeof nsinfoTimePicker !== "undefined") {
+					function time() { var h = val("hour"), mi = val("min"); return (h === "" || h === "-1") ? "" : pad(+h) + ":" + pad(+(mi === "" || mi === "-1" ? 0 : mi)); }
+					var clock = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip marginleftonly\\"></a>").html("<span class=\\"fa fa-clock\\"></span> " + (time() || "--:--"));
+					valuecell.append(clock);
+					clock.on("click", function(ev) {
+						ev.preventDefault();
+						nsinfoTimePicker(clock[0], {value: time(), lang: lang, step: 1, labels: clockLabels, onChange: function(v) {
+							var set = {};
+							set[id + "hour"] = (v === "" ? "" : +v.substr(0, 2)); set[id + "min"] = (v === "" ? "" : +v.substr(3, 2));
+							clock.html("<span class=\\"fa fa-clock\\"></span> " + (v || "--:--") + " \\u2026");
+							send(set);
+						}});
+					});
+				}
+			});
+		});
+	}
 	if (card) {
 		// Cards : pairs of fields start / end of a period (salaries)
+		if (carddates.auto) {	/* page of a complementary module : all the dates of the page, found on the fly */
+			carddates.days = [];
+			jQuery("input[id$=\\"day\\"], select[id$=\\"day\\"]").each(function() {
+				var base = this.id.replace(/day$/, "");
+				if (base && base.indexOf("search_") !== 0 && jQuery("#" + base + "month").length && jQuery("#" + base + "year").length) { carddates.days.push(base); }
+			});
+		}
+		var inform = false;
+		jQuery.each(carddates.days, function(k, id) { if (jQuery("#" + id + "day").length) { inform = true; } });
+		if (!inform && (carddates.days.length || carddates.auto)) { viewDates(carddates.days, !!carddates.auto); }
 		jQuery.each(carddates.pairs, function(k, pair) {
 			var start = jQuery("#" + pair[0] + "day"), end = jQuery("#" + pair[1] + "day");
 			if (!start.length || !end.length) { return; }
@@ -1709,7 +1802,7 @@ jQuery(function() {
 			/* only the field of the date is replaced (the hours, the clock, the other fields of the cell stay) */
 			var input = jQuery("#" + id), box = input.closest("div.divfordateinput");
 			var widgets = box.length ? box : (input.is("input") ? input : jQuery("#" + id + "day, #" + id + "month, #" + id + "year").filter("select"));
-			if (!widgets.length || widgets.first().data("nsdtoolsrange")) { return; }
+			if (!widgets.length || widgets.first().data("nsdtoolsrange") || field.closest("td, div.divsearchfield").data("nsdtoolsrange")) { return; }	/* already in a calendar of range */
 			widgets.first().data("nsdtoolsrange", 1);
 			var chip = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip\\"></a>");
 			function text() {
@@ -1726,7 +1819,7 @@ jQuery(function() {
 					write(id, d);
 					jQuery("#" + id).trigger("change");
 					chip.html(text());
-					if (/^set/.test(field.closest("form").find("input[name=action]").val() || "")) { field.closest("form").trigger("submit"); }
+					if (/^(set|update_extras)/.test(field.closest("form").find("input[name=action]").val() || "")) { field.closest("form").trigger("submit"); }
 				}});
 			});
 		});

@@ -270,3 +270,6 @@ NsdtoolsListsOfModule=%s elenco/elenchi
 NsdtoolsModAllOn=Colonne spostabili in tutti gli elenchi del modulo (clic per disattivare)
 NsdtoolsModMixed=Colonne spostabili in alcuni elenchi del modulo (clic per attivare ovunque)
 NsdtoolsModAllOff=Colonne non spostabili nel modulo (clic per attivare ovunque)
+NsdtoolsDatesCustomTitle=Moduli complementari: calendario e orologio sulle date
+NsdtoolsDatesCustomHelp=Le date delle pagine dei moduli complementari installati (cartella custom, rilevati automaticamente su ogni installazione) ricevono il calendario e l'orologio di nsdtools, con lo stesso funzionamento delle date di Dolibarr; un interruttore per modulo (attivato per impostazione predefinita).
+NsdtoolsSubDatesElements=Elementi di Dolibarr

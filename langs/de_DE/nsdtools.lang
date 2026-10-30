@@ -270,3 +270,6 @@ NsdtoolsListsOfModule=%s Liste(n)
 NsdtoolsModAllOn=Spalten in allen Listen des Moduls verschiebbar (klicken, um zu deaktivieren)
 NsdtoolsModMixed=Spalten in einigen Listen des Moduls verschiebbar (klicken, um überall zu aktivieren)
 NsdtoolsModAllOff=Spalten im Modul nicht verschiebbar (klicken, um überall zu aktivieren)
+NsdtoolsDatesCustomTitle=Zusatzmodule: Kalender und Uhr bei Datumsfeldern
+NsdtoolsDatesCustomHelp=Die Datumsfelder der Seiten der installierten Zusatzmodule (Ordner custom, auf jeder Installation automatisch erkannt) erhalten den Kalender und die Uhr von nsdtools, mit demselben Verhalten wie die Datumsfelder von Dolibarr; ein Schalter pro Modul (standardmäßig aktiviert).
+NsdtoolsSubDatesElements=Dolibarr-Elemente

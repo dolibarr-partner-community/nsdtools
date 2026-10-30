@@ -83,35 +83,7 @@ $arrayofparameters = array(
 	'NSDTOOLS_STICKYTABS'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYBREADCRUMB'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYLISTHEADER'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_TIMECLOCK'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'TABFIN0'					=> array('type' => 'tabfin'),
-	'NSDTOOLS_DATES'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_DATES'),
-	'TABDEB1'					=> array('type' => 'tabdeb'),
-	'NSDTOOLS_LISTRANGE'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_PROPAL_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_ORDER_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_SUPPLIERPROPOSAL_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_CONTRACT_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_PROJECT_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_EVENT_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'TABFIN1'					=> array('type' => 'tabfin'),
-	'NSDTOOLS_DATES_ACCOUNTING'	=> array('type' => 'titletab', 'title' => 'NSDTOOLS_DATES_ACCOUNTING'),
-	'TABDEB2'					=> array('type' => 'tabdeb'),
-	'NSDTOOLS_INVOICE_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_SUPPLIERINVOICE_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_SALARY_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_SALARY_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_SOCIALCONTRIB_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_VAT_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_LOAN_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_DONATION_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_EXPENSEREPORT_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_TRIP_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_JOURNAL_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_REPORT_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_BOOKKEEPING_DAYS'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_FISCALYEAR_PERIOD'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'TABFIN2'					=> array('type' => 'tabfin'),
 );
 // Breadcrumb always visible : only with the module Breadcrumb
 if (!isModEnabled('breadcrumb')) {
@@ -178,8 +150,6 @@ $html = ob_get_clean();
 $sections = array(
 	array('NsdtoolsSectionButtons', 'fa-palette', '#e67e22'),
 	array('NsdtoolsSectionGeneral', 'fa-sliders-h', '#3879B2'),
-	array('NsdtoolsSectionDates', 'fa-calendar-alt', '#2e9e6b'),
-	array('NsdtoolsSectionAccounting', 'fa-calculator', '#8e44ad'),
 );
 $parts = preg_split('/(?=<table class="centpercent notopnoleftnoright table-fiche-title)/', $html, -1, PREG_SPLIT_NO_EMPTY);
 $parts = array_values(array_filter($parts, function ($part) {

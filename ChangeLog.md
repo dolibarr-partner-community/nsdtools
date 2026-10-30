@@ -1,6 +1,10 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
 ## 23.2.6 - 30/10/2026
+- Réglages : l'onglet « Dates et heures » passe au niveau de l'onglet « Colonnes » (admin/dates.php) avec ses sous-onglets Général (horloge, filtres de listes), Éléments de Dolibarr, Comptabilité et Modules complémentaires (interrupteur par module, avec un interrupteur pour tous) ; l'onglet Réglages ne garde que les sous-onglets Boutons et Général
+- Fiches Dolibarr (propositions, commandes, factures…) en affichage : le crayon de chaque date est remplacé par la pastille calendrier (un clic sur la date ouvre le calendrier, enregistrement dès le choix), et l'horloge des heures s'ajoute à côté des dates qui ont une heure (option horloge générale)
+- Modules complémentaires (dossier custom) : toutes les dates des pages des modules (hors listes) prennent le calendrier, l'horloge et la pastille à la place du crayon ; trouvées à la volée sur chaque installation, un interrupteur par module (activé par défaut) dans Réglages > Dates et heures (constante NSDTOOLS_DATES_OFF_<MODULE> quand il est désactivé)
+- Fiche d'une proposition ou d'une commande : les dates de la période de location de digilocplus (début / fin) prennent le nouveau format de date : calendrier de période à la création, calendrier d'un jour (enregistré dès le choix) dans le formulaire du crayon ; l'enregistrement dès le choix fonctionne aussi pour les formulaires des attributs supplémentaires (update_extras)
 - Langues : traductions allemande, espagnole et italienne (de_DE, es_ES, it_IT)
 - Admin : les sous-onglets utilisent maintenant le style commun de nsinfo (classes nsinfo-subtabs / nsinfo-subtab, nsinfo 23.8.5 minimum)
 
