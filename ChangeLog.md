@@ -1,5 +1,9 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.2.7 - 31/10/2026
+- Onglets collants : position, top et z-index en !important, car le module Upbuttons (option onglets collants) posait son propre top (style en ligne) et un z-index supérieur sur le même bloc, et les onglets recouvraient le fil d'Ariane
+- Fil d'Ariane toujours visible : il est collant par la CSS seule (plus de dépendance à la classe posée par le JavaScript), sa hauteur est prévue par la CSS (33 px) puis mesurée, et mesurée de nouveau quand le module Breadcrumb l'ajoute après le chargement : les onglets et les titres de colonnes ne passent plus dessus
+
 ## 23.2.6 - 30/10/2026
 - Fenêtres de confirmation de Dolibarr (clonage d'une facture, activation d'un service d'un contrat, clonage d'un salaire…) : les champs de date de la fenêtre prennent le calendrier NSINFO (option NSDTOOLS_POPUPDATES, activée par défaut ; réactiver le module pour la créer)
 - Réglages : l'onglet « Dates et heures » passe au niveau de l'onglet « Colonnes » (admin/dates.php) avec ses sous-onglets Général (horloge, filtres de listes), Éléments de Dolibarr, Comptabilité et Modules complémentaires (interrupteur par module, avec un interrupteur pour tous) ; l'onglet Réglages ne garde que les sous-onglets Boutons et Général

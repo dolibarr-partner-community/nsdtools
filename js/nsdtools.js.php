@@ -105,7 +105,11 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 		if (bc) {
 			bc.classList.add('nsdtools-stickybc');
 		}
-		document.documentElement.style.setProperty('--nsdtools-bc-h', (bc ? bc.offsetHeight : 0) + 'px');
+		if (bc) {
+			document.documentElement.style.setProperty('--nsdtools-bc-h', bc.offsetHeight + 'px');
+		} else {
+			document.documentElement.style.removeProperty('--nsdtools-bc-h');	/* (the CSS gives a height when a breadcrumb is in the page, 0 otherwise) */
+		}
 		document.documentElement.style.setProperty('--nsdtools-tabs-h', (tabs ? tabs.offsetHeight : 0) + 'px');
 	}
 	if (document.readyState === 'loading') {
@@ -115,4 +119,14 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 	}
 	window.addEventListener('load', nsdtoolsSticky);	/* breadcrumb added by the module Breadcrumb when the page is ready */
 	window.addEventListener('resize', nsdtoolsSticky);
+	/* The breadcrumb is added to the page by the module Breadcrumb, possibly after the events above : measured again when it appears */
+	if (stickybc && typeof MutationObserver === 'function' && !document.querySelector('div.breadCrumbHolder')) {
+		var nsdtoolsObserver = new MutationObserver(function () {
+			if (document.querySelector('div.breadCrumbHolder')) {
+				nsdtoolsObserver.disconnect();
+				nsdtoolsSticky();
+			}
+		});
+		nsdtoolsObserver.observe(document.documentElement, {childList: true, subtree: true});
+	}
 })();

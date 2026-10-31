@@ -158,10 +158,11 @@ div.div-table-responsive-no-min:has(> #tablelines), div.div-table-responsive:has
 <?php if (getDolGlobalInt('NSDTOOLS_STICKYTABS')) { ?>
 /* First block of tabs of the cards kept at the top of the screen, under the top menu of the theme (general option of the module ;
    class added by js/nsdtools.js.php) */
+/* !important : the module Upbuttons (option "sticky tabs") sets its own top (inline style) and z-index on the same block */
 div.tabs.nsdtools-stickytabs {
-	position: sticky;
-	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px));	/* + height of the sticky breadcrumb (js/nsdtools.js.php) */
-	z-index: 16;
+	position: sticky !important;
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px)) !important;	/* + height of the sticky breadcrumb (js/nsdtools.js.php) */
+	z-index: 16 !important;
 	margin-top: 0;
 	padding-top: 10px;
 	background-color: var(--colorbackbody, #fff);
@@ -171,13 +172,16 @@ div.tabs.nsdtools-stickytabs {
 <?php if (getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && isModEnabled('breadcrumb')) { ?>
 /* Breadcrumb of the module Breadcrumb (printed at the top of the page) kept at the top of the screen while scrolling (general option of
    the module), under the top menu of the theme and above the sticky tabs and column titles (class added by js/nsdtools.js.php) */
-div.breadCrumbHolder.nsdtools-stickybc {
+:root:has(div.breadCrumbHolder) {
+	--nsdtools-bc-h: 33px;	/* height of the breadcrumb (21px + padding + borders) until js/nsdtools.js.php measures it : the tabs and the column titles never go under it */
+}
+div.breadCrumbHolder {
 	position: sticky;
 	top: <?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px;
 	z-index: 17;
 	background-color: var(--colorbackbody, #fff);
 }
-div.breadCrumbHolder.md.nsdtools-stickybc {
+div.breadCrumbHolder.md {
 	margin-top: -12px;	/* replaces the relative position of the theme md (top: -12px), not usable with the sticky position */
 }
 <?php } ?>
