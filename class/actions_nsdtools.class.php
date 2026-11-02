@@ -1478,7 +1478,9 @@ jQuery(function() {
 			return '<!-- nsdtools drop zone : upload of documents disabled (MAIN_UPLOAD_DOC) -->';
 		}
 		$langs->load('nsdtools@nsdtools');
+		$langs->load('other');
 		$texts = array(
+			'size' => $langs->transnoentitiesnoconv('TotalSizeOfAttachedFiles'),
 			'text' => $langs->transnoentitiesnoconv('NsdtoolsDropzoneText'),
 			'sending' => $langs->transnoentitiesnoconv('NsdtoolsDropzoneSending'),
 			'error' => $langs->transnoentitiesnoconv('NsdtoolsDropzoneError'),
@@ -1507,10 +1509,17 @@ jQuery(function($) {
 	var picker = $("<input type=\"file\" multiple style=\"display: none;\">");
 	zone.find(".nsdtools-droptext").text(texts.text);
 	zone.append(picker);
-	// Just above the title "Fichiers et documents joints" (list of the files), else at the top of the form to attach a file
+	// Just under the table of the information of the page (number and total size of the linked files), else just above the title
+	// "Fichiers et documents joints" (list of the files), else at the top of the form to attach a file
+	var info = $("td, th").filter(function() { return $.trim($(this).text()) === texts.size; }).first().closest("table");
+	if (!info.length) { info = $("table.tableforfield").filter(function() { return (this.compareDocumentPosition(form[0]) & 4) > 0; }).last(); }
 	var title = $(".table-list-of-attached-files").first();
 	var wrap = form.closest(".formattachnewfile");
-	if (title.length) { title.before(zone); } else if (wrap.length) { wrap.prepend(zone); } else { form.before(zone); }
+	if (info.length) {
+		var infoblock = info.parent(".fichecenter");
+		zone.css({"margin-top": "12px", "clear": "both"});
+		(infoblock.length ? infoblock : info).after(zone);
+	} else if (title.length) { title.before(zone); } else if (wrap.length) { wrap.prepend(zone); } else { form.before(zone); }
 	var busy = false;
 	function send(files) {
 		if (busy || !files.length) { return; }

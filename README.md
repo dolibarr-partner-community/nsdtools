@@ -32,7 +32,7 @@ Objets gérés : propositions commerciales, commandes clients, expéditions, fac
 
 ### Dépôt de fichiers par glisser-déposer
 
-Juste au-dessus du titre « Fichiers et documents joints » de chaque fiche de Dolibarr et des modules complémentaires, une zone permet de déposer des fichiers (ou de cliquer pour les choisir) : ils sont envoyés avec le formulaire standard de la page (mêmes droits et contrôles), avec une barre de progression. L'onglet « Dépôt de fichiers » des réglages propose un sous-onglet Natif (une ligne par page Documents de Dolibarr) et un sous-onglet Externe (un interrupteur par module complémentaire) ; la zone est activée par défaut.
+Juste sous le tableau des informations (nombre et taille totale des fichiers liés) de chaque fiche de Dolibarr et des modules complémentaires, une zone permet de déposer des fichiers (ou de cliquer pour les choisir) : ils sont envoyés avec le formulaire standard de la page (mêmes droits et contrôles), avec une barre de progression. L'onglet « Dépôt de fichiers » des réglages propose un sous-onglet Natif (une ligne par page Documents de Dolibarr) et un sous-onglet Externe (un interrupteur par module complémentaire) ; la zone est activée par défaut.
 
 ### Masquer les descriptions des lignes
 

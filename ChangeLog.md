@@ -3,7 +3,7 @@
 ## 23.2.7 - 02/11/2026
 - Onglets collants : position, top et z-index en !important, car le module Upbuttons (option onglets collants) posait son propre top (style en ligne) et un z-index supérieur sur le même bloc, et les onglets recouvraient le fil d'Ariane
 - Fil d'Ariane toujours visible : il est collant par la CSS seule (plus de dépendance à la classe posée par le JavaScript), sa hauteur est prévue par la CSS (33 px) puis mesurée, et mesurée de nouveau quand le module Breadcrumb l'ajoute après le chargement : les onglets et les titres de colonnes ne passent plus dessus
-- Pages Documents (onglet « Fichiers joints » de Dolibarr et des modules complémentaires) : zone de glisser-déposer juste au-dessus du titre « Fichiers et documents joints » ; les fichiers déposés (ou choisis au clic) partent un par un avec le formulaire standard de la page (jeton, droits et contrôles de Dolibarr, barre de progression), puis la page se recharge
+- Pages Documents (onglet « Fichiers joints » de Dolibarr et des modules complémentaires) : zone de glisser-déposer juste sous le tableau des informations (nombre et taille totale des fichiers liés), à défaut au-dessus du titre « Fichiers et documents joints » ; les fichiers déposés (ou choisis au clic) partent un par un avec le formulaire standard de la page (jeton, droits et contrôles de Dolibarr, barre de progression), puis la page se recharge
 - Réglages : nouvel onglet « Dépôt de fichiers » avec les sous-onglets Natif (une ligne par page Documents de Dolibarr) et Externe (un interrupteur par module complémentaire trouvé à la volée), zone activée par défaut (constantes NSDTOOLS_DROPZONE_OFF_N_<PAGE> / NSDTOOLS_DROPZONE_OFF_C_<MODULE> quand elle est désactivée)
 
 ## 23.2.6 - 30/10/2026
