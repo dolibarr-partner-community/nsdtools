@@ -3,7 +3,7 @@
 ## Informations
 
 - Numéro du module : 500000
-- Dernière mise à jour : 31/10/2026
+- Dernière mise à jour : 02/11/2026
 - Éditeur : [NSINFO](https://www.ns-info.fr)
 - Thème : Eldy Menu
 - Licence : GPLv3
@@ -29,6 +29,10 @@
 Nsdtools : Outils pour Dolibarr, sans aucune modification du Core.
 
 Objets gérés : propositions commerciales, commandes clients, expéditions, factures clients, modèles de factures clients, demandes de prix fournisseurs, commandes fournisseurs, réceptions, factures fournisseurs et modèles de factures fournisseurs. Les réglages des objets sont regroupés sous un onglet « Clients » et un onglet « Fournisseurs », présentés en tableau : une ligne par option, une colonne par document (affichée seulement si le module Dolibarr du document est activé), et une colonne « Tous » pour modifier une option sur tous les documents à la fois ; les libellés et couleurs des boutons sont communs à tous les objets (onglet « Réglages »).
+
+### Dépôt de fichiers par glisser-déposer
+
+Juste au-dessus du titre « Fichiers et documents joints » de chaque fiche de Dolibarr et des modules complémentaires, une zone permet de déposer des fichiers (ou de cliquer pour les choisir) : ils sont envoyés avec le formulaire standard de la page (mêmes droits et contrôles), avec une barre de progression. L'onglet « Dépôt de fichiers » des réglages propose un sous-onglet Natif (une ligne par page Documents de Dolibarr) et un sous-onglet Externe (un interrupteur par module complémentaire) ; la zone est activée par défaut.
 
 ### Masquer les descriptions des lignes
 

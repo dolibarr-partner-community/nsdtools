@@ -310,6 +310,11 @@ function nsdtoolsAdminPrepareHead()
 	$head[$h][2] = 'lists';
 	$h++;
 
+	$head[$h][0] = dol_buildpath("/nsdtools/admin/dropzone.php", 1);
+	$head[$h][1] = '<i class="fas fa-cloud-upload-alt paddingright pictofixedwidth valignmiddle" style="color: #22A7D8;"></i>' . $langs->trans("NsdtoolsTabDropzone");
+	$head[$h][2] = 'dropzone';
+	$h++;
+
 	$head[$h][0] = dol_buildpath("/nsdtools/admin/dates.php", 1);
 	$head[$h][1] = '<i class="fas fa-calendar-alt paddingright pictofixedwidth valignmiddle" style="color: #3879B2;"></i>' . $langs->trans("NsdtoolsSectionDates");
 	$head[$h][2] = 'dates';
@@ -490,4 +495,95 @@ function nsdtoolsCustomModuleName($module)
 	}
 
 	return $module;
+}
+
+/**
+ * Pages Documents of Dolibarr (folder of the page document.php) with the drag and drop zone : label (translation key), translation
+ * file, picto and color. The key of the option is NSDTOOLS_DROPZONE_OFF_N_<KEY> (see nsdtoolsDropzoneKey()).
+ *
+ * @return	array<string,array{0:string,1:string,2:string,3:string}>	Pages by folder
+ */
+function nsdtoolsDropzoneNative()
+{
+	return array(
+		'societe' => array('ThirdParties', 'companies', 'fa-building', '#3879B2'),
+		'contact' => array('Contacts', 'companies', 'fa-address-book', '#3879B2'),
+		'user' => array('Users', 'main', 'fa-user', '#14182B'),
+		'adherents' => array('Members', 'members', 'fa-id-badge', '#22A7D8'),
+		'product' => array('ProductsAndServices', 'products', 'fa-cube', '#5A2D82'),
+		'comm/propal' => array('Proposals', 'propal', 'fa-file-signature', '#22A7D8'),
+		'commande' => array('Orders', 'orders', 'fa-file-invoice', '#3879B2'),
+		'compta/facture' => array('Bills', 'bills', 'fa-file-invoice-dollar', '#5A2D82'),
+		'contrat' => array('Contracts', 'contracts', 'fa-file-contract', '#22A7D8'),
+		'fichinter' => array('Interventions', 'interventions', 'fa-ambulance', '#3879B2'),
+		'expedition' => array('Shipments', 'sendings', 'fa-dolly', '#5A2D82'),
+		'reception' => array('Receptions', 'receptions', 'fa-dolly-flatbed', '#22A7D8'),
+		'supplier_proposal' => array('SupplierProposals', 'supplier_proposal', 'fa-file-signature', '#14182B'),
+		'fourn/commande' => array('SuppliersOrders', 'orders', 'fa-file-invoice', '#14182B'),
+		'fourn/facture' => array('SuppliersInvoices', 'bills', 'fa-file-invoice-dollar', '#14182B'),
+		'projet' => array('Projects', 'main', 'fa-project-diagram', '#3879B2'),
+		'projet/tasks' => array('Tasks', 'projects', 'fa-tasks', '#3879B2'),
+		'ticket' => array('Ticket', 'ticket', 'fa-ticket-alt', '#22A7D8'),
+		'holiday' => array('Holidays', 'holiday', 'fa-umbrella-beach', '#5A2D82'),
+		'expensereport' => array('ExpenseReports', 'main', 'fa-wallet', '#3879B2'),
+		'compta/deplacement' => array('Trips', 'trips', 'fa-plane', '#22A7D8'),
+		'salaries' => array('Salaries', 'bills', 'fa-money-check-alt', '#5A2D82'),
+		'loan' => array('Loans', 'loan', 'fa-hand-holding-usd', '#3879B2'),
+		'don' => array('Donations', 'donations', 'fa-gift', '#22A7D8'),
+		'compta/sociales' => array('SocialContributions', 'compta', 'fa-balance-scale', '#5A2D82'),
+		'compta/tva' => array('VAT', 'main', 'fa-percent', '#14182B'),
+		'compta/bank' => array('BankAccounts', 'banks', 'fa-university', '#3879B2'),
+		'compta/bank/various_payment' => array('Payments', 'bills', 'fa-credit-card', '#3879B2'),
+		'compta/paiement' => array('Payments', 'bills', 'fa-credit-card', '#5A2D82'),
+		'fourn/paiement' => array('SupplierPayments', 'bills', 'fa-credit-card', '#14182B'),
+		'comm/action' => array('Agenda', 'agenda', 'fa-calendar-alt', '#22A7D8'),
+		'asset' => array('Assets', 'assets', 'fa-cubes', '#5A2D82'),
+		'resource' => array('Resources', 'main', 'fa-laptop', '#3879B2'),
+	);
+}
+
+/**
+ * Key of an option of the drag and drop zone (folder of a native page or folder of a complementary module)
+ *
+ * @param	string	$name	Folder (ex. comm/propal) or module
+ * @return	string
+ */
+function nsdtoolsDropzoneKey($name)
+{
+	return trim(preg_replace('/[^A-Z0-9]+/', '_', strtoupper($name)), '_');
+}
+
+/**
+ * Is the drag and drop zone enabled for a native page or a complementary module (option on by default, constant
+ * NSDTOOLS_DROPZONE_OFF_N_<KEY> / NSDTOOLS_DROPZONE_OFF_C_<KEY> when it is disabled)
+ *
+ * @param	string	$type	'native' or 'custom'
+ * @param	string	$name	Folder of the native page (ex. comm/propal) or folder of the module in custom
+ * @return	bool
+ */
+function nsdtoolsDropzoneEnabled($type, $name)
+{
+	return !getDolGlobalInt('NSDTOOLS_DROPZONE_OFF_'.($type == 'custom' ? 'C_' : 'N_').nsdtoolsDropzoneKey($name));
+}
+
+/**
+ * Drag and drop zone of the page being displayed : is it enabled on this page (option of the native page or of the module)
+ *
+ * @return	bool
+ */
+function nsdtoolsDropzoneOnPage()
+{
+	$self = (string) (isset($_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] : '');
+	if (preg_match('#/custom/([^/]+)/#', $self, $reg)) {
+		return !in_array($reg[1], array('nsinfo')) && nsdtoolsDropzoneEnabled('custom', $reg[1]);
+	}
+	if (defined('DOL_URL_ROOT') && DOL_URL_ROOT !== '' && strpos($self, DOL_URL_ROOT.'/') === 0) {
+		$self = substr($self, strlen(DOL_URL_ROOT));
+	}
+	$natives = nsdtoolsDropzoneNative();
+	if (preg_match('#^/(.+)/document\.php$#', $self, $reg) && isset($natives[$reg[1]])) {
+		return nsdtoolsDropzoneEnabled('native', $reg[1]);
+	}
+
+	return true;
 }

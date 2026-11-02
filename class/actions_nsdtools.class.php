@@ -1201,6 +1201,9 @@ $(document).ready(function() {
 	 */
 	public function printCommonFooter($parameters, &$object, &$action, $hookmanager)
 	{
+		// Pages with the standard form to attach a file : zone to drop files at the top of the documents area
+		print $this->dropzoneScript();
+
 		// All the pages : clock (module NS INFO) instead of the selects hour / minute
 		if (getDolGlobalInt('NSDTOOLS_TIMECLOCK')) {
 			print $this->clockScript();
@@ -1454,6 +1457,99 @@ jQuery(function() {
 	document.addEventListener("click", function(ev) {	/* the drag of a title must not sort the list */
 		if (suppress) { ev.stopPropagation(); ev.preventDefault(); }
 	}, true);
+});
+</script>';
+	}
+
+	/**
+	 * Drag and drop zone at the top of the documents area (page with the standard form to attach a file) : the dropped files are sent
+	 * one by one with the fields of the standard form (token, rights and controls of the page), then the page is reloaded.
+	 *
+	 * @return	string	Script (empty if the option is off for this page)
+	 */
+	protected function dropzoneScript()
+	{
+		global $langs;
+
+		if (!nsdtoolsDropzoneOnPage()) {
+			return '<!-- nsdtools drop zone : disabled for this page in the setup -->';
+		}
+		if (!getDolGlobalString('MAIN_UPLOAD_DOC')) {
+			return '<!-- nsdtools drop zone : upload of documents disabled (MAIN_UPLOAD_DOC) -->';
+		}
+		$langs->load('nsdtools@nsdtools');
+		$texts = array(
+			'text' => $langs->transnoentitiesnoconv('NsdtoolsDropzoneText'),
+			'sending' => $langs->transnoentitiesnoconv('NsdtoolsDropzoneSending'),
+			'error' => $langs->transnoentitiesnoconv('NsdtoolsDropzoneError'),
+		);
+
+		return '<style>
+.nsdtools-dropzone { position: relative; margin: 0 0 12px 0; padding: 16px 12px; border: 2px dashed #3879B2; border-radius: 8px; text-align: center; color: #3879B2; background: rgba(56, 121, 178, 0.05); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.nsdtools-dropzone:hover, .nsdtools-dropzone.nsdtools-dragover { background: rgba(34, 167, 216, 0.14); border-color: #22A7D8; }
+.nsdtools-dropzone i { font-size: 1.6em; margin-right: 8px; vertical-align: middle; }
+.nsdtools-dropzone .nsdtools-dropbar { display: none; height: 6px; margin-top: 10px; background: #dde6ee; border-radius: 3px; overflow: hidden; }
+.nsdtools-dropzone .nsdtools-dropbar span { display: block; height: 100%; width: 0; background: #22A7D8; }
+.nsdtools-dropzone.nsdtools-sending { cursor: progress; }
+.nsdtools-dropzone.nsdtools-sending .nsdtools-dropbar { display: block; }
+.nsdtools-dropzone.nsdtools-failed { border-color: #c0392b; color: #c0392b; }
+</style>
+<script>
+jQuery(function($) {
+	var texts = '.json_encode($texts).';
+	var form = $("form#formuserfile").first();
+	var input = form.find("input[type=file]").first();
+	if (!form.length || !input.length || input.prop("disabled") || $(".nsdtools-dropzone").length) {
+		if (window.console && window.console.info) { window.console.info("nsdtools drop zone not shown : form " + form.length + ", file input " + input.length + ", disabled " + (input.length ? input.prop("disabled") : "-")); }
+		return;
+	}
+	var zone = $("<div class=\"nsdtools-dropzone\"><i class=\"fas fa-cloud-upload-alt\"></i><span class=\"nsdtools-droptext\"></span><div class=\"nsdtools-dropbar\"><span></span></div></div>");
+	var picker = $("<input type=\"file\" multiple style=\"display: none;\">");
+	zone.find(".nsdtools-droptext").text(texts.text);
+	zone.append(picker);
+	// Just above the title "Fichiers et documents joints" (list of the files), else at the top of the form to attach a file
+	var title = $(".table-list-of-attached-files").first();
+	var wrap = form.closest(".formattachnewfile");
+	if (title.length) { title.before(zone); } else if (wrap.length) { wrap.prepend(zone); } else { form.before(zone); }
+	var busy = false;
+	function send(files) {
+		if (busy || !files.length) { return; }
+		busy = true;
+		zone.removeClass("nsdtools-failed").addClass("nsdtools-sending");
+		zone.find(".nsdtools-droptext").text(texts.sending);
+		var bar = zone.find(".nsdtools-dropbar span"), total = files.length, done = 0, name = input.attr("name");
+		function fail() {
+			busy = false;
+			zone.removeClass("nsdtools-sending").addClass("nsdtools-failed");
+			zone.find(".nsdtools-droptext").text(texts.error);
+		}
+		function next() {
+			if (done >= total) { window.location.href = window.location.href.split("#")[0]; return; }
+			var fd = new FormData(form[0]);
+			fd.delete(name);
+			fd.append(name, files[done], files[done].name);
+			fd.append("sendit", form.find("[name=sendit]").val() || "Upload");
+			var xhr = new XMLHttpRequest();
+			xhr.open("POST", form.attr("action"));
+			xhr.upload.onprogress = function(e) {
+				if (e.lengthComputable) { bar.css("width", ((done + e.loaded / e.total) / total * 100) + "%"); }
+			};
+			xhr.onload = function() {
+				if (xhr.status >= 200 && xhr.status < 400) { done++; bar.css("width", (done / total * 100) + "%"); next(); } else { fail(); }
+			};
+			xhr.onerror = fail;
+			xhr.send(fd);
+		}
+		next();
+	}
+	zone.on("click", function(e) { if (!busy && !$(e.target).is("input")) { picker.val("").trigger("click"); } });
+	picker.on("change", function() { send(Array.prototype.slice.call(this.files)); });
+	zone.on("dragenter dragover", function(e) { e.preventDefault(); e.stopPropagation(); zone.addClass("nsdtools-dragover"); });
+	zone.on("dragleave drop", function(e) { e.preventDefault(); e.stopPropagation(); zone.removeClass("nsdtools-dragover"); });
+	zone.on("drop", function(e) {
+		var dt = e.originalEvent.dataTransfer;
+		if (dt && dt.files && dt.files.length) { send(Array.prototype.slice.call(dt.files)); }
+	});
 });
 </script>';
 	}
