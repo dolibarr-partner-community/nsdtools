@@ -14,7 +14,7 @@
 - Version : 23.2.7
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 19.0.0 - 24.0.x
-- NSINFO Framework : 23.8.6
+- NSINFO Framework : 23.8.7
 
 ## Liens
 
@@ -100,7 +100,7 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 
 ## Installation
 
-**Prérequis : le framework NSINFO (module « NS INFO ») doit être installé et activé, version 23.8.6 ou supérieure.**
+**Prérequis : le framework NSINFO (module « NS INFO ») doit être installé et activé, version 23.8.7 ou supérieure.**
 Sans lui, l'activation du module est refusée avec un message d'erreur.
 
 ### Méthode :

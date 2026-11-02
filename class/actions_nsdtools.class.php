@@ -1824,6 +1824,7 @@ jQuery(function() {
 			return td.next("td");
 		}
 		var pencils = jQuery("a.editfielda[href*=\\"action=edit\\"]").filter(function() {
+			if (this.href.indexOf("attribute=digiloc_doc_") >= 0) { return false; }	/* rental period : one line with its own calendar (module digilocplus) */
 			var text = jQuery.trim(valueCell(jQuery(this)).text());	/* a date, or nothing yet (the form tells if the field is a date) */
 			return text === "" || /\\d{2}\\/\\d{2}\\/\\d{4}/.test(text);
 		});
