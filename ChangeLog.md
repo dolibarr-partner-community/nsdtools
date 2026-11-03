@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.2.8 - 03/11/2026
+- Modèle de facture récurrente (compta/facture/card-rec.php) : la date de la prochaine génération reçoit le calendrier moderne (création et fiche), avec l'option des dates des factures clients
+
 ## 23.2.7 - 02/11/2026
 - Fiches proposition / commande en consultation : les deux dates de la période de location (digilocplus) ne reçoivent plus chacune une pastille de calendrier ; digilocplus les regroupe sur une seule ligne « Période de location »
 - Onglets collants : position, top et z-index en !important, car le module Upbuttons (option onglets collants) posait son propre top (style en ligne) et un z-index supérieur sur le même bloc, et les onglets recouvraient le fil d'Ariane
