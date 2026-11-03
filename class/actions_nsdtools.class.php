@@ -941,6 +941,42 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
+	 * Login page : the fields of the login and of the password stay white when the browser fills them in (the theme of Dolibarr
+	 * paints them in pale yellow with :-webkit-autofill)
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
+	 * @param	CommonObject		$object			Object (empty on the login page)
+	 * @param	?string				$action			Current action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0 (Dolibarr code continues)
+	 */
+	public function getLoginPageExtraContent($parameters, &$object, &$action, $hookmanager)
+	{
+		if (!getDolGlobalInt('NSDTOOLS_LOGIN_WHITE')) {
+			return 0;
+		}
+		// Color saved by the setup as "R, G, B" (or as hexadecimal) ; white if empty or invalid
+		$white = '#ffffff';
+		$saved = trim((string) getDolGlobalString('NSDTOOLS_LOGIN_COLOR'));
+		if (preg_match('/^#?([0-9a-fA-F]{6})$/', $saved, $reg)) {
+			$white = '#'.strtolower($reg[1]);
+		} elseif (preg_match('/^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$/', $saved, $reg)) {
+			$white = sprintf('#%02x%02x%02x', min(255, (int) $reg[1]), min(255, (int) $reg[2]), min(255, (int) $reg[3]));
+		}
+		$hookmanager->resPrint .= '<style>
+.login_table input:-webkit-autofill, .login_table input:-webkit-autofill:hover, .login_table input:-webkit-autofill:focus,
+.login_table input:autofill {
+	background-color: '.$white.' !important;
+	-webkit-box-shadow: 0 0 0 50px '.$white.' inset !important;
+	box-shadow: 0 0 0 50px '.$white.' inset !important;
+}
+.login_table input#username, .login_table input#password, .login_table input#securitycode { background-color: '.$white.'; }
+</style>'."\n";
+
+		return 0;
+	}
+
+	/**
 	 * Generation of a PDF : labels of the lines saved by the module loaded (supplier orders and invoices), so that the
 	 * templates print them instead of the label of the product
 	 *
@@ -1679,9 +1715,13 @@ jQuery(function() {
 			array('file' => '/salaries/card.php', 'option' => 'NSDTOOLS_SALARY_DAYS', 'pairs' => array(), 'days' => array('datep', 'datev')),
 			// Date of the invoice (creation: re), date of the point of tax, due date (paymentterm), end of the retained warranty
 			array('file' => '/compta/facture/card.php', 'option' => 'NSDTOOLS_INVOICE_DAYS', 'pairs' => array(), 'days' => array('re', 'invoicedate', 'date_pointoftax', 'paymentterm', 'retained_warranty_date_limit')),
+			// Payment of customer invoices : date of the payment (re)
+			array('file' => '/compta/paiement.php', 'option' => 'NSDTOOLS_INVOICE_DAYS', 'pairs' => array(), 'days' => array('re')),
 			// Template of recurring invoice : date of the next generation (creation: re, card: date_when)
 			array('file' => '/compta/facture/card-rec.php', 'option' => 'NSDTOOLS_INVOICE_DAYS', 'pairs' => array(), 'days' => array('re', 'date_when')),
 			array('file' => '/fourn/facture/card.php', 'option' => 'NSDTOOLS_SUPPLIERINVOICE_DAYS', 'pairs' => array(), 'days' => array('re', 'ech', 'datef', 'date_lim_reglement')),
+			// Payment of supplier invoices : date of the payment (re)
+			array('file' => '/fourn/facture/paiement.php', 'option' => 'NSDTOOLS_SUPPLIERINVOICE_DAYS', 'pairs' => array(), 'days' => array('re')),
 			array('file' => '/comm/propal/card.php', 'option' => 'NSDTOOLS_PROPAL_DAYS', 'pairs' => array(array('options_digiloc_doc_start', 'options_digiloc_doc_end')), 'days' => array('re', 'ech', 'date_livraison', 'options_digiloc_doc_start', 'options_digiloc_doc_end')),
 			array('file' => '/commande/card.php', 'option' => 'NSDTOOLS_ORDER_DAYS', 'pairs' => array(array('options_digiloc_doc_start', 'options_digiloc_doc_end')), 'days' => array('re', 'order_', 'options_digiloc_doc_start', 'options_digiloc_doc_end')),
 			array('file' => '/supplier_proposal/card.php', 'option' => 'NSDTOOLS_SUPPLIERPROPOSAL_DAYS', 'pairs' => array(), 'days' => array('liv_')),

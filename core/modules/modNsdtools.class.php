@@ -62,7 +62,7 @@ class modNsdtools extends DolibarrModules
 		// Define some features supported by module (triggers, login, substitutions, menus, css, etc...)
 		$this->module_parts = array(
 			'triggers' => 0,
-			'hooks' => array('main', 'propalcard', 'ordercard', 'expeditioncard', 'invoicecard', 'invoicereccard', 'supplier_proposalcard', 'ordersuppliercard', 'receptioncard', 'invoicesuppliercard', 'supplierinvoicereccard', 'pdfgeneration'),
+			'hooks' => array('main', 'propalcard', 'ordercard', 'expeditioncard', 'invoicecard', 'invoicereccard', 'supplier_proposalcard', 'ordersuppliercard', 'receptioncard', 'invoicesuppliercard', 'supplierinvoicereccard', 'pdfgeneration', 'mainloginpage'),
 			'css' => array('/nsdtools/css/nsdtools.css.php'),
 			'js' => array('/nsdtools/js/nsdtools.js.php'),
 		);
@@ -103,6 +103,7 @@ class modNsdtools extends DolibarrModules
 			array('NSDTOOLS_VAT_DAYS', 'chaine', '1', 'Card of a VAT or local tax payment : the payment date and the value date with the one day calendar of the module NS INFO (needs NS INFO 23.8.5)', 0, 'current', 0),
 			array('NSDTOOLS_TRIP_DAYS', 'chaine', '1', 'Card of a trip : the date of the trip with the one day calendar of the module NS INFO (needs NS INFO 23.8.5)', 0, 'current', 0),
 			array('NSDTOOLS_JOURNAL_PERIOD', 'chaine', '1', 'Accounting journals and balance : period chosen with the range calendar of the module NS INFO (needs NS INFO 23.8.2)', 0, 'current', 0),
+			array('NSDTOOLS_LOGIN_WHITE', 'chaine', '1', 'Login page : the fields login and password stay white, even filled in by the browser', 0, 'current', 0),
 			array('NSDTOOLS_TIMECLOCK', 'chaine', '1', 'All the pages : time chosen with the clock of the module NS INFO instead of the selects hour and minute (needs NS INFO 23.8.5)', 0, 'current', 0),
 			array('NSDTOOLS_POPUPDATES', 'chaine', '1', 'Popups of confirmation (clone of an invoice...) : dates chosen with the calendar of the module NS INFO (needs NS INFO 23.8.5)', 0, 'current', 0),
 			array('NSDTOOLS_BOOKKEEPING_DAYS', 'chaine', '1', 'Card of an accounting entry : date of the document chosen with the one day calendar of the module NS INFO (needs NS INFO 23.8.5)', 0, 'current', 0),

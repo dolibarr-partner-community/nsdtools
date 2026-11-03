@@ -83,6 +83,9 @@ $arrayofparameters = array(
 	'NSDTOOLS_STICKYTABS'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYBREADCRUMB'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYLISTHEADER'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_SEP_LOGIN'		=> array('type' => 'sep', 'col' => 3, 'title' => $langs->trans('NsdtoolsSepLogin')),
+	'NSDTOOLS_LOGIN_WHITE'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_LOGIN_COLOR'		=> array('type' => 'color', 'Tooltip' => 1),
 	'TABFIN0'					=> array('type' => 'tabfin'),
 );
 // Breadcrumb always visible : only with the module Breadcrumb

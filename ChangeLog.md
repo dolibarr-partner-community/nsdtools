@@ -1,5 +1,10 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.2.9 - 03/11/2026
+- Page de connexion : séparateur « Page de connexion » dans les réglages ; option NSDTOOLS_LOGIN_WHITE (activée par défaut, Réglages > Général) : les champs identifiant et mot de passe restent blancs (ou de la couleur choisie, option NSDTOOLS_LOGIN_COLOR, blanc par défaut) même remplis par le navigateur (le thème de Dolibarr les peint en jaune pâle avec :-webkit-autofill) ; nouveau contexte de hook mainloginpage, à prendre en compte en réactivant le module
+- Paiement d'une facture client (compta/paiement.php) : la date de paiement reçoit le calendrier moderne d'un seul jour, avec l'option des dates des factures clients (NSDTOOLS_INVOICE_DAYS)
+- Paiement d'une facture fournisseur (fourn/facture/paiement.php) : la date de paiement reçoit le calendrier moderne d'un seul jour, avec l'option des dates des factures fournisseurs (NSDTOOLS_SUPPLIERINVOICE_DAYS)
+
 ## 23.2.8 - 03/11/2026
 - Modèle de facture récurrente (compta/facture/card-rec.php) : la date de la prochaine génération reçoit le calendrier moderne (création et fiche), avec l'option des dates des factures clients
 
