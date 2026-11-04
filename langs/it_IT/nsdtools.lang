@@ -278,6 +278,9 @@ NsdtoolsDatesCustomHelp=Le date delle pagine dei moduli complementari installati
 NsdtoolsSubDatesElements=Elementi di Dolibarr
 NSDTOOLS_POPUPDATES=Finestre di conferma: date con il calendario (clonazione di una fattura…)
 NSDTOOLS_POPUPDATES_Tooltip=Nelle finestre di conferma di Dolibarr (clonazione di una fattura, attivazione di un servizio di un contratto…), i campi data ricevono il calendario NSINFO, come nelle schede.
+NSDTOOLS_ADDLINE_RANK=Aggiunta di un prodotto: posizione della nuova riga
+NSDTOOLS_ADDLINE_RANK_Tooltip=Nelle proposte, ordini e fatture (clienti e fornitori) in bozza, la colonna dei numeri della riga di aggiunta riceve un campo «posizione»: la nuova riga prende questo posto e le seguenti scalano di uno. Vuoto = in fondo. Richiede la visualizzazione dei numeri di riga di Dolibarr. Dopo l'attivazione, ricaricare le pagine con Ctrl + F5.
+NsdtoolsAddLineRankTitle=Posizione della nuova riga (vuoto = in fondo; le seguenti scalano)
 NSDTOOLS_LOGIN_WHITE=Pagina di accesso: campi utente e password sempre bianchi
 NSDTOOLS_LOGIN_WHITE_Tooltip=Nella pagina di accesso, i campi utente e password restano bianchi anche quando il browser li compila (il tema di Dolibarr li colora di giallo pallido). Dopo l'attivazione, ricaricare la pagina con Ctrl + F5.
 NSDTOOLS_LOGIN_COLOR=Pagina di accesso: colore dei campi

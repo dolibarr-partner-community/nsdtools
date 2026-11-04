@@ -290,6 +290,9 @@ NsdtoolsDropAllOff=Drop zone disabled on some pages (click to enable all)
 NsdtoolsDropzoneText=Drop your files here or click to choose them
 NsdtoolsDropzoneSending=Sending…
 NsdtoolsDropzoneError=Sending the files failed: drop them again or use the standard form
+NSDTOOLS_ADDLINE_RANK=Adding a product: position of the new line
+NSDTOOLS_ADDLINE_RANK_Tooltip=On draft proposals, orders and invoices (customer and supplier), the column of the line numbers of the add row gets a "position" field: the new line takes this place and the following lines are moved down by one. Empty = at the end. Needs the display of the line numbers of Dolibarr. After enabling, reload the pages with Ctrl + F5.
+NsdtoolsAddLineRankTitle=Position of the new line (empty = at the end; the following lines are moved down)
 NSDTOOLS_LOGIN_WHITE=Login page: login and password fields always white
 NSDTOOLS_LOGIN_WHITE_Tooltip=On the login page, the login and password fields stay white even when the browser fills them in (the Dolibarr theme paints them pale yellow). After enabling, reload the page with Ctrl + F5.
 NSDTOOLS_LOGIN_COLOR=Login page: color of the fields

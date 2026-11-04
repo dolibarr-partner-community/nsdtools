@@ -1248,6 +1248,9 @@ $(document).ready(function() {
 		// Lists whose columns can be moved by the user (option of the list, order saved by user)
 		print $this->listColumnsScript();
 
+		// Cards with lines : position of the new line in the column of the numbers of the lines
+		print $this->addLineRankScript();
+
 		// Pages with their own fields of date (cards, journals, balance) : see below
 		$carddates = $this->getCardDates();
 
@@ -1303,6 +1306,46 @@ $(document).ready(function() {
 </script>';
 
 		return 0;
+	}
+
+	/**
+	 * Cards of documents with lines (proposals, orders, invoices, customer and supplier) : in the row to add a product, the column
+	 * of the numbers of the lines receives a field "position" (parameter rank of the standard cards : the new line takes this
+	 * place and Dolibarr moves the following lines down by one). Empty = at the end, as before. Option NSDTOOLS_ADDLINE_RANK.
+	 *
+	 * @return	string	HTML (script), empty if the option is disabled or if the page is not one of these cards
+	 */
+	protected function addLineRankScript()
+	{
+		global $langs;
+
+		if (!getDolGlobalInt('NSDTOOLS_ADDLINE_RANK') || getDolGlobalString('MAIN_ADD_LINE_AT_POSITION')) {
+			return '';
+		}
+		$self = str_replace('\\', '/', (string) ($_SERVER['PHP_SELF'] ?? ''));
+		$found = false;
+		foreach (array('/comm/propal/card.php', '/commande/card.php', '/compta/facture/card.php', '/supplier_proposal/card.php', '/fourn/commande/card.php', '/fourn/facture/card.php') as $file) {
+			if (substr($self, -strlen($file)) == $file) {
+				$found = true;
+			}
+		}
+		if (!$found) {
+			return '';
+		}
+		$langs->load('nsdtools@nsdtools');
+
+		return '<script>
+jQuery(function() {
+	var row = jQuery("#tablelines tr.liste_titre_create, #tablelines tr.liste_titre_add_").filter(function() { return jQuery(this).find("#idprod, #dp_desc, #product_desc, [name=addline]").length > 0; }).first();
+	if (!row.length || row.find("input[name=rank]").length) { return; }
+	var cell = row.children("td.linecolnum").first();
+	if (!cell.length) { return; }	/* column of the numbers disabled in the setup of Dolibarr */
+	var count = jQuery("#tablelines tr.drag.drop[id^=row-]").length;
+	var input = jQuery("<input type=\"number\" name=\"rank\" min=\"1\" step=\"1\" class=\"nsdtools-addrank\">").attr("placeholder", count ? count + 1 : "").attr("title", "'.dol_escape_js($langs->transnoentitiesnoconv('NsdtoolsAddLineRankTitle')).'");
+	input.css({width: "3.6em", maxWidth: "100%", textAlign: "center", padding: "2px"});
+	cell.append(input);
+});
+</script>';
 	}
 
 	/**

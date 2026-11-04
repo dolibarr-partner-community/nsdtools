@@ -278,6 +278,9 @@ NsdtoolsDatesCustomHelp=Die Datumsfelder der Seiten der installierten Zusatzmodu
 NsdtoolsSubDatesElements=Dolibarr-Elemente
 NSDTOOLS_POPUPDATES=Bestätigungsfenster: Datum mit Kalender (Klonen einer Rechnung …)
 NSDTOOLS_POPUPDATES_Tooltip=In den Bestätigungsfenstern von Dolibarr (Klonen einer Rechnung, Aktivieren einer Vertragsleistung …) erhalten die Datumsfelder den NSINFO-Kalender, wie auf den Karten.
+NSDTOOLS_ADDLINE_RANK=Produkt hinzufügen: Position der neuen Zeile
+NSDTOOLS_ADDLINE_RANK_Tooltip=Bei Angeboten, Bestellungen und Rechnungen (Kunden und Lieferanten) im Entwurf erhält die Nummernspalte der Hinzufügezeile ein Feld „Position“: Die neue Zeile nimmt diesen Platz ein, die folgenden Zeilen rücken um eins nach unten. Leer = am Ende. Erfordert die Anzeige der Zeilennummern von Dolibarr. Nach der Aktivierung die Seiten mit Strg + F5 neu laden.
+NsdtoolsAddLineRankTitle=Position der neuen Zeile (leer = am Ende; die folgenden Zeilen rücken nach)
 NSDTOOLS_LOGIN_WHITE=Anmeldeseite: Felder Benutzername und Passwort immer weiß
 NSDTOOLS_LOGIN_WHITE_Tooltip=Auf der Anmeldeseite bleiben die Felder Benutzername und Passwort weiß, auch wenn der Browser sie ausfüllt (das Dolibarr-Theme färbt sie hellgelb). Nach der Aktivierung die Seite mit Strg + F5 neu laden.
 NSDTOOLS_LOGIN_COLOR=Anmeldeseite: Farbe der Felder
