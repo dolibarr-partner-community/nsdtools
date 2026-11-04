@@ -1337,12 +1337,17 @@ $(document).ready(function() {
 			return '';
 		}
 		$saved = json_decode((string) ($user->conf->{'NSDTOOLS_COLS_'.$key} ?? ''), true);
-		$cfg = array('key' => $key, 'order' => is_array($saved) ? $saved : array(), 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnGrip')), 'reset' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnReset')));
+		$savedw = json_decode((string) ($user->conf->{'NSDTOOLS_COLW_'.$key} ?? ''), true);
+		$cfg = array('key' => $key, 'order' => is_array($saved) ? $saved : array(), 'resize' => getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') ? 1 : 0, 'widths' => (is_array($savedw) && $savedw) ? $savedw : new stdClass(), 'resizetitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnResize')), 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnGrip')), 'reset' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnReset')));
 
 		return '<style>
 .nsdtools-colgrip { display: inline-grid; grid-template-columns: repeat(2, 4px); gap: 2px; margin-right: 6px; padding: 3px 2px; vertical-align: middle; cursor: grab; touch-action: none; opacity: 0.55; }
 .nsdtools-colgrip i { display: block; width: 4px; height: 4px; border-radius: 1px; background: #1f3a6b; }
 .nsdtools-colgrip:hover { opacity: 1; }
+.nsdtools-colresize { position: absolute; top: 0; right: -4px; bottom: 0; width: 9px; z-index: 5; cursor: col-resize; touch-action: none; }
+.nsdtools-colresize:hover, .nsdtools-colresizing .nsdtools-colresize { background: linear-gradient(to right, transparent 3px, #3879B2 3px, #3879B2 6px, transparent 6px); }
+@media (pointer: coarse) { .nsdtools-colresize { width: 18px; right: -9px; } }
+.nsdtools-colresizing, .nsdtools-colresizing * { user-select: none; -webkit-user-select: none; cursor: col-resize !important; }
 .nsdtools-colreset { display: inline-block; margin: 0 4px; padding: 2px 5px; border-radius: 6px; color: #1f3a6b; cursor: pointer; opacity: 0.6; }
 .nsdtools-colreset:hover { opacity: 1; background: rgba(127, 127, 127, 0.15); }
 @media (pointer: coarse) { .nsdtools-colgrip { gap: 3px; padding: 8px 6px; grid-template-columns: repeat(2, 5px); } .nsdtools-colgrip i { width: 5px; height: 5px; } }
@@ -1425,8 +1430,59 @@ jQuery(function() {
 		jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, order: JSON.stringify(order)});
 	}
 
+	/* Width of the columns (option NSDTOOLS_LISTCOLS_RESIZE) : handle at the right edge of each title, widths saved by user by signature of the column */
+	var widths = cfg.widths || {}, frozen = false;
+	/* The fixed layout reads the widths in the FIRST row of the table, which is often the row of the filters, not the titles : the widths are given by a colgroup, which takes precedence */
+	function setWidth(cell, w) {
+		var idx = titles().get().indexOf(cell), cols = table.children("colgroup.nsdtools-cols");
+		if (!cols.length) {
+			cols = jQuery("<colgroup class=\"nsdtools-cols\"></colgroup>");
+			for (var k = 0; k < n; k++) { cols.append("<col>"); }
+			table.prepend(cols);
+		}
+		var col = cols.children().get(idx);
+		if (col) { col.style.width = w + "px"; col.style.minWidth = w + "px"; }
+		cell.style.width = w + "px"; cell.style.minWidth = w + "px"; cell.style.maxWidth = w + "px";
+	}
+	function freeze() {	/* every column gets its current width, the table gets a fixed layout : one column can then change without moving the others */
+		if (frozen) { return; }
+		frozen = true;
+		var sigs = signatures(), total = 0, ws = [];
+		titles().each(function(i) {
+			var w = widths[sigs[i]] ? Math.max(24, parseInt(widths[sigs[i]], 10)) : Math.round(this.getBoundingClientRect().width);
+			ws.push(w); total += w;
+		});
+		titles().each(function(i) { setWidth(this, ws[i]); });
+		table.css("table-layout", "fixed");
+		setTableWidth(total);
+	}
+	function setTableWidth(w) {	/* !important : the style of the lists gives width 100% and max-width 100%, which squeezed the other columns */
+		table[0].style.setProperty("width", w + "px", "important");
+		table[0].style.setProperty("min-width", w + "px", "important");
+		table[0].style.setProperty("max-width", "none", "important");
+	}
+	function totalWidth() { var t = 0; titles().each(function() { t += this.getBoundingClientRect().width; }); return Math.round(t); }
+	function markResize() {
+		if (!cfg.resize) { return; }
+		titles().each(function() {
+			if (!fixed(this) && !jQuery(this).children(".nsdtools-colresize").length) {
+				(window.getComputedStyle(this).position === "static" ? jQuery(this).css("position", "relative") : jQuery(this)).append("<span class=\"nsdtools-colresize\" title=\"" + cfg.resizetitle + "\"></span>");
+			}
+		});
+	}
+	function saveWidths() {
+		var sigs = signatures(), out = {};
+		titles().each(function(i) { if (!fixed(this)) { out[sigs[i]] = Math.round(this.getBoundingClientRect().width); } });
+		widths = out;
+		jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, widths: JSON.stringify(out)});
+	}
+
 	if (cfg.order.length) { applyOrder(cfg.order); }
 	mark();
+	if (cfg.resize) {
+		if (Object.keys(widths).length) { freeze(); }
+		markResize();
+	}
 
 	/* Button to put the columns back in the order of Dolibarr (in the column of actions of the titles, else above the list) : the order saved is deleted, the list is displayed again */
 	var reset = jQuery("<a href=\"#\" class=\"nsdtools-colreset\" title=\"" + cfg.reset + "\"><span class=\"fa fa-undo\"></span></a>");
@@ -1434,7 +1490,7 @@ jQuery(function() {
 	if (actions.length) { actions.prepend(reset); } else { table.before(jQuery("<div class=\"right\"></div>").append(reset)); }
 	reset.on("click", function(ev) {
 		ev.preventDefault();
-		jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, order: "[]"}).always(function() { window.location.reload(); });
+		jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, order: "[]", widths: "{}"}).always(function() { window.location.reload(); });
 	});
 
 	var drag = null, suppress = false;
@@ -1447,6 +1503,35 @@ jQuery(function() {
 		return found;
 	}
 	function clearMarks() { titles().removeClass("nsdtools-coltarget-before nsdtools-coltarget-after"); }
+	/* Resize of a column : press on the handle, drag, release (the width is saved at the release) */
+	var rz = null;
+	table.on("pointerdown", ".nsdtools-colresize", function(ev) {
+		if (ev.button > 0) { return; }
+		ev.preventDefault();
+		ev.stopPropagation();
+		freeze();
+		var cell = jQuery(this).closest("th, td")[0];
+		rz = {cell: cell, x: ev.clientX, w: cell.getBoundingClientRect().width, others: totalWidth() - cell.getBoundingClientRect().width, moved: false};
+		jQuery("body").addClass("nsdtools-colresizing");
+	});
+	jQuery(document).on("pointermove.nsdtoolsresize", function(ev) {
+		if (!rz) { return; }
+		var w = Math.max(24, Math.round(rz.w + ev.clientX - rz.x));
+		if (w !== Math.round(rz.w)) { rz.moved = true; }
+		setWidth(rz.cell, w);
+		setTableWidth(rz.others + w);
+	});
+	jQuery(document).on("pointerup.nsdtoolsresize pointercancel.nsdtoolsresize", function() {
+		if (!rz) { return; }
+		var d = rz;
+		rz = null;
+		jQuery("body").removeClass("nsdtools-colresizing");
+		if (!d.moved) { return; }
+		suppress = true;
+		setTimeout(function() { suppress = false; }, 0);
+		saveWidths();
+	});
+	table.on("click", ".nsdtools-colresize", function(ev) { ev.stopPropagation(); ev.preventDefault(); });
 	table.on("pointerdown", ".nsdtools-colgrip", function(ev) {
 		if (ev.button > 0) { return; }
 		ev.preventDefault();
@@ -1488,6 +1573,7 @@ jQuery(function() {
 		to = all.indexOf(d.target) > from ? to - 1 : to;
 		sigs.splice(d.after ? to + 1 : to, 0, moved);
 		applyOrder(sigs);
+		if (frozen) { titles().each(function() { setWidth(this, parseInt(this.style.width, 10) || Math.round(this.getBoundingClientRect().width)); }); }	/* the widths of the colgroup follow the columns */
 		save(signatures());
 	});
 	document.addEventListener("click", function(ev) {	/* the drag of a title must not sort the list */

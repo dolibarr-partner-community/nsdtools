@@ -113,6 +113,7 @@ class modNsdtools extends DolibarrModules
 			array('NSDTOOLS_PROPAL_HIDEDESC', 'chaine', '1', 'Button to hide the descriptions of the lines on the card of a proposal', 0, 'current', 0),
 			array('NSDTOOLS_PROPAL_EDITQTY', 'chaine', '1', 'Quantities of the lines of the proposals modifiable all together when the descriptions are hidden (other fields and objects : NSDTOOLS_<KEY>_EDIT<FIELD>, disabled by default)', 0, 'current', 0),
 		);
+		$this->const[] = array('NSDTOOLS_LISTCOLS_RESIZE', 'chaine', '1', 'Lists : width of the columns changed by the users (handle at the right edge of the titles), widths saved by user', 0, 'current', 0);
 		// One option by list : columns moved by the users (order saved by user), enabled at activation
 		dol_include_once('/nsdtools/lib/nsdtools.lib.php');
 		foreach (nsdtoolsLists(false) as $listkey => $list) {

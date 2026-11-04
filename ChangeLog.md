@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.2.10 - 04/11/2026
+- Listes : colonnes redimensionnables (option NSDTOOLS_LISTCOLS_RESIZE, activée par défaut, Réglages > Listes ; réactiver le module pour la créer) : une poignée au bord droit de chaque titre change la largeur de la colonne à la souris ou au doigt ; les largeurs sont conservées par utilisateur et par liste, et le bouton de remise à l'ordre d'origine les efface aussi ; chaque colonne se redimensionne individuellement (les autres gardent leur largeur, la liste s'élargit et défile si besoin)
+
 ## 23.2.9 - 03/11/2026
 - Page de connexion : séparateur « Page de connexion » dans les réglages ; option NSDTOOLS_LOGIN_WHITE (activée par défaut, Réglages > Général) : les champs identifiant et mot de passe restent blancs (ou de la couleur choisie, option NSDTOOLS_LOGIN_COLOR, blanc par défaut) même remplis par le navigateur (le thème de Dolibarr les peint en jaune pâle avec :-webkit-autofill) ; nouveau contexte de hook mainloginpage, à prendre en compte en réactivant le module
 - Paiement d'une facture client (compta/paiement.php) : la date de paiement reçoit le calendrier moderne d'un seul jour, avec l'option des dates des factures clients (NSDTOOLS_INVOICE_DAYS)

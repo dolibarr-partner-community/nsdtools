@@ -66,6 +66,25 @@ if (empty($user->id) || !$allowed) {
 	exit;
 }
 
+// Widths of the columns (px by signature of the column) : saved alone when the parameter is given
+if (GETPOSTISSET('widths')) {
+	$widths = array();
+	$decoded = json_decode((string) GETPOST('widths', 'none'), true);
+	if (is_array($decoded)) {
+		foreach (array_slice($decoded, 0, 80, true) as $signature => $w) {
+			if (is_string($signature) && $signature !== '' && dol_strlen($signature) <= 120 && is_numeric($w)) {
+				$widths[$signature] = max(24, min(2000, (int) $w));
+			}
+		}
+	}
+	$res = dol_set_user_param($db, $conf, $user, array('NSDTOOLS_COLW_'.$key => $widths ? json_encode($widths) : ''));
+	if (!GETPOSTISSET('order')) {
+		print json_encode(array('ok' => ($res > 0 ? 1 : 0)));
+		$db->close();
+		exit;
+	}
+}
+
 // Order : list of the signatures of the columns (short texts), at most 80
 $order = array();
 $decoded = json_decode((string) GETPOST('order', 'none'), true);

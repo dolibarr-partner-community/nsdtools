@@ -69,6 +69,7 @@ $arrayofparameters = array(
 	'NSDTOOLS_LISTS'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_LISTS'),
 	'TABDEB'					=> array('type' => 'tabdeb'),
 );
+$arrayofparameters['NSDTOOLS_LISTCOLS_RESIZE'] = array('type' => 'bool', 'Tooltip' => 1);
 foreach ($lists as $key => $list) {
 	$arrayofparameters['NSDTOOLS_LISTCOLS_'.$key] = array('type' => 'bool', 'Tooltip' => 1);
 }
@@ -119,6 +120,7 @@ if ($action == 'resetmine' && GETPOST('token', 'alpha') == newToken()) {
 	$tab = array();
 	foreach (nsdtoolsLists() as $key => $list) {
 		$tab['NSDTOOLS_COLS_'.$key] = '';
+		$tab['NSDTOOLS_COLW_'.$key] = '';
 	}
 	dol_set_user_param($db, $conf, $user, $tab);
 	setEventMessages($langs->trans('NsdtoolsListsReset'), null, 'mesgs');
