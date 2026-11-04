@@ -1,6 +1,6 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## 23.2.11 - 04/11/2026
+## 23.3.0 - 04/11/2026
 - Ajout d'un produit, position de la nouvelle ligne : le champ s'affiche aussi quand les numéros de ligne de Dolibarr ne sont pas affichés (colonne des cases à cocher de suppression des lignes)
 - Lenteur au chargement des fiches avec dates en calendrier (propositions, commandes, factures) : les crayons de modification des lignes du tableau ne sont plus lus (une requête vers la fiche entière était envoyée par ligne)
 
