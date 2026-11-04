@@ -1335,16 +1335,16 @@ $(document).ready(function() {
 		$langs->load('nsdtools@nsdtools');
 
 		return '<script>
-jQuery(function() {
+jQuery(function() { setTimeout(function() {	/* after the script of the checkboxes column (it adds a column nsdtools-colnum when the numbers are not displayed) */
 	var row = jQuery("#tablelines tr.liste_titre_create, #tablelines tr.liste_titre_add_").filter(function() { return jQuery(this).find("#idprod, #dp_desc, #product_desc, [name=addline]").length > 0; }).first();
 	if (!row.length || row.find("input[name=rank]").length) { return; }
-	var cell = row.children("td.linecolnum").first();
+	var cell = row.children("td.linecolnum, td.nsdtools-colnum").first();
 	if (!cell.length) { return; }	/* column of the numbers disabled in the setup of Dolibarr */
 	var count = jQuery("#tablelines tr.drag.drop[id^=row-]").length;
 	var input = jQuery("<input type=\"number\" name=\"rank\" min=\"1\" step=\"1\" class=\"nsdtools-addrank\">").attr("placeholder", count ? count + 1 : "").attr("title", "'.dol_escape_js($langs->transnoentitiesnoconv('NsdtoolsAddLineRankTitle')).'");
 	input.css({width: "3.6em", maxWidth: "100%", textAlign: "center", padding: "2px"});
 	cell.append(input);
-});
+}, 0); });
 </script>';
 	}
 
