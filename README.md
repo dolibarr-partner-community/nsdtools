@@ -11,7 +11,7 @@
 
 ### Version
 
-- Version : 23.2.10
+- Version : 23.2.11
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 19.0.0 - 24.0.x
 - NSINFO Framework : 23.8.9
