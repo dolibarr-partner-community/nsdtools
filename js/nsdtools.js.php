@@ -105,8 +105,11 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 		if (bc) {
 			bc.classList.add('nsdtools-stickybc');
 		}
+		var nsdbc = document.getElementById('nsd-bc');	/* breadcrumb of the module Nsdashboard (sticky by itself, it gives its height) */
 		if (bc) {
 			document.documentElement.style.setProperty('--nsdtools-bc-h', bc.offsetHeight + 'px');
+		} else if (nsdbc) {
+			document.documentElement.style.setProperty('--nsdtools-bc-h', (nsdbc.offsetHeight + (parseFloat(getComputedStyle(nsdbc).marginTop) || 0)) + 'px');
 		} else {
 			document.documentElement.style.removeProperty('--nsdtools-bc-h');	/* (the CSS gives a height when a breadcrumb is in the page, 0 otherwise) */
 		}

@@ -1,5 +1,9 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.3.1 - 07/11/2026
+- Fil d'Ariane du module Nsdashboard (barre #nsd-bc) : sa hauteur est prise en compte pour les onglets et les titres de colonnes fixes, qui restent sous la barre
+- Listes (thème Saturne) : le bloc autour du tableau n'est plus limité en hauteur quand l'option « titres de colonnes fixes » est active ; sinon le tableau dépassait de son bloc, la page était plus courte que son contenu et le menu de gauche décrochait au défilement
+
 ## 23.3.0 - 04/11/2026
 - Ajout d'un produit, position de la nouvelle ligne : le champ s'affiche aussi quand les numéros de ligne de Dolibarr ne sont pas affichés (colonne des cases à cocher de suppression des lignes)
 - Lenteur au chargement des fiches avec dates en calendrier (propositions, commandes, factures) : les crayons de modification des lignes du tableau ne sont plus lus (une requête vers la fiche entière était envoyée par ligne)

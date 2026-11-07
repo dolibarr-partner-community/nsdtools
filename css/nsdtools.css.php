@@ -192,6 +192,7 @@ div.breadCrumbHolder.md {
    horizontally (overflow, with a rule of the theme more specific) : sticky works only if this block does not scroll. */
 div.div-table-responsive:has(> table.liste), div.div-table-responsive-no-min:has(> table.liste) {
 	overflow: visible !important;
+	max-height: none !important;	/* the theme Saturne caps the block (.bodyforlist .div-table-responsive : 100vh - 220px) : with overflow visible the table would go out of it and the page, the left menu column included, would be shorter than its content */
 }
 table.liste tr.liste_titre > th, table.liste tr.liste_titre > td {
 	position: sticky;
