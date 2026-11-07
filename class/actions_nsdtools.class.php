@@ -1503,6 +1503,13 @@ jQuery(function() {
 		table[0].style.setProperty("width", w + "px", "important");
 		table[0].style.setProperty("min-width", w + "px", "important");
 		table[0].style.setProperty("max-width", "none", "important");
+		syncBand();
+	}
+	/* The band above the list (search fields, buttons : .liste_titre_bydiv) follows the width given to the table, else it keeps the width of the page when the columns are narrowed or widened */
+	function syncBand() {
+		var band = table.closest("div[class*=div-table-responsive]").prevAll(".liste_titre_bydiv").first();
+		/* Outer width of the band (borders and padding included : border-box) = real width of the table as displayed, measured after the width is applied */
+		if (band.length) { band.css({boxSizing: "border-box", width: table[0].getBoundingClientRect().width + "px", maxWidth: "100%"}); }
 	}
 	function totalWidth() { var t = 0; titles().each(function() { t += this.getBoundingClientRect().width; }); return Math.round(t); }
 	function markResize() {

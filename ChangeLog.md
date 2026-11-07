@@ -1,6 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
 ## 23.3.1 - 07/11/2026
+- Listes, largeur des colonnes réglable : la bande au-dessus du tableau (recherche, boutons : liste_titre_bydiv) prend exactement la largeur affichée du tableau (bordures comprises) à chaque redimensionnement et au chargement des largeurs enregistrées
+- Onglet « Sauvegarde des paramètres » (page générique de nsinfo 23.9.2, juste avant ChangeLog) : export des paramètres du module dans un fichier JSON et import sur un autre Dolibarr
 - Fil d'Ariane du module Nsdashboard (barre #nsd-bc) : sa hauteur est prise en compte pour les onglets et les titres de colonnes fixes, qui restent sous la barre
 - Listes (thème Saturne) : le bloc autour du tableau n'est plus limité en hauteur quand l'option « titres de colonnes fixes » est active ; sinon le tableau dépassait de son bloc, la page était plus courte que son contenu et le menu de gauche décrochait au défilement
 

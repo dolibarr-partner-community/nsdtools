@@ -321,6 +321,11 @@ function nsdtoolsAdminPrepareHead()
 	$h++;
 
 
+	$head[$h][0] = dol_buildpath("/nsinfo/admin/config_module.php?namemodule=nsdtools", 1);
+	$head[$h][1] = '<i class="fas fa-save paddingright pictofixedwidth valignmiddle" style="color: #2E9E5B;"></i>' . $langs->trans("NsinfoCfgTab");
+	$head[$h][2] = 'configmodule';
+	$h++;
+
 	$head[$h][0] = dol_buildpath("/nsinfo/admin/changelog_module.php?namemodule=nsdtools", 1);
 	$head[$h][1] = '<i class="fas fa-code-branch paddingright pictofixedwidth valignmiddle"></i>' . $langs->trans("NSINFOChangeLog");
 	$head[$h][2] = 'changelog';
