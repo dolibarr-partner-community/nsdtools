@@ -66,6 +66,7 @@ function nsdtoolsLists($withcustom = true)
 		'DIRECTDEBIT_REQUEST' => array('file' => '/compta/prelevement/demandes.php', 'label' => 'NSDTOOLS_LISTCOLS_DIRECTDEBIT_REQUEST', 'picto' => 'payment'),
 		'DIRECTDEBIT_REJECT' => array('file' => '/compta/prelevement/rejets.php', 'label' => 'NSDTOOLS_LISTCOLS_DIRECTDEBIT_REJECT', 'picto' => 'payment'),
 		'DIRECTDEBIT_INVOICE' => array('file' => '/compta/prelevement/factures.php', 'label' => 'NSDTOOLS_LISTCOLS_DIRECTDEBIT_INVOICE', 'picto' => 'payment'),
+		'PARTNERSHIP' => array('file' => '/partnership/partnership_list.php', 'label' => 'NSDTOOLS_LISTCOLS_PARTNERSHIP', 'picto' => 'partnership'),
 	);
 	foreach ($lists as $key => $list) {
 		if (!is_file(DOL_DOCUMENT_ROOT.$list['file'])) {
