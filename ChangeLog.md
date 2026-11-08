@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.3.2 - 08/11/2026
+- Listes, colonnes déplaçables et redimensionnables : ajout des listes des paiements fournisseurs (fourn/paiement/list.php) et clients (compta/paiement/list.php) des comptes bancaires (compta/bank/list.php) et des ordres (compta/prelevement/orders_list.php) des lignes (compta/prelevement/list.php) des demandes (compta/prelevement/demandes.php) des rejets (compta/prelevement/rejets.php) et des factures d'un bon de prélèvement (compta/prelevement/factures.php), options NSDTOOLS_LISTCOLS_SUPPLIER_PAYMENT, NSDTOOLS_LISTCOLS_PAYMENT et NSDTOOLS_LISTCOLS_BANKACCOUNT et NSDTOOLS_LISTCOLS_DIRECTDEBIT_ORDER et NSDTOOLS_LISTCOLS_DIRECTDEBIT_LINE et NSDTOOLS_LISTCOLS_DIRECTDEBIT_REQUEST et NSDTOOLS_LISTCOLS_DIRECTDEBIT_REJECT et NSDTOOLS_LISTCOLS_DIRECTDEBIT_INVOICE activées par défaut (Réglages > Listes ; réactiver le module pour la créer)
+
 ## 23.3.1 - 07/11/2026
 - Listes, largeur des colonnes réglable : la bande au-dessus du tableau (recherche, boutons : liste_titre_bydiv) prend exactement la largeur affichée du tableau (bordures comprises) à chaque redimensionnement et au chargement des largeurs enregistrées
 - Onglet « Sauvegarde des paramètres » (page générique de nsinfo 23.9.2, juste avant ChangeLog) : export des paramètres du module dans un fichier JSON et import sur un autre Dolibarr

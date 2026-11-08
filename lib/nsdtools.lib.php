@@ -41,6 +41,8 @@ function nsdtoolsLists($withcustom = true)
 		'SUPPLIER_ORDER' => array('file' => '/fourn/commande/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SUPPLIER_ORDER', 'picto' => 'supplier_order'),
 		'RECEPTION' => array('file' => '/reception/list.php', 'label' => 'NSDTOOLS_LISTCOLS_RECEPTION', 'picto' => 'dolly'),
 		'SUPPLIER_INVOICE' => array('file' => '/fourn/facture/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SUPPLIER_INVOICE', 'picto' => 'supplier_invoice'),
+		'SUPPLIER_PAYMENT' => array('file' => '/fourn/paiement/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SUPPLIER_PAYMENT', 'picto' => 'payment'),
+		'PAYMENT' => array('file' => '/compta/paiement/list.php', 'label' => 'NSDTOOLS_LISTCOLS_PAYMENT', 'picto' => 'payment'),
 		'CONTRACT' => array('file' => '/contrat/list.php', 'label' => 'NSDTOOLS_LISTCOLS_CONTRACT', 'picto' => 'contract'),
 		'INTERVENTION' => array('file' => '/fichinter/list.php', 'label' => 'NSDTOOLS_LISTCOLS_INTERVENTION', 'picto' => 'intervention'),
 		'PRODUCT' => array('file' => '/product/list.php', 'label' => 'NSDTOOLS_LISTCOLS_PRODUCT', 'picto' => 'product'),
@@ -58,6 +60,12 @@ function nsdtoolsLists($withcustom = true)
 		'BOOKKEEPING' => array('file' => '/accountancy/bookkeeping/list.php', 'label' => 'NSDTOOLS_LISTCOLS_BOOKKEEPING', 'picto' => 'accountancy'),
 		'MEMBER' => array('file' => '/adherents/list.php', 'label' => 'NSDTOOLS_LISTCOLS_MEMBER', 'picto' => 'member'),
 		'BANKENTRY' => array('file' => '/compta/bank/bankentries_list.php', 'label' => 'NSDTOOLS_LISTCOLS_BANKENTRY', 'picto' => 'bank_account'),
+		'BANKACCOUNT' => array('file' => '/compta/bank/list.php', 'label' => 'NSDTOOLS_LISTCOLS_BANKACCOUNT', 'picto' => 'bank_account'),
+		'DIRECTDEBIT_ORDER' => array('file' => '/compta/prelevement/orders_list.php', 'label' => 'NSDTOOLS_LISTCOLS_DIRECTDEBIT_ORDER', 'picto' => 'payment'),
+		'DIRECTDEBIT_LINE' => array('file' => '/compta/prelevement/list.php', 'label' => 'NSDTOOLS_LISTCOLS_DIRECTDEBIT_LINE', 'picto' => 'payment'),
+		'DIRECTDEBIT_REQUEST' => array('file' => '/compta/prelevement/demandes.php', 'label' => 'NSDTOOLS_LISTCOLS_DIRECTDEBIT_REQUEST', 'picto' => 'payment'),
+		'DIRECTDEBIT_REJECT' => array('file' => '/compta/prelevement/rejets.php', 'label' => 'NSDTOOLS_LISTCOLS_DIRECTDEBIT_REJECT', 'picto' => 'payment'),
+		'DIRECTDEBIT_INVOICE' => array('file' => '/compta/prelevement/factures.php', 'label' => 'NSDTOOLS_LISTCOLS_DIRECTDEBIT_INVOICE', 'picto' => 'payment'),
 	);
 	foreach ($lists as $key => $list) {
 		if (!is_file(DOL_DOCUMENT_ROOT.$list['file'])) {
