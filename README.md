@@ -11,15 +11,15 @@
 
 ### Version
 
-- Version : 23.3.3
+- Version : 23.3.4
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 19.0.0 - 24.0.x
-- NSINFO Framework : 23.9.5
+- NSINFO Framework : 23.9.7
 
 ## Liens
 
 - Support & Assistance : [Forum dolibarr.fr](https://dolibarr.fr) / Par mail à contact@ns-info.fr
-- Support déclaration : [Ticket](https://support.ns-info.fr)
+- Support déclaration : [Ticket](https://support.ns-info.fr/)
 - Documentation : [Wiki](https://www.ns-info.fr/)
 - Nsinfo Framework : [Télécharger Nsinfo](https://www.dolistore.com/product.php?id=713)
 - D'autres modules développés par NSINFO disponibles sur [Dolistore.com](https://www.dolistore.com/index.php?controller=search&orderby=position&orderway=desc&tag=&website=marketplace&search_query=NSINFO)
@@ -100,7 +100,7 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 
 ## Installation
 
-**Prérequis : le framework NSINFO (module « NS INFO ») doit être installé et activé, version 23.9.5 ou supérieure.**
+**Prérequis : le framework NSINFO (module « NS INFO ») doit être installé et activé, version 23.9.7 ou supérieure.**
 Sans lui, l'activation du module est refusée avec un message d'erreur.
 
 ### Méthode :

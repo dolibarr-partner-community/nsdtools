@@ -114,6 +114,9 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 			document.documentElement.style.removeProperty('--nsdtools-bc-h');	/* (the CSS gives a height when a breadcrumb is in the page, 0 otherwise) */
 		}
 		document.documentElement.style.setProperty('--nsdtools-tabs-h', (tabs ? tabs.offsetHeight : 0) + 'px');
+		/* Row of search fields of the lists : sticky too, the titles are under it (--nsdtools-filter-h) */
+		var filterrow = document.querySelector('table.liste tr.liste_titre_filter');
+		document.documentElement.style.setProperty('--nsdtools-filter-h', (filterrow ? filterrow.offsetHeight : 0) + 'px');
 	}
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', nsdtoolsSticky);

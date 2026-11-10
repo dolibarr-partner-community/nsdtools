@@ -1,5 +1,9 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.3.4 - 10/11/2026
+- Titres de colonnes figés des listes : opacité 1 imposée (le thème les rend à 80 % : les lignes qui défilent dessous transparaissaient, d'où la « surimpression ») et ligne des filtres figée aussi, juste au-dessus des titres : plus de bande vide entre les deux quand la page défile ; les lignes elles-mêmes sont transparentes (les cellules portent la couleur) : l'emplacement laissé par les cellules figées n'apparaît plus comme une bande grise ; le bloc qui défile autour du tableau (div-table-responsive, quand le tableau est dans un bloc intérieur) n'est plus un conteneur de défilement : les cellules figées étaient décalées de la hauteur du menu à l'ouverture de la page
+- Liste des produits et services : filtre sur la date de création (période) avec le calendrier de période du framework NSINFO, sous la colonne « Date de création » (à afficher avec le sélecteur de colonnes) ; la période se saisit aussi au clavier, elle est conservée au tri et au changement de page ; option des réglages, activée par défaut ; le filtre ne s'ajoute qu'à la requête de la liste (pas aux requêtes de statistiques des produits : erreur « Unknown column p.datec »)
+
 ## 23.3.3 - 09/11/2026
 - Calendriers de période et de jour (filtres de dates des listes, dates des fiches) : saisie des dates au clavier possible en plus du clic (champs en haut du calendrier ; calendrier du framework NSINFO 23.9.5)
 - Titres de colonnes figés (listes et lignes des fiches) : fond rendu opaque (couleur de titre du thème posée sur la couleur de fond de la page), les lignes qui défilent dessous ne transparaissent plus (surimpression constatée sur la liste des tickets d'une fiche)

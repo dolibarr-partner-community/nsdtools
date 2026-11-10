@@ -316,3 +316,5 @@ NSDTOOLS_LOGIN_WHITE_Tooltip=Sur la page de connexion, les champs identifiant et
 NSDTOOLS_LOGIN_COLOR=Page de connexion : couleur des champs
 NSDTOOLS_LOGIN_COLOR_Tooltip=Couleur de fond des champs identifiant et mot de passe quand l'option précédente est active. Blanc par défaut.
 NsdtoolsSepLogin=Page de connexion
+NSDTOOLS_PRODDATEC=Liste des produits : filtre sur la date de création (période)
+NSDTOOLS_PRODDATEC_Tooltip=Dans la liste des produits et services, sous la colonne « Date de création » (à afficher avec le sélecteur de colonnes), une pastille ouvre le calendrier de période du framework NSINFO : la liste est filtrée sur les produits créés pendant la période. La période se saisit aussi au clavier. Activé par défaut.

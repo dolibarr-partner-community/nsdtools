@@ -153,6 +153,7 @@ div.div-table-responsive-no-min:has(> #tablelines), div.div-table-responsive:has
 	z-index: 15;
 	/* Opaque : title colour of the theme (may be translucent, e.g. dark mode or Saturne) over the body colour, else the rows scrolling under the titles show through */
 	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
+	opacity: 1 !important;	/* the theme gives the titles opacity 0.8 : the rows scrolling under them would show through */
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
 }
 <?php } ?>
@@ -192,17 +193,31 @@ div.breadCrumbHolder.md {
 /* Lists of objects : row of column titles kept at the top of the screen while scrolling (general option of the module). The row of
    search fields, printed before the titles, is not sticky : it goes away with the scroll. The block around the table scrolls
    horizontally (overflow, with a rule of the theme more specific) : sticky works only if this block does not scroll. */
-div.div-table-responsive:has(> table.liste), div.div-table-responsive-no-min:has(> table.liste) {
+/* (the table can be in a block inside the block that scrolls : div.div-table-responsive > div.div-table-responsive-inside > table) */
+div.div-table-responsive:has(table.liste), div.div-table-responsive-no-min:has(table.liste), div.div-table-responsive-inside:has(> table.liste) {
 	overflow: visible !important;
 	max-height: none !important;	/* the theme Saturne caps the block (.bodyforlist .div-table-responsive : 100vh - 220px) : with overflow visible the table would go out of it and the page, the left menu column included, would be shorter than its content */
 }
 /* Only on a table long enough (8 rows or more), see above */
 table.liste:has(tr:nth-child(n+8)) tr.liste_titre > th, table.liste:has(tr:nth-child(n+8)) tr.liste_titre > td {
 	position: sticky;
-	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky breadcrumb and tabs (js/nsdtools.js.php) */
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px) + var(--nsdtools-filter-h, 0px));	/* + height of the sticky breadcrumb and tabs and of the row of filters (js/nsdtools.js.php) */
 	z-index: 15;
 	/* Opaque : title colour of the theme (may be translucent, e.g. dark mode or Saturne) over the body colour, else the rows scrolling under the titles show through */
 	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
+	opacity: 1 !important;	/* the theme gives the titles opacity 0.8 : the rows scrolling under them would show through */
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
+}
+/* The rows themselves keep no background : the cells carry the (opaque) colour, so the slot left by the cells that stick does not show as a grey band */
+table.liste:has(tr:nth-child(n+8)) tr.liste_titre, table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter {
+	background: transparent !important;
+}
+/* The row of search fields sticks too, just above the titles : no empty band between the two when the page is scrolled */
+table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter > td, table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter > th {
+	position: sticky;
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px));
+	z-index: 15;
+	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
+	opacity: 1 !important;
 }
 <?php } ?>

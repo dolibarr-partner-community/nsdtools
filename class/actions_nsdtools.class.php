@@ -1245,6 +1245,9 @@ $(document).ready(function() {
 			print $this->clockScript();
 		}
 
+		// List of the products : filter on the date of creation (period)
+		print $this->productDateScript();
+
 		// Lists whose columns can be moved by the user (option of the list, order saved by user)
 		print $this->listColumnsScript();
 
@@ -1902,6 +1905,148 @@ jQuery(function() {
 		}
 
 		return ($res['pairs'] || $res['days']) ? $res : array();
+	}
+
+	/**
+	 * Period chosen for the filter on the date of creation of the list of the products (search_datec_start / search_datec_end, YYYY-MM-DD)
+	 *
+	 * @return	array{start:string,end:string}	Dates (empty if none or if the filter is removed)
+	 */
+	protected function productDateRange()
+	{
+		if (!getDolGlobalInt('NSDTOOLS_PRODDATEC') || GETPOST('button_removefilter_x', 'alpha') || GETPOST('button_removefilter.x', 'alpha') || GETPOST('button_removefilter', 'alpha')) {
+			return array('start' => '', 'end' => '');
+		}
+		$res = array();
+		foreach (array('start', 'end') as $bound) {
+			$value = (string) GETPOST('search_datec_'.$bound, 'alphanohtml');
+			$res[$bound] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : '';
+		}
+		return $res;
+	}
+
+	/**
+	 * Is the hook called by the list of the products and services itself (product/list.php) ? The same hooks are also called by the
+	 * queries of statistics of the products (class Product : sales of the product...), in the same context but without the alias "p".
+	 *
+	 * @return	bool
+	 */
+	protected function calledByProductList()
+	{
+		foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 8) as $frame) {
+			if (isset($frame['function']) && $frame['function'] === 'executeHooks' && isset($frame['file'])) {
+				return substr(str_replace('\\', '/', $frame['file']), -strlen('/product/list.php')) === '/product/list.php';
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Hook printFieldListWhere of the list of the products and services : filter on the date of creation (period)
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook parameters
+	 * @param	CommonObject		$object			Object
+	 * @param	string				$action			Action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function printFieldListWhere($parameters, &$object, &$action, $hookmanager)
+	{
+		if (strpos((string) (isset($parameters['context']) ? $parameters['context'] : ''), 'productservicelist') === false || !$this->calledByProductList()) {
+			return 0;
+		}
+		$range = $this->productDateRange();
+		$sql = '';
+		if ($range['start'] !== '') {
+			$d = explode('-', $range['start']);
+			$sql .= " AND p.datec >= '".$this->db->idate(dol_mktime(0, 0, 0, (int) $d[1], (int) $d[2], (int) $d[0], 'tzuserrel'))."'";
+		}
+		if ($range['end'] !== '') {
+			$d = explode('-', $range['end']);
+			$sql .= " AND p.datec <= '".$this->db->idate(dol_mktime(23, 59, 59, (int) $d[1], (int) $d[2], (int) $d[0], 'tzuserrel'))."'";
+		}
+		$this->resprints = $sql;
+		return 0;
+	}
+
+	/**
+	 * Hook printFieldListSearchParam of the list of the products and services : the period is kept in the links (sort, pages)
+	 *
+	 * @param	array<string,mixed>	$parameters		Hook parameters
+	 * @param	CommonObject		$object			Object
+	 * @param	string				$action			Action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int									0
+	 */
+	public function printFieldListSearchParam($parameters, &$object, &$action, $hookmanager)
+	{
+		if (strpos((string) (isset($parameters['context']) ? $parameters['context'] : ''), 'productservicelist') === false || !$this->calledByProductList()) {
+			return 0;
+		}
+		$range = $this->productDateRange();
+		$param = '';
+		foreach ($range as $bound => $value) {
+			if ($value !== '') {
+				$param .= '&search_datec_'.$bound.'='.urlencode($value);
+			}
+		}
+		$this->resprints = $param;
+		return 0;
+	}
+
+	/**
+	 * Script of the list of the products and services : under the column "Date de création", a chip opens the calendar of range
+	 * (module NS INFO) ; the period chosen is sent with the filters (search_datec_start / search_datec_end) and the search is launched at once.
+	 * The filter is shown when the column is displayed.
+	 *
+	 * @return	string	HTML (script), empty if not on the list of the products or if the module NS INFO is too old
+	 */
+	protected function productDateScript()
+	{
+		global $langs;
+
+		if (!getDolGlobalInt('NSDTOOLS_PRODDATEC') || strpos((string) (isset($_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] : ''), '/product/list.php') === false) {
+			return '';
+		}
+		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
+		if (!function_exists('nsinfoRangePickerLoad')) {
+			return '';
+		}
+		$langs->load('nsdtools@nsdtools');
+		$labels = array('today' => $langs->transnoentities('NsdtoolsRangeToday'), 'clear' => $langs->transnoentities('NsdtoolsRangeClear'), 'days' => $langs->transnoentities('NsdtoolsRangeDays'), 'from' => $langs->transnoentities('NsdtoolsRangeFrom'), 'to' => $langs->transnoentities('NsdtoolsRangeTo'), 'pick' => $langs->transnoentities('NsdtoolsRangePick'));
+		$range = $this->productDateRange();
+
+		return nsinfoRangePickerLoad().'<script'.(function_exists('getNonce') ? ' nonce="'.getNonce().'"' : '').'>
+jQuery(function() {
+	if (typeof nsinfoRangePicker === "undefined") { return; }
+	var lang = '.json_encode(str_replace('_', '-', $langs->defaultlang)).', labels = '.json_encode($labels).';
+	/* Cell of the filter row under the title of the column "Date de création" (same position as its title) */
+	var title = jQuery("tr.liste_titre").has("th a[href*=\"sortfield=p.datec\"], td a[href*=\"sortfield=p.datec\"]").first().children().filter(function() { return jQuery(this).find("a[href*=\"sortfield=p.datec\"]").length > 0; }).first();
+	var filterRow = jQuery("tr.liste_titre_filter").first();
+	if (!title.length || !filterRow.length) { return; }
+	var cell = filterRow.children().eq(title.parent().children().index(title));
+	if (!cell.length) { return; }
+	var form = cell.closest("form");
+	var start = jQuery("<input type=\"hidden\" name=\"search_datec_start\">").val('.json_encode($range['start']).').appendTo(cell);
+	var end = jQuery("<input type=\"hidden\" name=\"search_datec_end\">").val('.json_encode($range['end']).').appendTo(cell);
+	var chip = jQuery("<a href=\"#\" class=\"nsinfo-period-chip\"></a>").appendTo(cell);
+	function show(iso) { return iso ? new Date(iso + "T00:00:00").toLocaleDateString(lang) : "\u2026"; }
+	function text() {
+		if (!start.val() && !end.val()) { return "<span class=\"fa fa-calendar-alt\"></span> " + labels.pick; }
+		return "<span class=\"fa fa-calendar-alt\"></span> " + show(start.val()) + " &rarr; " + show(end.val());
+	}
+	chip.html(text()).on("click", function(ev) {
+		ev.preventDefault();
+		nsinfoRangePicker(chip[0], {start: start.val(), end: end.val(), workdays: [1, 2, 3, 4, 5, 6, 7], lang: lang, labels: labels, onChange: function(s, e) {
+			start.val(s);
+			end.val(e);
+			chip.html(text());
+			var button = form.find("[name=button_search], [name=button_search_x]").first();
+			if (button.length) { button.trigger("click"); } else { form.trigger("submit"); }
+		}});
+	});
+});
+</script>';
 	}
 
 	/**

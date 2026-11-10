@@ -62,7 +62,7 @@ class modNsdtools extends DolibarrModules
 		// Define some features supported by module (triggers, login, substitutions, menus, css, etc...)
 		$this->module_parts = array(
 			'triggers' => 0,
-			'hooks' => array('main', 'propalcard', 'ordercard', 'expeditioncard', 'invoicecard', 'invoicereccard', 'supplier_proposalcard', 'ordersuppliercard', 'receptioncard', 'invoicesuppliercard', 'supplierinvoicereccard', 'pdfgeneration', 'mainloginpage'),
+			'hooks' => array('main', 'productservicelist', 'propalcard', 'ordercard', 'expeditioncard', 'invoicecard', 'invoicereccard', 'supplier_proposalcard', 'ordersuppliercard', 'receptioncard', 'invoicesuppliercard', 'supplierinvoicereccard', 'pdfgeneration', 'mainloginpage'),
 			'css' => array('/nsdtools/css/nsdtools.css.php'),
 			'js' => array('/nsdtools/js/nsdtools.js.php'),
 		);
@@ -86,6 +86,7 @@ class modNsdtools extends DolibarrModules
 
 		// Option enabled at activation (a disabled option is a deleted constant)
 		$this->const = array(
+			array('NSDTOOLS_PRODDATEC', 'chaine', '1', 'List of the products : filter on the date of creation with the range calendar of the module NS INFO', 0, 'current', 0),
 			array('NSDTOOLS_LISTRANGE', 'chaine', '1', 'Lists : start and end dates chosen with the range calendar of the module NS INFO (needs NS INFO 23.8.2)', 0, 'current', 0),
 			array('NSDTOOLS_SALARY_PERIOD', 'chaine', '1', 'Card of a salary : start and end of the period chosen with the range calendar of the module NS INFO (needs NS INFO 23.8.2)', 0, 'current', 0),
 			array('NSDTOOLS_SALARY_DAYS', 'chaine', '1', 'Card of a salary : payment date and value date chosen with the one day calendar of the module NS INFO (needs NS INFO 23.8.5)', 0, 'current', 0),

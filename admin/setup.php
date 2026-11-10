@@ -83,6 +83,7 @@ $arrayofparameters = array(
 	'NSDTOOLS_STICKYTABS'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYBREADCRUMB'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYLISTHEADER'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_PRODDATEC'		=> array('type' => 'bool', 'Tooltip' => 1, 'default' => 1),
 	'NSDTOOLS_ADDLINE_RANK'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_SEP_LOGIN'		=> array('type' => 'sep', 'col' => 3, 'title' => $langs->trans('NsdtoolsSepLogin')),
 	'NSDTOOLS_LOGIN_WHITE'		=> array('type' => 'bool', 'Tooltip' => 1),

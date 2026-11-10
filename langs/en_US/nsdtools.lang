@@ -316,3 +316,5 @@ NSDTOOLS_LOGIN_WHITE_Tooltip=On the login page, the login and password fields st
 NSDTOOLS_LOGIN_COLOR=Login page: color of the fields
 NSDTOOLS_LOGIN_COLOR_Tooltip=Background color of the login and password fields when the previous option is enabled. White by default.
 NsdtoolsSepLogin=Login page
+NSDTOOLS_PRODDATEC=List of the products: filter on the creation date (period)
+NSDTOOLS_PRODDATEC_Tooltip=In the list of the products and services, under the column "Creation date" (to display with the column selector), a chip opens the range calendar of the NSINFO framework: the list is filtered on the products created during the period. The period can also be typed. Enabled by default.
