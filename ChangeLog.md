@@ -1,5 +1,11 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.3.3 - 09/11/2026
+- Calendriers de période et de jour (filtres de dates des listes, dates des fiches) : saisie des dates au clavier possible en plus du clic (champs en haut du calendrier ; calendrier du framework NSINFO 23.9.5)
+- Titres de colonnes figés (listes et lignes des fiches) : fond rendu opaque (couleur de titre du thème posée sur la couleur de fond de la page), les lignes qui défilent dessous ne transparaissent plus (surimpression constatée sur la liste des tickets d'une fiche)
+- Titres de colonnes figés : seulement sur un tableau d'au moins 8 lignes ; sur un tableau court (liste des tickets d'une fiche avec une seule ligne) les titres, retenus par le bas du tableau, laissaient une bande vide à leur place et recouvraient la dernière ligne
+- Réglages : sections en sous-onglets verticaux, « Général » avant « Boutons » ; le dernier sous-onglet ouvert est mémorisé
+
 ## 23.3.2 - 08/11/2026
 - Listes, colonnes déplaçables et redimensionnables : ajout des listes des paiements fournisseurs (fourn/paiement/list.php) et clients (compta/paiement/list.php) des comptes bancaires (compta/bank/list.php) et des ordres (compta/prelevement/orders_list.php) des lignes (compta/prelevement/list.php) des demandes (compta/prelevement/demandes.php) des rejets (compta/prelevement/rejets.php) des factures d'un bon de prélèvement (compta/prelevement/factures.php) et des partenariats (partnership/partnership_list.php), options NSDTOOLS_LISTCOLS_SUPPLIER_PAYMENT, NSDTOOLS_LISTCOLS_PAYMENT et NSDTOOLS_LISTCOLS_BANKACCOUNT et NSDTOOLS_LISTCOLS_DIRECTDEBIT_ORDER et NSDTOOLS_LISTCOLS_DIRECTDEBIT_LINE et NSDTOOLS_LISTCOLS_DIRECTDEBIT_REQUEST et NSDTOOLS_LISTCOLS_DIRECTDEBIT_REJECT et NSDTOOLS_LISTCOLS_DIRECTDEBIT_INVOICE et NSDTOOLS_LISTCOLS_PARTNERSHIP activées par défaut (Réglages > Listes ; réactiver le module pour la créer)
 

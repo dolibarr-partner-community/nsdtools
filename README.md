@@ -3,7 +3,7 @@
 ## Informations
 
 - Numéro du module : 500000
-- Dernière mise à jour : 08/11/2026
+- Dernière mise à jour : 10/11/2026
 - Éditeur : [NSINFO](https://www.ns-info.fr)
 - Thème : Eldy Menu
 - Licence : GPLv3
@@ -11,10 +11,10 @@
 
 ### Version
 
-- Version : 23.3.2
+- Version : 23.3.3
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 19.0.0 - 24.0.x
-- NSINFO Framework : 23.9.2
+- NSINFO Framework : 23.9.5
 
 ## Liens
 
@@ -100,7 +100,7 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 
 ## Installation
 
-**Prérequis : le framework NSINFO (module « NS INFO ») doit être installé et activé, version 23.9.2 ou supérieure.**
+**Prérequis : le framework NSINFO (module « NS INFO ») doit être installé et activé, version 23.9.5 ou supérieure.**
 Sans lui, l'activation du module est refusée avec un message d'erreur.
 
 ### Méthode :

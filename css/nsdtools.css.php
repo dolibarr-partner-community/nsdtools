@@ -146,11 +146,13 @@ div.div-table-responsive-no-min:has(> #tablelines), div.div-table-responsive:has
 	overflow: visible;
 }
 /* Under the top menu of the theme, itself sticky (height 50px) unless THEME_STICKY_TOPMENU is disabled ; under it in the stacking order */
-#tablelines tr.liste_titre:first-child > th, #tablelines tr.liste_titre:first-child > td {
+/* Only on a table long enough (8 rows or more) : on a short table the sticky titles are held back by the end of the table, leave an empty band at their place and cover the last rows */
+#tablelines:has(tr:nth-child(n+8)) tr.liste_titre:first-child > th, #tablelines:has(tr:nth-child(n+8)) tr.liste_titre:first-child > td {
 	position: sticky;
 	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky breadcrumb and tabs (js/nsdtools.js.php) */
 	z-index: 15;
-	background-color: var(--colorbacktitle1, #f0f0f0);
+	/* Opaque : title colour of the theme (may be translucent, e.g. dark mode or Saturne) over the body colour, else the rows scrolling under the titles show through */
+	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
 }
 <?php } ?>
@@ -194,11 +196,13 @@ div.div-table-responsive:has(> table.liste), div.div-table-responsive-no-min:has
 	overflow: visible !important;
 	max-height: none !important;	/* the theme Saturne caps the block (.bodyforlist .div-table-responsive : 100vh - 220px) : with overflow visible the table would go out of it and the page, the left menu column included, would be shorter than its content */
 }
-table.liste tr.liste_titre > th, table.liste tr.liste_titre > td {
+/* Only on a table long enough (8 rows or more), see above */
+table.liste:has(tr:nth-child(n+8)) tr.liste_titre > th, table.liste:has(tr:nth-child(n+8)) tr.liste_titre > td {
 	position: sticky;
 	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky breadcrumb and tabs (js/nsdtools.js.php) */
 	z-index: 15;
-	background-color: var(--colorbacktitle1, #f0f0f0);
+	/* Opaque : title colour of the theme (may be translucent, e.g. dark mode or Saturne) over the body colour, else the rows scrolling under the titles show through */
+	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
 }
 <?php } ?>

@@ -147,7 +147,7 @@ print load_fiche_titre($langs->trans($page_name), $linkback, 'object_nsdtools@ns
 $head = nsdtoolsAdminPrepareHead();
 print dol_get_fiche_head($head, 'settings', $langs->trans("Settings"), -1, "nsdtools@nsdtools");
 
-// One tab by section of options (the sections are the titles of the table above), each with its colored icon ; the tab chosen is kept
+// One vertical tab by section of options (the sections are the titles of the table above), each with its colored icon ; the tab chosen is kept
 ob_start();
 nsinfoSetup($arrayofparameters);
 $html = ob_get_clean();
@@ -160,34 +160,37 @@ $parts = array_values(array_filter($parts, function ($part) {
 	return trim($part) !== '';
 }));
 if (count($parts) == count($sections)) {
-	print '<div class="nsinfo-subtabs" role="tablist">';
+	// General options first, then the buttons (the parameters are declared in the reverse order)
+	$sections = array_reverse($sections);
+	$parts = array_reverse($parts);
+	// Vertical tabs (framework NSINFO), the last one opened is kept
+	$vhead = array();
 	foreach ($sections as $i => $section) {
-		print '<a href="#section'.$i.'" class="nsinfo-subtab" data-section="'.$i.'" role="tab"><i class="fas '.$section[1].' paddingright" style="color: '.$section[2].';"></i>'.$langs->trans($section[0]).'</a>';
+		$vhead[] = array('#section'.$i, '<i class="fas '.$section[1].' paddingright pictofixedwidth" style="color: '.$section[2].';"></i>'.dol_escape_htmltag($langs->trans($section[0])), 'section'.$i);
 	}
-	print '</div>';
+	nsinfoVerticalTabsStart($vhead, '');
 	foreach ($parts as $i => $part) {
 		// The tab already gives the title of the section
 		$part = preg_replace('#^\s*<table class="centpercent notopnoleftnoright table-fiche-title.*?</table>\s*#s', '', $part, 1);
 		print '<div class="nsdtools-section" data-section="'.$i.'">'.$part.'</div>';
 	}
-	print '<style>
-</style>
-<script>
+	print '<script>
 jQuery(function() {
-	var tabs = jQuery(".nsinfo-subtab"), sections = jQuery(".nsdtools-section"), key = "nsdtools_section";
+	var tabs = jQuery(".nsinfo-vtabs-nav a"), sections = jQuery(".nsdtools-section"), key = "nsdtools_section";
 	function show(i) {
 		i = +i;
 		if (!sections.filter("[data-section=" + i + "]").length) { i = 0; }
-		tabs.removeClass("active").filter("[data-section=" + i + "]").addClass("active");
+		tabs.removeClass("active").filter("[href=\\"#section" + i + "\\"]").addClass("active");
 		sections.hide().filter("[data-section=" + i + "]").show();
 		try { window.localStorage.setItem(key, i); } catch (e) {}
 	}
 	var start = 0, m = /^#section(\\d+)$/.exec(window.location.hash || "");
 	if (m) { start = +m[1]; } else { try { start = +(window.localStorage.getItem(key) || 0); } catch (e) {} }
-	tabs.on("click", function(ev) { ev.preventDefault(); show(jQuery(this).data("section")); });
+	tabs.on("click", function(ev) { ev.preventDefault(); show((jQuery(this).attr("href") || "").replace("#section", "")); });
 	show(start);
 });
 </script>';
+	nsinfoVerticalTabsEnd();
 } else {
 	print $html;
 }
