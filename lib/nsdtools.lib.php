@@ -587,6 +587,9 @@ function nsdtoolsDropzoneEnabled($type, $name)
  */
 function nsdtoolsDropzoneOnPage()
 {
+	if (defined('NSDTOOLS_NO_DROPZONE')) {
+		return false;	// A page can refuse the zone : define('NSDTOOLS_NO_DROPZONE', 1) before main.inc.php
+	}
 	$self = (string) (isset($_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] : '');
 	if (preg_match('#/custom/([^/]+)/#', $self, $reg)) {
 		return !in_array($reg[1], array('nsinfo')) && nsdtoolsDropzoneEnabled('custom', $reg[1]);
