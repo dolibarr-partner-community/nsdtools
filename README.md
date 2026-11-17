@@ -3,7 +3,7 @@
 ## Informations
 
 - Numéro du module : 500000
-- Dernière mise à jour : 16/11/2026
+- Dernière mise à jour : 17/11/2026
 - Éditeur : [NSINFO](https://www.ns-info.fr)
 - Thème : Eldy Menu
 - Licence : GPLv3
@@ -11,7 +11,7 @@
 
 ### Version
 
-- Version : 23.3.5
+- Version : 23.3.6
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 19.0.0 - 24.0.x
 - NSINFO Framework : 23.9.11
@@ -71,7 +71,12 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 
 ### Listes : titres des colonnes toujours visibles
 
-- Option générale (onglet « Réglages ») : dans toutes les listes de Dolibarr, la ligne de titres des colonnes reste visible en haut de l'écran pendant le défilement ; la zone de recherche, au-dessus des titres, disparaît avec le défilement (la liste ne défile plus horizontalement sur les petits écrans).
+- Option (Réglages, sous-onglet « Listes ») : dans toutes les listes de Dolibarr, la ligne de titres des colonnes reste visible en haut de l'écran pendant le défilement ; la zone de recherche, au-dessus des titres, disparaît avec le défilement (la liste ne défile plus horizontalement sur les petits écrans).
+
+### Listes : colonnes déplaçables, redimensionnables et fixables
+
+- Options de l'onglet « Listes » : dans les listes activées, chaque utilisateur déplace les colonnes avec la poignée du titre, change leur largeur en faisant glisser le bord droit, et **fixe une colonne à gauche** avec le petit picto d'épingle placé sous la poignée (droit et coloré quand la colonne est fixée). Les colonnes fixées forment un bloc à gauche de la liste, restent visibles quand la liste défile horizontalement ; une colonne fixée se place à droite de la dernière colonne fixée ; en la libérant, elle reprend sa place d'origine. Tout est enregistré pour chaque utilisateur ; le bouton de remise à zéro rétablit l'ordre d'origine.
+- Option « Listes : défilement dans leur cadre » (Réglages, sous-onglet « Listes ») (désactivée par défaut) : le bloc autour de la liste défile par lui-même, sa barre de défilement horizontale est celle de la page centrale et ne passe plus sous le menu de gauche ; les titres et les colonnes fixées restent visibles aux bords du cadre.
 
 ### Onglets des fiches toujours visibles
 

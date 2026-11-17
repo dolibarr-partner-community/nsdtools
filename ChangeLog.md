@@ -1,5 +1,11 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.3.6 - 17/11/2026
+- Listes dont les colonnes sont déplaçables : colonnes fixables à gauche, avec un petit picto d'épingle sous la poignée du titre, qui change d'aspect (droit et coloré quand la colonne est fixée, penché et estompé sinon). Les colonnes fixées forment un bloc à gauche de la liste, restent visibles quand la liste défile horizontalement, et une colonne fixée se place à droite de la dernière colonne fixée ; libérer une colonne la remet à sa place d'origine. Enregistré pour chaque utilisateur ; le bouton de remise à zéro les libère. Option des réglages (Listes), activée par défaut (sur une installation existante, désactiver puis réactiver le module crée l'option)
+- Nouvelle option « Listes : défilement dans leur cadre » (désactivée par défaut) : le bloc autour de la liste défile par lui-même, sa barre de défilement horizontale (et la verticale) est celle de la page centrale et ne passe plus sous le menu de gauche ; les titres des colonnes et les colonnes fixées restent visibles aux bords du cadre
+- Réglages : les options qui concernent les listes (titres des colonnes toujours visibles, défilement dans leur cadre) sont regroupées dans un sous-onglet « Listes » des Réglages (entre « Général » et « Boutons »)
+- Colonnes fixées : leurs titres restent au-dessus des titres des colonnes qui défilent (le z-index des cellules fixées était écrasé par la règle des titres figés, les titres qui défilaient passaient par-dessus)
+
 ## 23.3.5 - 16/11/2026
 - Zone de dépôt de fichiers : une page peut la refuser avec `define('NSDTOOLS_NO_DROPZONE', 1)` avant main.inc.php (utilisé par dolistorefct pour l'import du fichier CSV)
 

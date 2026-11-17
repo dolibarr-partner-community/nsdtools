@@ -221,3 +221,35 @@ table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter > td, table.liste:has(t
 	opacity: 1 !important;
 }
 <?php } ?>
+
+<?php if (getDolGlobalInt('NSDTOOLS_LISTBOX')) { ?>
+/* Lists in their own frame (general option of the module, class on the body and height in --nsdtools-box-h given by js/nsdtools.js.php) : the block around the list
+   scrolls by itself in both directions, so its scrollbars are those of the central page (the horizontal one no longer runs under the left menu). The titles and the
+   fixed columns stick to the edges of the frame, not of the window. More specific than the rules of the option "titles of the lists always visible" (overflow visible). */
+body.nsdtools-listbox div.div-table-responsive:has(table.liste), body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste) {
+	overflow: auto !important;
+	max-height: var(--nsdtools-box-h, 70vh) !important;
+}
+body.nsdtools-listbox div.div-table-responsive-inside:has(> table.liste) {
+	overflow: visible !important;
+	max-height: none !important;
+}
+body.nsdtools-listbox table.liste tr.liste_titre > th, body.nsdtools-listbox table.liste tr.liste_titre > td {
+	position: sticky;
+	top: var(--nsdtools-filter-h, 0px) !important;
+	z-index: 15;
+	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
+	opacity: 1 !important;
+	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
+}
+body.nsdtools-listbox table.liste tr.liste_titre_filter > td, body.nsdtools-listbox table.liste tr.liste_titre_filter > th {
+	position: sticky;
+	top: 0 !important;
+	z-index: 15;
+	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
+	opacity: 1 !important;
+}
+body.nsdtools-listbox table.liste tr.liste_titre, body.nsdtools-listbox table.liste tr.liste_titre_filter {
+	background: transparent !important;
+}
+<?php } ?>

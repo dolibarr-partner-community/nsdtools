@@ -74,6 +74,11 @@ $arrayofparameters = array(
 	'NSDTOOLS_SAVELINES_LABEL'	=> array('type' => 'text', 'size' => '40', 'default' => $langs->transnoentitiesnoconv('NsdtoolsSaveLines'), 'Tooltip' => 1),
 	'NSDTOOLS_SAVELINES_COLOR'	=> array('type' => 'color', 'Tooltip' => 1),
 	'TABFIN'					=> array('type' => 'tabfin'),
+	'NSDTOOLS_LISTSOPT'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_LISTSOPT'),
+	'TABDEB1'					=> array('type' => 'tabdeb'),
+	'NSDTOOLS_STICKYLISTHEADER'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_LISTBOX'			=> array('type' => 'bool', 'Tooltip' => 1),
+	'TABFIN1'					=> array('type' => 'tabfin'),
 	'NSDTOOLS_GENERAL'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_GENERAL'),
 	'TABDEB0'					=> array('type' => 'tabdeb'),
 	'NSDTOOLS_DELETELINES'		=> array('type' => 'bool', 'Tooltip' => 1),
@@ -82,7 +87,6 @@ $arrayofparameters = array(
 	'NSDTOOLS_STICKYHEADER'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYTABS'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYBREADCRUMB'	=> array('type' => 'bool', 'Tooltip' => 1),
-	'NSDTOOLS_STICKYLISTHEADER'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_PRODDATEC'		=> array('type' => 'bool', 'Tooltip' => 1, 'default' => 1),
 	'NSDTOOLS_ADDLINE_RANK'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_SEP_LOGIN'		=> array('type' => 'sep', 'col' => 3, 'title' => $langs->trans('NsdtoolsSepLogin')),
@@ -154,6 +158,7 @@ nsinfoSetup($arrayofparameters);
 $html = ob_get_clean();
 $sections = array(
 	array('NsdtoolsSectionButtons', 'fa-palette', '#e67e22'),
+	array('NsdtoolsSectionLists', 'fa-th-list', '#16a085'),
 	array('NsdtoolsSectionGeneral', 'fa-sliders-h', '#3879B2'),
 );
 $parts = preg_split('/(?=<table class="centpercent notopnoleftnoright table-fiche-title)/', $html, -1, PREG_SPLIT_NO_EMPTY);
@@ -161,7 +166,7 @@ $parts = array_values(array_filter($parts, function ($part) {
 	return trim($part) !== '';
 }));
 if (count($parts) == count($sections)) {
-	// General options first, then the buttons (the parameters are declared in the reverse order)
+	// General options first, then the lists, then the buttons (the parameters are declared in the reverse order)
 	$sections = array_reverse($sections);
 	$parts = array_reverse($parts);
 	// Vertical tabs (framework NSINFO), the last one opened is kept

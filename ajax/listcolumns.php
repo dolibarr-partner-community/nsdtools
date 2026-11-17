@@ -19,7 +19,8 @@
  * \file    nsdtools/ajax/listcolumns.php
  * \ingroup nsdtools
  * \brief   Saves the order of the columns of a list for the user logged (parameter NSDTOOLS_COLS_<KEY> of the user).
- *          POST : key (list, see nsdtoolsLists()), order (JSON array of the signatures of the columns, empty = default order)
+ *          POST : key (list, see nsdtoolsLists()), order (JSON array of the signatures of the columns, empty = default order),
+ *          widths (JSON object), pinned (JSON array of the signatures of the columns fixed on the left)
  */
 
 if (!defined('NOTOKENRENEWAL')) {
@@ -78,6 +79,25 @@ if (GETPOSTISSET('widths')) {
 		}
 	}
 	$res = dol_set_user_param($db, $conf, $user, array('NSDTOOLS_COLW_'.$key => $widths ? json_encode($widths) : ''));
+	if (!GETPOSTISSET('order')) {
+		print json_encode(array('ok' => ($res > 0 ? 1 : 0)));
+		$db->close();
+		exit;
+	}
+}
+
+// Columns fixed on the left (option NSDTOOLS_LISTCOLS_PIN) : signatures in the order of the fixed block, saved with the order or alone
+if (GETPOSTISSET('pinned')) {
+	$pinned = array();
+	$decoded = json_decode((string) GETPOST('pinned', 'none'), true);
+	if (is_array($decoded)) {
+		foreach (array_slice($decoded, 0, 80) as $signature) {
+			if (is_string($signature) && $signature !== '' && dol_strlen($signature) <= 120) {
+				$pinned[] = $signature;
+			}
+		}
+	}
+	$res = dol_set_user_param($db, $conf, $user, array('NSDTOOLS_COLF_'.$key => $pinned ? json_encode($pinned) : ''));
 	if (!GETPOSTISSET('order')) {
 		print json_encode(array('ok' => ($res > 0 ? 1 : 0)));
 		$db->close();

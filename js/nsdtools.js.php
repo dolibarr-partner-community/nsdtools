@@ -82,7 +82,7 @@ if (empty($dolibarr_nocache)) {
 }
 
 // Nothing to do if the sticky breadcrumb, tabs and column titles are not enabled (general options of the module)
-if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_STICKYTABS') && !getDolGlobalInt('NSDTOOLS_STICKYHEADER') && !getDolGlobalInt('NSDTOOLS_STICKYLISTHEADER')) {
+if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_STICKYTABS') && !getDolGlobalInt('NSDTOOLS_STICKYHEADER') && !getDolGlobalInt('NSDTOOLS_STICKYLISTHEADER') && !getDolGlobalInt('NSDTOOLS_LISTBOX')) {
 	exit;
 }
 ?>
@@ -117,6 +117,24 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 		/* Row of search fields of the lists : sticky too, the titles are under it (--nsdtools-filter-h) */
 		var filterrow = document.querySelector('table.liste tr.liste_titre_filter');
 		document.documentElement.style.setProperty('--nsdtools-filter-h', (filterrow ? filterrow.offsetHeight : 0) + 'px');
+		nsdtoolsListBox();
+	}
+	/* Lists in their own frame (option NSDTOOLS_LISTBOX, see css/nsdtools.css.php) : the block around the list scrolls by itself, its scrollbars
+	   (horizontal and vertical) are those of the central page, not of the whole window under the left menu. Height of the frame given to the CSS (--nsdtools-box-h) :
+	   from its top to the bottom of the window. */
+	var listbox = <?php echo getDolGlobalInt('NSDTOOLS_LISTBOX') ? 'true' : 'false'; ?>;
+	function nsdtoolsListBox() {
+		if (!listbox) {
+			return;
+		}
+		var tbl = document.querySelector('table.liste');
+		var wrap = tbl ? tbl.closest('div.div-table-responsive, div.div-table-responsive-no-min') : null;
+		if (!wrap) {
+			return;
+		}
+		document.body.classList.add('nsdtools-listbox');
+		var top = wrap.getBoundingClientRect().top;	/* from the top of the frame as displayed now to the bottom of the window */
+		document.documentElement.style.setProperty('--nsdtools-box-h', Math.max(260, window.innerHeight - top - 36) + 'px');
 	}
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', nsdtoolsSticky);
