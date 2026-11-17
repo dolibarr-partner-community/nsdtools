@@ -70,6 +70,7 @@ $arrayofparameters = array(
 	'TABDEB'					=> array('type' => 'tabdeb'),
 );
 $arrayofparameters['NSDTOOLS_LISTCOLS_RESIZE'] = array('type' => 'bool', 'Tooltip' => 1);
+$arrayofparameters['NSDTOOLS_LISTCOLS_AUTOFIT'] = array('type' => 'bool', 'Tooltip' => 1);
 $arrayofparameters['NSDTOOLS_LISTCOLS_PIN'] = array('type' => 'bool', 'Tooltip' => 1);
 foreach ($lists as $key => $list) {
 	$arrayofparameters['NSDTOOLS_LISTCOLS_'.$key] = array('type' => 'bool', 'Tooltip' => 1);

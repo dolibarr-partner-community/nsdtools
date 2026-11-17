@@ -229,6 +229,16 @@ table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter > td, table.liste:has(t
 body.nsdtools-listbox div.div-table-responsive:has(table.liste), body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste) {
 	overflow: auto !important;
 	max-height: var(--nsdtools-box-h, 70vh) !important;
+	width: var(--nsdtools-box-w, auto) !important;	/* the width left by the window (js/nsdtools.js.php) : the page does not grow with the list */
+	max-width: var(--nsdtools-box-w, none) !important;
+}
+body.nsdtools-listbox table.liste select.select2-hidden-accessible {	/* the hidden select of a filter (cell in direction rtl, class onrightofpage) was placed tens of thousands of pixels to the right : the frame scrolled far beyond the last column */
+	left: 0 !important;
+	right: auto !important;
+}
+body.nsdtools-listbox div.liste_titre_bydiv {	/* the band above the list (search, buttons) stays within the frame, whatever the width given to it by the script of the columns */
+	max-width: calc(var(--nsdtools-box-w, 100%) - var(--nsdtools-sb-w, 0px)) !important;
+	box-sizing: border-box;
 }
 body.nsdtools-listbox div.div-table-responsive-inside:has(> table.liste) {
 	overflow: visible !important;

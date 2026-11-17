@@ -78,6 +78,7 @@ $arrayofparameters = array(
 	'TABDEB1'					=> array('type' => 'tabdeb'),
 	'NSDTOOLS_STICKYLISTHEADER'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_LISTBOX'			=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_LISTCOLS_SELLEFT'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'TABFIN1'					=> array('type' => 'tabfin'),
 	'NSDTOOLS_GENERAL'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_GENERAL'),
 	'TABDEB0'					=> array('type' => 'tabdeb'),

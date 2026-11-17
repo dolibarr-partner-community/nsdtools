@@ -1385,7 +1385,7 @@ jQuery(function() { setTimeout(function() {	/* after the script of the checkboxe
 		$saved = json_decode((string) ($user->conf->{'NSDTOOLS_COLS_'.$key} ?? ''), true);
 		$savedw = json_decode((string) ($user->conf->{'NSDTOOLS_COLW_'.$key} ?? ''), true);
 		$savedpin = json_decode((string) ($user->conf->{'NSDTOOLS_COLF_'.$key} ?? ''), true);
-		$cfg = array('key' => $key, 'order' => is_array($saved) ? $saved : array(), 'pin' => getDolGlobalInt('NSDTOOLS_LISTCOLS_PIN') ? 1 : 0, 'pinned' => is_array($savedpin) ? array_values($savedpin) : array(), 'pintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnPin')), 'unpintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnUnpin')), 'resize' => getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') ? 1 : 0, 'widths' => (is_array($savedw) && $savedw) ? $savedw : new stdClass(), 'resizetitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnResize')), 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnGrip')), 'reset' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnReset')));
+		$cfg = array('key' => $key, 'order' => is_array($saved) ? $saved : array(), 'selleft' => getDolGlobalInt('NSDTOOLS_LISTCOLS_SELLEFT') ? 1 : 0, 'autofit' => (getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') && getDolGlobalInt('NSDTOOLS_LISTCOLS_AUTOFIT')) ? 1 : 0, 'pin' => getDolGlobalInt('NSDTOOLS_LISTCOLS_PIN') ? 1 : 0, 'pinned' => is_array($savedpin) ? array_values($savedpin) : array(), 'pintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnPin')), 'unpintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnUnpin')), 'resize' => getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') ? 1 : 0, 'widths' => (is_array($savedw) && $savedw) ? $savedw : new stdClass(), 'resizetitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnResize')), 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnGrip')), 'reset' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnReset')));
 
 		return '<style>
 .nsdtools-colgrip { display: inline-grid; grid-template-columns: repeat(2, 4px); gap: 2px; margin-right: 6px; padding: 3px 2px; vertical-align: middle; cursor: grab; touch-action: none; opacity: 0.55; }
@@ -1399,7 +1399,11 @@ jQuery(function() { setTimeout(function() {	/* after the script of the checkboxe
 @media (pointer: coarse) { .nsdtools-colpin { font-size: 15px; padding: 3px; } }
 .nsdtools-colfix { position: sticky !important; z-index: 12 !important; }
 tr.liste_titre > .nsdtools-colfix, tr.liste_titre_filter > .nsdtools-colfix { z-index: 17 !important; }
-.nsdtools-colfixlast { box-shadow: 2px 0 3px rgba(0, 0, 0, 0.15), 0 2px 3px rgba(0, 0, 0, 0.08) !important; }
+table.nsdtools-scrolled .nsdtools-colfixfirst::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 1px; background: #d7d7d7; pointer-events: none; }	/* the left border of the table scrolls away with the list : the first fixed column carries it, only once the list is scrolled (else it would double the border of the table) */
+.nsdtools-colfix { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13) !important; }	/* the line at the right edge of each fixed column : the borders of the cells are not kept by the cells that stick when the list scrolls */
+tr.liste_titre > .nsdtools-colfix, tr.liste_titre_filter > .nsdtools-colfix { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13), 0 2px 3px rgba(0, 0, 0, 0.08) !important; }
+.nsdtools-colfixlast, tr.liste_titre > .nsdtools-colfixlast, tr.liste_titre_filter > .nsdtools-colfixlast { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13), 2px 0 3px rgba(0, 0, 0, 0.15), 0 2px 3px rgba(0, 0, 0, 0.08) !important; }
+table.nsdtools-measure td { white-space: nowrap !important; }
 .nsdtools-colresize { position: absolute; top: 0; right: -4px; bottom: 0; width: 9px; z-index: 5; cursor: col-resize; touch-action: none; }
 .nsdtools-colresize:hover, .nsdtools-colresizing .nsdtools-colresize { background: linear-gradient(to right, transparent 3px, #3879B2 3px, #3879B2 6px, transparent 6px); }
 @media (pointer: coarse) { .nsdtools-colresize { width: 18px; right: -9px; } }
@@ -1520,7 +1524,7 @@ jQuery(function() {
 		var el = table[0].parentElement;
 		while (el && el !== document.body && el !== document.documentElement) {
 			var ox = window.getComputedStyle(el).overflowX;
-			if (ox === "auto" || ox === "scroll") { return 0; }
+			if (ox === "auto" || ox === "scroll") { return Math.round((parseFloat(window.getComputedStyle(table[0]).borderLeftWidth) || 0) * 100) / 100; }	/* the cells start after the left border of the table : the fixed column sticks at the same place, it does not move when the list starts to scroll */
 			el = el.parentElement;
 		}
 		var idl = document.getElementById("id-left");
@@ -1539,9 +1543,10 @@ jQuery(function() {
 			dataRows().each(function() { var c = cells(this); for (var q = 0; q <= lastIdx; q++) { c[q].style.left = lefts[q] + "px"; } });
 			return;
 		}
-		table.find(".nsdtools-colfix").each(function() { this.style.left = ""; this.style.backgroundColor = ""; }).removeClass("nsdtools-colfix nsdtools-colfixlast");
+		table.find(".nsdtools-colfix").each(function() { this.style.left = ""; this.style.backgroundColor = ""; }).removeClass("nsdtools-colfix nsdtools-colfixlast nsdtools-colfixfirst");
 		var sigs = signatures(), last = -1, i;
 		sigs.forEach(function(s, k) { if (pinned.indexOf(s) >= 0) { last = k; } });
+		if (cfg.selleft && last < 0 && titles().first().is(".maxwidthsearch")) { last = 0; }	/* the column of selection on the left stays visible when the list scrolls */
 		if (last < 0) { return; }
 		var left = [], acc = baseLeft();
 		titles().each(function(k) { if (k <= last) { left.push(acc); acc += this.getBoundingClientRect().width; } });
@@ -1556,10 +1561,20 @@ jQuery(function() {
 			for (i = 0; i <= last; i++) {
 				c[i].style.left = left[i] + "px";
 				c[i].style.backgroundColor = colors[r][i];
-				jQuery(c[i]).addClass("nsdtools-colfix" + (i === last ? " nsdtools-colfixlast" : ""));
+				jQuery(c[i]).addClass("nsdtools-colfix" + (i === last ? " nsdtools-colfixlast" : "") + (i === 0 ? " nsdtools-colfixfirst" : ""));
 			}
 		});
 	}
+	function updateScrolled() {	/* list scrolled horizontally : the left border of the table is out of sight (see the CSS nsdtools-scrolled) */
+		var el = table[0].parentElement, sc = null;
+		while (el && el !== document.body && el !== document.documentElement) {
+			var ox = window.getComputedStyle(el).overflowX;
+			if (ox === "auto" || ox === "scroll") { sc = el; break; }
+			el = el.parentElement;
+		}
+		table.toggleClass("nsdtools-scrolled", (sc ? sc.scrollLeft : window.pageXOffset) > 1);
+	}
+	document.addEventListener("scroll", function() { if (cfg.pin) { window.requestAnimationFrame(updateScrolled); } }, true);
 	function placePinned() {	/* the fixed columns first, in their order, then the others in their natural order */
 		applyOrder(pinned.concat(base.filter(function(s) { return pinned.indexOf(s) < 0; })));
 		if (frozen) { titles().each(function() { setWidth(this, parseInt(this.style.width, 10) || Math.round(this.getBoundingClientRect().width)); }); }	/* the widths of the colgroup follow the columns */
@@ -1615,7 +1630,16 @@ jQuery(function() {
 	function syncBand() {
 		var band = table.closest("div[class*=div-table-responsive]").prevAll(".liste_titre_bydiv").first();
 		/* Outer width of the band (borders and padding included : border-box) = real width of the table as displayed, measured after the width is applied */
-		if (band.length) { band.css({boxSizing: "border-box", width: table[0].getBoundingClientRect().width + "px", maxWidth: "100%"}); }
+		if (band.length) {
+			var wrap = table.closest("div[class*=div-table-responsive]"), w = table[0].getBoundingClientRect().width;
+			/* A table inside a block that scrolls (own frame) : the band does not go beyond that block, else its fixed width widens the page and a second horizontal scrollbar appears under the left menu */
+			if (wrap.length && /auto|scroll/.test(window.getComputedStyle(wrap[0]).overflowX)) { w = Math.min(w, wrap[0].clientWidth); }	/* clientWidth : without the vertical scrollbar of the frame */
+			band.css({boxSizing: "border-box", width: w + "px", maxWidth: "100%"});
+		}
+	}
+	/* The height of the row of filters changes with the widths (fields that wrap or not) : the offset of the sticky titles is measured again (js/nsdtools.js.php listens to the resize of the window) */
+	function refreshStickyHeights() {
+		window.requestAnimationFrame(function() { window.dispatchEvent(new Event("resize")); });
 	}
 	function totalWidth() { var t = 0; titles().each(function() { t += this.getBoundingClientRect().width; }); return Math.round(t); }
 	function markResize() {
@@ -1633,6 +1657,14 @@ jQuery(function() {
 		jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, widths: JSON.stringify(out)});
 	}
 
+	/* Column of selection (search buttons, field selector, checkbox of the lines) on the left (option NSDTOOLS_LISTCOLS_SELLEFT, lists only) : the last column of actions goes first */
+	if (cfg.selleft) {
+		var actionIdx = -1;
+		titles().each(function(k) { if (jQuery(this).is(".maxwidthsearch")) { actionIdx = k; } });
+		if (actionIdx > 0) {
+			dataRows().each(function() { var c = cells(this); if (c[actionIdx]) { this.insertBefore(c[actionIdx], c[0]); } });
+		}
+	}
 	var existing = signatures();
 	if (cfg.pin) { pinned = pinned.filter(function(sg) { return existing.indexOf(sg) >= 0; }); }
 	base = cfg.order.filter(function(sg) { return existing.indexOf(sg) >= 0; });	/* the saved order, then the columns it does not know in their original order */
@@ -1644,6 +1676,7 @@ jQuery(function() {
 		markResize();
 	}
 	applySticky();
+	updateScrolled();
 	jQuery(window).on("resize.nsdtoolspin load.nsdtoolspin", applySticky);
 
 	/* Button to put the columns back in the order of Dolibarr (in the column of actions of the titles, else above the list) : the order saved is deleted, the list is displayed again */
@@ -1694,8 +1727,44 @@ jQuery(function() {
 		setTimeout(function() { suppress = false; }, 0);
 		saveWidths();
 		applySticky();
+		refreshStickyHeights();
 	});
 	table.on("click", ".nsdtools-colresize", function(ev) { ev.stopPropagation(); ev.preventDefault(); });
+	/* Double click on the edge of a title (option NSDTOOLS_LISTCOLS_AUTOFIT) : every column takes the width of its content, titles excluded (wider or narrower than before) */
+	function autoFit() {
+		freeze();
+		var rows = dataRows().not(".liste_titre, .liste_titre_filter").get(), ws = [], total = 0;	/* the rows of titles and of filters are not measured : their fields (select, calendars) take the width of the column */
+		table.addClass("nsdtools-measure");
+		titles().each(function(i) {
+			var w = 0;
+			if (fixed(this)) { ws.push(Math.round(this.getBoundingClientRect().width)); return; }
+			rows.forEach(function(row) {
+				var cell = cells(row)[i];
+				if (!cell) { return; }
+				var cs = window.getComputedStyle(cell), range = document.createRange();
+				range.selectNodeContents(cell);
+				var cw = range.getBoundingClientRect().width;
+				jQuery(cell).find("input:not([type=hidden]), select, textarea").each(function() { cw = Math.max(cw, this.getBoundingClientRect().width); });
+				w = Math.max(w, cw + (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0));
+			});
+			var capped = Math.ceil(w) + 2 > 420;
+			ws.push(Math.min(420, Math.max(40, Math.ceil(w) + 2)));	/* 420 px at most : a long text (note, description) would else make a huge column */
+			rows.forEach(function(row) {	/* a column cut at the maximum : its text ends with an ellipsis instead of running over the next column */
+				var cell = cells(row)[i];
+				if (cell) { jQuery(cell).css(capped ? {overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"} : {overflow: "", textOverflow: "", whiteSpace: ""}); }
+			});
+		});
+		table.removeClass("nsdtools-measure");
+		titles().each(function(i) { if (!fixed(this)) { setWidth(this, ws[i]); } });
+		titles().each(function(i) { total += ws[i]; });
+		setTableWidth(total);
+		saveWidths();
+		applySticky();
+		refreshStickyHeights();
+	}
+	if (cfg.autofit) {
+		table.on("dblclick", ".nsdtools-colresize", function(ev) { ev.stopPropagation(); ev.preventDefault(); autoFit(); });
+	}
 	table.on("pointerdown", ".nsdtools-colpin", function(ev) { ev.preventDefault(); ev.stopPropagation(); });
 	table.on("click", ".nsdtools-colpin", function(ev) { ev.preventDefault(); ev.stopPropagation(); togglePin(jQuery(this).closest("th, td")[0]); });
 	table.on("pointerdown", ".nsdtools-colgrip", function(ev) {

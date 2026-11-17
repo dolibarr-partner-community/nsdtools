@@ -11,10 +11,10 @@
 
 ### Version
 
-- Version : 23.3.6
+- Version : 23.3.7
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 19.0.0 - 24.0.x
-- NSINFO Framework : 23.9.11
+- NSINFO Framework : 24.0.0
 
 ## Liens
 
@@ -75,7 +75,7 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 
 ### Listes : colonnes déplaçables, redimensionnables et fixables
 
-- Options de l'onglet « Listes » : dans les listes activées, chaque utilisateur déplace les colonnes avec la poignée du titre, change leur largeur en faisant glisser le bord droit, et **fixe une colonne à gauche** avec le petit picto d'épingle placé sous la poignée (droit et coloré quand la colonne est fixée). Les colonnes fixées forment un bloc à gauche de la liste, restent visibles quand la liste défile horizontalement ; une colonne fixée se place à droite de la dernière colonne fixée ; en la libérant, elle reprend sa place d'origine. Tout est enregistré pour chaque utilisateur ; le bouton de remise à zéro rétablit l'ordre d'origine.
+- Options de l'onglet « Listes » : dans les listes activées, chaque utilisateur déplace les colonnes avec la poignée du titre, change leur largeur en faisant glisser le bord droit (un **double clic sur ce bord ajuste toutes les colonnes à leur contenu**, titres exclus), et **fixe une colonne à gauche** avec le petit picto d'épingle placé sous la poignée (droit et coloré quand la colonne est fixée). Les colonnes fixées forment un bloc à gauche de la liste, restent visibles quand la liste défile horizontalement ; une colonne fixée se place à droite de la dernière colonne fixée ; en la libérant, elle reprend sa place d'origine. Tout est enregistré pour chaque utilisateur ; le bouton de remise à zéro rétablit l'ordre d'origine.
 - Option « Listes : défilement dans leur cadre » (Réglages, sous-onglet « Listes ») (désactivée par défaut) : le bloc autour de la liste défile par lui-même, sa barre de défilement horizontale est celle de la page centrale et ne passe plus sous le menu de gauche ; les titres et les colonnes fixées restent visibles aux bords du cadre.
 
 ### Onglets des fiches toujours visibles
@@ -105,7 +105,7 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 
 ## Installation
 
-**Prérequis : le framework NSINFO (module « NS INFO ») doit être installé et activé, version 23.9.11 ou supérieure.**
+**Prérequis : le framework NSINFO (module « NS INFO ») doit être installé et activé, version 24.0.0 ou supérieure.**
 Sans lui, l'activation du module est refusée avec un message d'erreur.
 
 ### Méthode :

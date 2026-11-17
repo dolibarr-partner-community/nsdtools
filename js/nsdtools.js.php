@@ -135,6 +135,32 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 		document.body.classList.add('nsdtools-listbox');
 		var top = wrap.getBoundingClientRect().top;	/* from the top of the frame as displayed now to the bottom of the window */
 		document.documentElement.style.setProperty('--nsdtools-box-h', Math.max(260, window.innerHeight - top - 36) + 'px');
+		/* Width of the vertical scrollbar of the frame (--nsdtools-sb-w) : the band above the list stops where the scrollbar starts, the scrollbar is outside of it */
+		document.documentElement.style.setProperty('--nsdtools-sb-w', Math.max(0, wrap.offsetWidth - wrap.clientWidth) + 'px');
+		/* Width of the frame given too (--nsdtools-box-w) : the central page of Dolibarr is a table cell, which grows with the width of its content, so a list wider than the page
+		   would widen the whole page (second horizontal scrollbar under the left menu). The frame gets the width left by the window, the margins around it being those of the page. */
+		var right = document.getElementById('id-right');
+		if (right) {
+			var rb = right.getBoundingClientRect(), wb = wrap.getBoundingClientRect();
+			var margin = Math.max(0, Math.min(rb.right - wb.right, wb.left - rb.left));
+			var avail = Math.floor(document.documentElement.clientWidth - wb.left - margin);
+			if (avail > 200) {
+				document.documentElement.style.setProperty('--nsdtools-box-w', avail + 'px');
+			}
+		}
+	}
+	/* The width of the window changes when the vertical scrollbar of the page appears or goes away (after the height of the frame is set, or when the list is shorter or longer) : the frame is measured again,
+	   else it keeps a width too large and goes past the right edge of the top menu */
+	if (listbox && typeof ResizeObserver === 'function') {
+		var nsdtoolsLastWidth = 0;
+		new ResizeObserver(function () {
+			var cw = document.documentElement.clientWidth;
+			if (cw !== nsdtoolsLastWidth) {
+				nsdtoolsLastWidth = cw;
+				nsdtoolsListBox();
+				window.dispatchEvent(new Event('resize'));
+			}
+		}).observe(document.documentElement);
 	}
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', nsdtoolsSticky);
