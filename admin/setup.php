@@ -81,6 +81,7 @@ $arrayofparameters = array(
 	'NSDTOOLS_LISTCOLS_RESIZE'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_LISTCOLS_AUTOFIT'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_LISTCOLS_PIN'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_LISTCOLS_HIDE'	=> array('type' => 'bool', 'Tooltip' => 1, 'default' => 1),
 	'NSDTOOLS_LISTCOLS_SELLEFT'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_LISTSELECT_SEARCH'	=> array('type' => 'bool', 'Tooltip' => 1, 'default' => 1),
 	'TABFIN1'					=> array('type' => 'tabfin'),

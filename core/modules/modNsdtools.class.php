@@ -118,6 +118,7 @@ class modNsdtools extends DolibarrModules
 		$this->const[] = array('NSDTOOLS_LISTCOLS_RESIZE', 'chaine', '1', 'Lists : width of the columns changed by the users (handle at the right edge of the titles), widths saved by user', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_LISTCOLS_AUTOFIT', 'chaine', '1', 'Lists : double click on the right edge of a title fits all the columns to their content (titles excluded), widths saved by user', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_LISTCOLS_PIN', 'chaine', '1', 'Lists : columns fixed on the left by the users (pin icon under the handle of the titles), saved by user', 0, 'current', 0);
+		$this->const[] = array('NSDTOOLS_LISTCOLS_HIDE', 'chaine', '1', 'Lists : eye icon under the handle of the titles, hides the column (as unchecking it in the selector of the fields), saved by user', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_LISTSELECT_SEARCH', 'chaine', '1', 'Lists : a choice in a select of the row of filters starts the search at once', 0, 'current', 0);
 		// One option by list : columns moved by the users (order saved by user), enabled at activation
 		dol_include_once('/nsdtools/lib/nsdtools.lib.php');

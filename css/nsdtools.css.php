@@ -233,6 +233,54 @@ body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.f
 	width: var(--nsdtools-box-w, auto) !important;	/* the width left by the window (js/nsdtools.js.php) : the page does not grow with the list */
 	max-width: var(--nsdtools-box-w, none) !important;
 }
+/* The vertical scrollbar of the frame starts at the row of the titles, not above the row of the search fields (that row stays at the top of the frame, it is not part of what scrolls) :
+   the button "up" is as high as that row (--nsdtools-filter-h) and the row of the titles (--nsdtools-title-h) plus its arrow ; the horizontal one starts at the right edge of the fixed columns (--nsdtools-fix-w), drawn at its bottom, so the arrow and the track begin under the titles. Browsers of the Chrome
+   family (the scrollbar is drawn by the module there : width, colours, arrows). */
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar {
+	width: 14px;
+	height: 14px;
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button {
+	display: block;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	background-position: center;
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:vertical:start:decrement, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:vertical:start:decrement {
+	height: calc(var(--nsdtools-filter-h, 0px) + var(--nsdtools-title-h, 0px) + 14px);
+	width: 14px;
+	background-position: center bottom;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M3 10l4-6 4 6z' fill='%238a8a8a'/%3E%3C/svg%3E");
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:vertical:end:increment, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:vertical:end:increment {
+	height: 14px;
+	width: 14px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M3 4l4 6 4-6z' fill='%238a8a8a'/%3E%3C/svg%3E");
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:horizontal:start:decrement, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:horizontal:start:decrement {
+	height: 14px;
+	width: calc(var(--nsdtools-fix-w, 0px) + 14px);
+	background-position: right center;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M10 3l-6 4 6 4z' fill='%238a8a8a'/%3E%3C/svg%3E");
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:horizontal:end:increment, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:horizontal:end:increment {
+	height: 14px;
+	width: 14px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M4 3l6 4-6 4z' fill='%238a8a8a'/%3E%3C/svg%3E");
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-track, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-track {
+	background: transparent;
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-thumb, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-thumb {
+	background: #b4b4b4;
+	border-radius: 7px;
+	border: 3px solid transparent;
+	background-clip: content-box;
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-thumb:hover, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-thumb:hover {
+	background: #8a8a8a;
+	background-clip: content-box;
+}
 body.nsdtools-listbox table.liste select.select2-hidden-accessible {	/* the hidden select of a filter (cell in direction rtl, class onrightofpage) was placed tens of thousands of pixels to the right : the frame scrolled far beyond the last column */
 	left: 0 !important;
 	right: auto !important;

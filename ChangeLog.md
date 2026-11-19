@@ -1,5 +1,12 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.3.10 - 19/11/2026
+- Ajustement automatique des colonnes (double clic) : quand les colonnes ajustées sont plus étroites que l'affichage en cours (cadre de la liste ou page), les colonnes non fixées se partagent la largeur restante, proportionnellement à leur largeur : la liste remplit toute la largeur
+- Listes aux colonnes déplaçables : la poignée des titres est le picto « grip-vertical » de Font Awesome 7 (framework NSINFO), à la place des six petits carrés ; ces carrés restent en secours si le framework est absent
+- Option « défilement dans leur cadre » : la barre de défilement verticale du cadre commence sous la ligne des titres (et sous la ligne des champs de recherche) (navigateurs de la famille Chrome ; la barre est dessinée par le module : largeur 14 px, pouce gris arrondi, flèches haut / bas / gauche / droite ; la barre commence sous la ligne des titres, avec sa flèche du haut ; la barre horizontale commence à droite des colonnes fixées)
+- Listes aux colonnes déplaçables : le champ de recherche d'une colonne (liste déroulante) ne dépasse plus la largeur de sa colonne et n'élargit plus le tableau (surtout sur la dernière colonne) ; le texte des choix, lui, peut être plus large à l'ouverture de la liste
+- Listes aux colonnes déplaçables : un petit œil sous la poignée de chaque titre masque la colonne, comme si on la décochait dans le sélecteur de champs de la liste (même case et même enregistrement par utilisateur de Dolibarr ; la colonne se réaffiche en la cochant). Option « Colonnes masquables par un œil dans les listes » (sous-onglet « Listes »), activée par défaut
+
 ## 23.3.9 - 18/11/2026
 - Option « défilement dans leur cadre » : les blocs d'une fiche (fichiers joints et génération de documents, derniers événements, objets liés) ne reçoivent plus la largeur et la hauteur du cadre d'une liste : le tableau « Fichiers joints » ne passait plus sur la colonne des événements
 - Listes : un choix dans une liste déroulante de la ligne des filtres lance la recherche aussitôt (retour à la première page). Option « Listes : lancer la recherche dès qu'un choix est fait dans un filtre », activée par défaut (sous-onglet « Listes ») ; sans effet sur les choix multiples et les morceaux de date

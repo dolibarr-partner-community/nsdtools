@@ -130,6 +130,12 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 			}
 		}
 		document.documentElement.style.setProperty('--nsdtools-filter-h', filterh + 'px');
+		/* Height of the row of the column titles (--nsdtools-title-h) : the scrollbar of the frame starts under it */
+		var titlerow = null, trs = document.querySelectorAll('table.liste tr.liste_titre');
+		for (var ti = 0; ti < trs.length; ti++) {
+			if (!trs[ti].classList.contains('liste_titre_filter') && trs[ti].querySelector('th')) { titlerow = trs[ti]; break; }
+		}
+		document.documentElement.style.setProperty('--nsdtools-title-h', (titlerow ? titlerow.offsetHeight : 0) + 'px');
 		/* La ligne de filtres change de hauteur après coup (sélecteur de période, select2, polices chargées : surtout sous Firefox) : remesurée à chaque
 		   changement, sinon les titres collants gardent un décalage et recouvrent le haut de la première ligne */
 		if (filterrow && typeof ResizeObserver === 'function' && !filterrow.nsdtoolsObserved) {
