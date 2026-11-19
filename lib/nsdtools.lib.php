@@ -290,12 +290,15 @@ function nsdtoolsAdminPrepareHead()
 	global $langs, $conf;
 
 	$langs->loadLangs(array("nsinfo@nsinfo", "nsdtools@nsdtools"));
+	if (!function_exists('nsinfoFaIcon')) {
+		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
+	}
 
 	$h = 0;
 	$head = array();
 
 	$head[$h][0] = dol_buildpath("/nsdtools/admin/setup.php", 1);
-	$head[$h][1] = '<i class="fas fa-cogs paddingright pictofixedwidth valignmiddle"></i>' . $langs->trans("Settings");
+	$head[$h][1] = nsinfoFaIcon('cogs', '#5A2D82', 'solid', 'paddingright pictofixedwidth valignmiddle'). $langs->trans("Settings");
 	$head[$h][2] = 'settings';
 	$h++;
 
@@ -309,40 +312,40 @@ function nsdtoolsAdminPrepareHead()
 	}
 	if ($enabled) {
 		$head[$h][0] = dol_buildpath("/nsdtools/admin/documents.php", 1);
-		$head[$h][1] = '<i class="fas fa-file-invoice paddingright pictofixedwidth valignmiddle" style="color: #e67e22;"></i>' . $langs->trans("NsdtoolsTabDocuments");
+		$head[$h][1] = nsinfoFaIcon('file-invoice', '#e67e22', 'solid', 'paddingright pictofixedwidth valignmiddle'). $langs->trans("NsdtoolsTabDocuments");
 		$head[$h][2] = 'documents';
 		$h++;
 	}
 
 	$head[$h][0] = dol_buildpath("/nsdtools/admin/lists.php", 1);
-	$head[$h][1] = '<i class="fas fa-columns paddingright pictofixedwidth valignmiddle" style="color: #2e9e6b;"></i>' . $langs->trans("NsdtoolsTabLists");
+	$head[$h][1] = nsinfoFaIcon('columns', '#2e9e6b', 'solid', 'paddingright pictofixedwidth valignmiddle'). $langs->trans("NsdtoolsTabLists");
 	$head[$h][2] = 'lists';
 	$h++;
 
 	$head[$h][0] = dol_buildpath("/nsdtools/admin/dropzone.php", 1);
-	$head[$h][1] = '<i class="fas fa-cloud-upload-alt paddingright pictofixedwidth valignmiddle" style="color: #22A7D8;"></i>' . $langs->trans("NsdtoolsTabDropzone");
+	$head[$h][1] = nsinfoFaIcon('cloud-upload-alt', '#22A7D8', 'solid', 'paddingright pictofixedwidth valignmiddle'). $langs->trans("NsdtoolsTabDropzone");
 	$head[$h][2] = 'dropzone';
 	$h++;
 
 	$head[$h][0] = dol_buildpath("/nsdtools/admin/dates.php", 1);
-	$head[$h][1] = '<i class="fas fa-calendar-alt paddingright pictofixedwidth valignmiddle" style="color: #3879B2;"></i>' . $langs->trans("NsdtoolsSectionDates");
+	$head[$h][1] = nsinfoFaIcon('calendar-alt', '#3879B2', 'solid', 'paddingright pictofixedwidth valignmiddle'). $langs->trans("NsdtoolsSectionDates");
 	$head[$h][2] = 'dates';
 	$h++;
 
 
 	$head[$h][0] = dol_buildpath("/nsinfo/admin/config_module.php?namemodule=nsdtools", 1);
-	$head[$h][1] = '<i class="fas fa-save paddingright pictofixedwidth valignmiddle" style="color: #2E9E5B;"></i>' . $langs->trans("NsinfoCfgTab");
+	$head[$h][1] = nsinfoFaIcon('save', '#2E9E5B', 'solid', 'paddingright pictofixedwidth valignmiddle'). $langs->trans("NsinfoCfgTab");
 	$head[$h][2] = 'configmodule';
 	$h++;
 
 	$head[$h][0] = dol_buildpath("/nsinfo/admin/changelog_module.php?namemodule=nsdtools", 1);
-	$head[$h][1] = '<i class="fas fa-code-branch paddingright pictofixedwidth valignmiddle"></i>' . $langs->trans("NSINFOChangeLog");
+	$head[$h][1] = nsinfoFaIcon('code-branch', '#3879B2', 'solid', 'paddingright pictofixedwidth valignmiddle'). $langs->trans("NSINFOChangeLog");
 	$head[$h][2] = 'changelog';
 	$h++;
 
 
 	$head[$h][0] = dol_buildpath("/nsinfo/admin/about_module.php?namemodule=nsdtools", 1);
-	$head[$h][1] = '<i class="fab fa-readme paddingright pictofixedwidth valignmiddle"></i>' . $langs->trans("About");
+	$head[$h][1] = nsinfoFaIcon('readme', '#14182B', 'brands', 'paddingright pictofixedwidth valignmiddle'). $langs->trans("About");
 	$head[$h][2] = 'about';
 	$h++;
 

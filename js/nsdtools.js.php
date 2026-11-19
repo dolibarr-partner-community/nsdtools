@@ -182,6 +182,16 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 				document.documentElement.style.setProperty('--nsdtools-box-w', avail + 'px');
 			}
 		}
+		/* No horizontal scroll needed (the list fits, within a few pixels) : the horizontal scrollbar is not shown */
+		wrap.classList.remove('nsdtools-noscrollx');
+		if (wrap.scrollWidth - wrap.clientWidth <= 4) {
+			wrap.classList.add('nsdtools-noscrollx');
+		}
+		if (typeof ResizeObserver === 'function' && !wrap.nsdtoolsObservedX) {
+			wrap.nsdtoolsObservedX = true;
+			var xo = new ResizeObserver(function () { window.requestAnimationFrame(nsdtoolsListBox); });
+			xo.observe(tbl);
+		}
 	}
 	/* The width of the window changes when the vertical scrollbar of the page appears or goes away (after the height of the frame is set, or when the list is shorter or longer) : the frame is measured again,
 	   else it keeps a width too large and goes past the right edge of the top menu */

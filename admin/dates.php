@@ -134,7 +134,7 @@ print dol_get_fiche_head($head, 'dates', $langs->trans("NsdtoolsSectionDates"), 
 
 print '<div class="nsinfo-subtabs" role="tablist">';
 foreach ($subtabs as $key => $subtab) {
-	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$key.'" class="nsinfo-subtab'.($sub == $key ? ' active' : '').'" role="tab"><i class="fas '.$subtab[1].' paddingright" style="color: '.$subtab[2].';"></i>'.$langs->trans($subtab[0]).'</a>';
+	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$key.'" class="nsinfo-subtab'.($sub == $key ? ' active' : '').'" role="tab">'.nsinfoFaIcon(preg_replace('/^fa-/', '', $subtab[1]), $subtab[2], 'solid', 'paddingright').$langs->trans($subtab[0]).'</a>';
 }
 print '</div>';
 
@@ -149,7 +149,7 @@ if ($sub == 'custom') {
 	print '<div class="opacitymedium">'.$langs->trans('NsdtoolsDatesCustomHelp').'</div><br>';
 	print '<table class="tablens noborder" width="100%">';
 	print '<tr class="nstabletitle"><td>'.$langs->trans('Parameter').'</td><td>'.$langs->trans('Value').'</td><td> </td></tr>';
-	print '<tr class="liste_titre"><td><i class="fas fa-puzzle-piece paddingright" style="color: #8e44ad;"></i><strong>'.$langs->trans('NsdtoolsDatesCustomTitle').'</strong></td><td>';
+	print '<tr class="liste_titre"><td>'.nsinfoFaIcon('puzzle-piece', '#8e44ad', 'solid', 'paddingright').'<strong>'.$langs->trans('NsdtoolsDatesCustomTitle').'</strong></td><td>';
 	print '<a href="'.$_SERVER['PHP_SELF'].'?action='.($allon ? 'datesalloff' : 'datesallon').'&token='.newToken().'">'.img_picto($langs->trans($allon ? 'NsdtoolsModAllOn' : 'NsdtoolsModAllOff'), $allon ? 'switch_on' : 'switch_off').'</a>';
 	print '</td><td class="opacitymedium small">'.count($modules).'</td></tr>';
 	foreach ($modules as $datesmodule) {

@@ -850,6 +850,11 @@ class ActionsNsdtools extends CommonHookActions
 		}
 		$url = $_SERVER['PHP_SELF'].'?id='.((int) $object->id);
 
+		// Choice of the products : the label is no longer cut in the list (Dolibarr cuts it after PRODUCT_MAX_LENGTH_COMBO characters, 48 by default)
+		if (getDolGlobalInt('NSDTOOLS_PRODSEL_FULL')) {
+			$conf->global->PRODUCT_MAX_LENGTH_COMBO = 255;
+		}
+
 		if ($action == 'nsdtools_hidedesc' || $action == 'nsdtools_showdesc') {
 			// Hide : only on a draft object ; show (normal display) : always possible
 			if (!$this->isHideDescEnabled($obj) || !$this->canModify($obj) || ($action == 'nsdtools_hidedesc' && !$this->isDraft($object))) {
@@ -1257,6 +1262,12 @@ $(document).ready(function() {
 		// Cards with lines : position of the new line in the column of the numbers of the lines
 		print $this->addLineRankScript();
 
+		// Cards with lines : list of choice of the products wide and / or with several products selected at once
+		print $this->prodSelectScript();
+
+		// Cards with lines : button to hide the zone of the details of the document (option NSDTOOLS_HIDEZONE)
+		print $this->hideZoneScript();
+
 		// Pages with their own fields of date (cards, journals, balance) : see below
 		$carddates = $this->getCardDates();
 
@@ -1386,6 +1397,190 @@ jQuery(function() { setTimeout(function() {	/* after the script of the checkboxe
 	cell.append(input);
 }, 0); });
 </script>';
+	}
+
+	/**
+	 * Cards of documents with lines : list of choice of the products (select2 of the row "Add a line") that can be wide (options NSDTOOLS_PRODSEL_WIDE : the
+	 * drop-down part spreads over the width of the central window) and / or with a check box on each product to add several products at once
+	 * (option NSDTOOLS_PRODSEL_MULTI : the standard form of the row is sent once by product, then the page is loaded again).
+	 * The full label (option NSDTOOLS_PRODSEL_FULL) is done in doActions().
+	 *
+	 * @return	string	HTML (style and script), empty if the options are disabled or if the page is not one of these cards
+	 */
+	protected function prodSelectScript()
+	{
+		global $langs;
+
+		$wide = getDolGlobalInt('NSDTOOLS_PRODSEL_WIDE') ? 1 : 0;
+		$multi = getDolGlobalInt('NSDTOOLS_PRODSEL_MULTI') ? 1 : 0;
+		if (!$wide && !$multi) {
+			return '';
+		}
+		$self = str_replace('\\', '/', (string) ($_SERVER['PHP_SELF'] ?? ''));
+		$found = false;
+		foreach (array('/comm/propal/card.php', '/commande/card.php', '/compta/facture/card.php', '/supplier_proposal/card.php', '/fourn/commande/card.php', '/fourn/facture/card.php') as $file) {
+			if (substr($self, -strlen($file)) == $file) {
+				$found = true;
+			}
+		}
+		if (!$found) {
+			return '';
+		}
+		$langs->load('nsdtools@nsdtools');
+		$cfg = array('wide' => $wide, 'multi' => $multi, 't' => array(
+			'add' => $langs->transnoentitiesnoconv('NsdtoolsProdSelAdd'),
+			'clear' => $langs->transnoentitiesnoconv('NsdtoolsProdSelClear'),
+			'adding' => $langs->transnoentitiesnoconv('NsdtoolsProdSelAdding'),
+		));
+		$nonce = getNonce();
+		$css = <<<'CSS'
+.nsdtools-psel { margin: 0 8px 0 0; vertical-align: middle; cursor: pointer; }
+.nsdtools-pbar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 8px 10px; background: #fff; border-top: 1px solid #ccc; }
+.nsdtools-pbar .nsdtools-pclear { font-size: 90%; }
+.nsdtools-pbar .nsdtools-padd[disabled] { opacity: .5; cursor: default; }
+CSS;
+		$js = <<<'JS'
+jQuery(function () {
+	var C = window.nsdtoolsPsel, sel = jQuery("select[name=idprod], select[name=idprodfournprice]").first();
+	if (!sel.length) { return; }
+	var field = sel.attr("name"), picked = {}, busy = false;
+	// Wide : the drop-down part starts at the left of the field and goes up to the column of the button "Add" of the row (else to the right edge of the central window)
+	function widen(drop) {
+		var box = sel.next(".select2-container")[0];
+		if (!box) { return; }
+		var fb = box.getBoundingClientRect(), btn = document.querySelector("input[name=addline], #addline"), cell = btn ? (btn.closest("td") || btn) : null, right;
+		if (cell && cell.getBoundingClientRect().left > fb.left + 200) { right = cell.getBoundingClientRect().left - 8; }
+		else { var rt = document.getElementById("id-right"); right = rt ? rt.getBoundingClientRect().right - 12 : window.innerWidth - 12; }
+		var w = Math.max(Math.floor(fb.width), Math.floor(right - fb.left));
+		drop.css({width: w + "px", minWidth: w + "px", marginLeft: "0px"});
+		drop.css("margin-left", Math.round(fb.left - drop[0].getBoundingClientRect().left) + "px");
+	}
+	function count() { return Object.keys(picked).length; }
+	function bar(drop) {
+		var b = drop.find(".nsdtools-pbar");
+		if (!b.length) {
+			b = jQuery("<div class=\"nsdtools-pbar\"><button type=\"button\" class=\"button smallpaddingimp nsdtools-padd\"></button><a href=\"#\" class=\"nsdtools-pclear\"></a></div>");
+			b.find(".nsdtools-pclear").text(C.t.clear);
+			drop.append(b);
+			b.on("mousedown mouseup", function (e) { e.stopPropagation(); });
+			b.find(".nsdtools-pclear").on("click", function (e) { e.preventDefault(); picked = {}; drop.find(".nsdtools-psel").prop("checked", false); bar(drop); });
+			b.find(".nsdtools-padd").on("click", function (e) { e.preventDefault(); if (!busy && count()) { addAll(Object.keys(picked)); } });
+		}
+		var n = count();
+		b.find(".nsdtools-padd").text(C.t.add.replace("%s", n)).prop("disabled", n === 0);
+		b.find(".nsdtools-pclear").toggle(n > 0);
+	}
+	// Check boxes in front of the products (the value of the option is the end of the id of the line of the list)
+	function mark(drop) {
+		drop.find(".select2-results__options > li.select2-results__option").each(function () {
+			var li = jQuery(this), m = /-([^-]+)$/.exec(this.id || "");
+			if (li.children(".nsdtools-psel").length || !m || !/^[1-9]\d*$/.test(m[1])) { return; }
+			var cb = jQuery("<input type=\"checkbox\" class=\"nsdtools-psel\">").prop("checked", !!picked[m[1]]);
+			cb.on("mousedown mouseup click", function (e) { e.stopPropagation(); });
+			cb.on("change", function () { if (this.checked) { picked[m[1]] = 1; } else { delete picked[m[1]]; } bar(drop); });
+			li.prepend(cb);
+		});
+	}
+	// The standard form of the row is sent once by product (quantity 1, price of the product), then the card is loaded again
+	function addAll(ids) {
+		var form = sel.closest("form"), tok = form.find("input[name=token]").val(), url = form.attr("action") || window.location.href, i = 0, total = ids.length;
+		busy = true;
+		function next() {
+			if (i >= total) { window.location.href = window.location.pathname + window.location.search; return; }
+			jQuery(".nsdtools-padd").text(C.t.adding.replace("%s", i + 1).replace("%s", total)).prop("disabled", true);
+			var fd = new FormData(form[0]);
+			fd.set(field, ids[i]); fd.set("qty", "1"); fd.set("price_ht", ""); fd.set("price_ttc", ""); fd.set("product_desc", ""); fd.set("dp_desc", ""); fd.set("prod_entry_mode", "predef"); fd.set("action", "addline"); fd.set("token", tok);
+			fetch(url, {method: "POST", body: fd, credentials: "same-origin"}).then(function (r) { return r.text(); }).then(function (html) {
+				var m = /name="token"\s+value="([a-zA-Z0-9]+)"/.exec(html) || /name="token"[^>]*value="([a-zA-Z0-9]+)"/.exec(html);
+				if (m) { tok = m[1]; }
+				i++; next();
+			}).catch(function () { busy = false; window.location.reload(); });
+		}
+		next();
+	}
+	sel.on("select2:open", function () {
+		setTimeout(function () {
+			var drop = jQuery(".select2-container--open .select2-dropdown").last();
+			if (!drop.length) { return; }
+			if (C.wide) { widen(drop); }
+			if (C.multi) {
+				mark(drop); bar(drop);
+				var res = drop.find(".select2-results")[0];
+				if (res && window.MutationObserver) { new MutationObserver(function () { mark(drop); }).observe(res, {childList: true, subtree: true}); }
+			}
+		}, 0);
+	});
+});
+JS;
+
+		return '<style nonce="'.$nonce.'">'.$css.'</style><script nonce="'.$nonce.'">window.nsdtoolsPsel='.json_encode($cfg).';'.$js.'</script>';
+	}
+
+	/**
+	 * Cards of documents with lines : with the option NSDTOOLS_HIDEZONE, a button above the zone of the details (left : conditions, dates, tags... ; right :
+	 * amounts and margins) hides it entirely, or shows it again, so that the lines come up ; the choice of each user is saved in the parameters of the user
+	 * (ajax/hidezone.php).
+	 *
+	 * @return	string	HTML (style and script), empty if the option is disabled or if the page is not one of these cards
+	 */
+	protected function hideZoneScript()
+	{
+		global $langs, $user;
+
+		if (!getDolGlobalInt('NSDTOOLS_HIDEZONE') || empty($user->id)) {
+			return '';
+		}
+		$self = str_replace('\\', '/', (string) ($_SERVER['PHP_SELF'] ?? ''));
+		$found = false;
+		foreach (array('/comm/propal/card.php', '/commande/card.php', '/compta/facture/card.php', '/supplier_proposal/card.php', '/fourn/commande/card.php', '/fourn/facture/card.php') as $file) {
+			if (substr($self, -strlen($file)) == $file) {
+				$found = true;
+			}
+		}
+		if (!$found) {
+			return '';
+		}
+		$langs->load('nsdtools@nsdtools');
+		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
+		$cfg = array(
+			'hidden' => empty($user->conf->NSDTOOLS_HIDEZONE) ? 0 : 1,
+			'url' => dol_buildpath('/nsdtools/ajax/hidezone.php', 1),
+			'tok' => newToken(),
+			't' => array('hide' => $langs->transnoentitiesnoconv('NsdtoolsZoneHide'), 'show' => $langs->transnoentitiesnoconv('NsdtoolsZoneShow')),
+			'iconHide' => function_exists('nsinfoFaIcon') ? nsinfoFaIcon('angles-up', '#5A2D82') : '',
+			'iconShow' => function_exists('nsinfoFaIcon') ? nsinfoFaIcon('angles-down', '#5A2D82') : '',
+		);
+		$nonce = getNonce();
+		$css = <<<'CSS'
+.nsdtools-zonebar { text-align: right; margin: 2px 0 4px; }
+.nsdtools-zonebtn { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(90, 45, 130, .08); color: #5A2D82; text-decoration: none; font-size: 90%; cursor: pointer; }
+.nsdtools-zonebtn:hover { background: rgba(90, 45, 130, .16); }
+.nsdtools-zonebtn i { margin-right: 6px; }
+CSS;
+		$js = <<<'JS'
+jQuery(function () {
+	var C = window.nsdtoolsZone, zone = null;
+	jQuery("#id-right div.fichecenter").each(function () {
+		if (!zone && jQuery(this).children("div.fichehalfleft").length && jQuery(this).find("table.tableforfield").length) { zone = jQuery(this); }
+	});
+	if (!zone) { return; }
+	var bar = jQuery("<div class=\"nsdtools-zonebar\"><a href=\"#\" class=\"nsdtools-zonebtn\"></a></div>"), btn = bar.children("a"), hidden = C.hidden;
+	zone.before(bar);
+	function apply() {
+		zone.toggle(!hidden);
+		btn.html((hidden ? C.iconShow : C.iconHide) + jQuery("<span>").text(hidden ? C.t.show : C.t.hide).html());
+	}
+	btn.on("click", function (e) {
+		e.preventDefault();
+		hidden = hidden ? 0 : 1; apply();
+		var x = new XMLHttpRequest(); x.open("POST", C.url); x.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+		x.send("token=" + encodeURIComponent(C.tok) + "&hidden=" + hidden);
+	});
+	apply();
+});
+JS;
+
+		return '<style nonce="'.$nonce.'">'.$css.'</style><script nonce="'.$nonce.'">window.nsdtoolsZone='.json_encode($cfg).';'.$js.'</script>';
 	}
 
 	/**
@@ -1575,7 +1770,7 @@ jQuery(function() {
 		var el = table[0].parentElement;
 		while (el && el !== document.body && el !== document.documentElement) {
 			var ox = window.getComputedStyle(el).overflowX;
-			if (ox === "auto" || ox === "scroll") { return Math.round((parseFloat(window.getComputedStyle(table[0]).borderLeftWidth) || 0) * 100) / 100; }	/* the cells start after the left border of the table : the fixed column sticks at the same place, it does not move when the list starts to scroll */
+			if (ox === "auto" || ox === "scroll" || (ox === "hidden" && el.classList.contains("nsdtools-noscrollx"))) { return Math.round((parseFloat(window.getComputedStyle(table[0]).borderLeftWidth) || 0) * 100) / 100; }	/* the cells start after the left border of the table : the fixed column sticks at the same place, it does not move when the list starts to scroll */
 			el = el.parentElement;
 		}
 		var idl = document.getElementById("id-left");
@@ -1688,7 +1883,7 @@ jQuery(function() {
 		if (band.length) {
 			var wrap = table.closest("div[class*=div-table-responsive]"), w = table[0].getBoundingClientRect().width;
 			/* A table inside a block that scrolls (own frame) : the band does not go beyond that block, else its fixed width widens the page and a second horizontal scrollbar appears under the left menu */
-			if (wrap.length && /auto|scroll/.test(window.getComputedStyle(wrap[0]).overflowX)) { w = Math.min(w, wrap[0].clientWidth); }	/* clientWidth : without the vertical scrollbar of the frame */
+			if (wrap.length && (/auto|scroll/.test(window.getComputedStyle(wrap[0]).overflowX) || wrap.hasClass("nsdtools-noscrollx"))) { w = Math.min(w, wrap[0].clientWidth); }	/* clientWidth : without the vertical scrollbar of the frame */
 			band.css({boxSizing: "border-box", width: w + "px", maxWidth: "100%"});
 		}
 	}

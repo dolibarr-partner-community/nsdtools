@@ -85,6 +85,12 @@ $arrayofparameters = array(
 	'NSDTOOLS_LISTCOLS_SELLEFT'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_LISTSELECT_SEARCH'	=> array('type' => 'bool', 'Tooltip' => 1, 'default' => 1),
 	'TABFIN1'					=> array('type' => 'tabfin'),
+	'NSDTOOLS_PRODSEL'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_PRODSEL'),
+	'TABDEB2'					=> array('type' => 'tabdeb'),
+	'NSDTOOLS_PRODSEL_FULL'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_PRODSEL_WIDE'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_PRODSEL_MULTI'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'TABFIN2'					=> array('type' => 'tabfin'),
 	'NSDTOOLS_GENERAL'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_GENERAL'),
 	'TABDEB0'					=> array('type' => 'tabdeb'),
 	'NSDTOOLS_DELETELINES'		=> array('type' => 'bool', 'Tooltip' => 1),
@@ -95,6 +101,7 @@ $arrayofparameters = array(
 	'NSDTOOLS_STICKYBREADCRUMB'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_PRODDATEC'		=> array('type' => 'bool', 'Tooltip' => 1, 'default' => 1),
 	'NSDTOOLS_ADDLINE_RANK'		=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_HIDEZONE'			=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_SEP_LOGIN'		=> array('type' => 'sep', 'col' => 3, 'title' => $langs->trans('NsdtoolsSepLogin')),
 	'NSDTOOLS_LOGIN_WHITE'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_LOGIN_COLOR'		=> array('type' => 'color', 'Tooltip' => 1),
@@ -165,6 +172,7 @@ $html = ob_get_clean();
 $sections = array(
 	array('NsdtoolsSectionButtons', 'fa-palette', '#e67e22'),
 	array('NsdtoolsSectionLists', 'fa-th-list', '#16a085'),
+	array('NsdtoolsSectionProdSel', 'fa-cart-plus', '#E67E22'),
 	array('NsdtoolsSectionGeneral', 'fa-sliders-h', '#3879B2'),
 );
 $parts = preg_split('/(?=<table class="centpercent notopnoleftnoright table-fiche-title)/', $html, -1, PREG_SPLIT_NO_EMPTY);
@@ -178,7 +186,7 @@ if (count($parts) == count($sections)) {
 	// Vertical tabs (framework NSINFO), the last one opened is kept
 	$vhead = array();
 	foreach ($sections as $i => $section) {
-		$vhead[] = array('#section'.$i, '<i class="fas '.$section[1].' paddingright pictofixedwidth" style="color: '.$section[2].';"></i>'.dol_escape_htmltag($langs->trans($section[0])), 'section'.$i);
+		$vhead[] = array('#section'.$i, nsinfoFaIcon(preg_replace('/^fa-/', '', $section[1]), $section[2], 'solid', 'paddingright pictofixedwidth').dol_escape_htmltag($langs->trans($section[0])), 'section'.$i);
 	}
 	nsinfoVerticalTabsStart($vhead, '');
 	foreach ($parts as $i => $part) {

@@ -104,7 +104,7 @@ print dol_get_fiche_head($head, 'dropzone', $langs->trans("NsdtoolsTabDropzone")
 
 print '<div class="nsinfo-subtabs" role="tablist">';
 foreach ($subtabs as $key => $subtab) {
-	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$key.'" class="nsinfo-subtab'.($sub == $key ? ' active' : '').'" role="tab"><i class="fas '.$subtab[1].' paddingright" style="color: '.$subtab[2].';"></i>'.$langs->trans($subtab[0]).'</a>';
+	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$key.'" class="nsinfo-subtab'.($sub == $key ? ' active' : '').'" role="tab">'.nsinfoFaIcon(preg_replace('/^fa-/', '', $subtab[1]), $subtab[2], 'solid', 'paddingright').$langs->trans($subtab[0]).'</a>';
 }
 print '</div>';
 
@@ -119,7 +119,7 @@ $rows = array();
 if ($sub == 'custom') {
 	foreach ($customs as $module) {
 		$rows[] = array(
-			'label' => '<i class="fas fa-puzzle-piece paddingright" style="color: #8e44ad;"></i>'.dol_escape_htmltag(nsdtoolsCustomModuleName($module)),
+			'label' => nsinfoFaIcon('puzzle-piece', '#8e44ad', 'solid', 'paddingright').dol_escape_htmltag(nsdtoolsCustomModuleName($module)),
 			'name' => $module,
 			'info' => dol_escape_htmltag($module),
 			'on' => nsdtoolsDropzoneEnabled('custom', $module),
@@ -129,7 +129,7 @@ if ($sub == 'custom') {
 	foreach ($natives as $dir => $def) {
 		$langs->load($def[1]);
 		$rows[] = array(
-			'label' => '<i class="fas '.$def[2].' paddingright" style="color: '.$def[3].';"></i>'.dol_escape_htmltag($langs->trans($def[0])),
+			'label' => nsinfoFaIcon(preg_replace('/^fa-/', '', $def[2]), $def[3], 'solid', 'paddingright').dol_escape_htmltag($langs->trans($def[0])),
 			'name' => $dir,
 			'info' => dol_escape_htmltag('/'.$dir.'/document.php'),
 			'on' => nsdtoolsDropzoneEnabled('native', $dir),
@@ -144,7 +144,7 @@ $allon = (count($rows) > 0 && $nbon == count($rows));
 
 print '<table class="tablens noborder" width="100%">';
 print '<tr class="nstabletitle"><td>'.$langs->trans('Parameter').'</td><td>'.$langs->trans('Value').'</td><td> </td></tr>';
-print '<tr class="liste_titre"><td><i class="fas fa-cloud-upload-alt paddingright" style="color: #22A7D8;"></i><strong>'.$langs->trans($sub == 'custom' ? 'NsdtoolsDropCustomTitle' : 'NsdtoolsDropNativeTitle').'</strong></td><td>';
+print '<tr class="liste_titre"><td>'.nsinfoFaIcon('cloud-upload-alt', '#22A7D8', 'solid', 'paddingright').'<strong>'.$langs->trans($sub == 'custom' ? 'NsdtoolsDropCustomTitle' : 'NsdtoolsDropNativeTitle').'</strong></td><td>';
 print $switch($allon, 'dropallon', 'dropalloff', '', $langs->trans('NsdtoolsDropAllOn'), $langs->trans('NsdtoolsDropAllOff'));
 print '</td><td class="opacitymedium small">'.count($rows).'</td></tr>';
 foreach ($rows as $row) {

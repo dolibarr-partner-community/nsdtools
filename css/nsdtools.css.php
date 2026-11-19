@@ -285,6 +285,10 @@ body.nsdtools-listbox table.liste select.select2-hidden-accessible {	/* the hidd
 	left: 0 !important;
 	right: auto !important;
 }
+/* No horizontal scroll needed (class set by js/nsdtools.js.php) : no horizontal scrollbar */
+body.nsdtools-listbox div.div-table-responsive.nsdtools-noscrollx:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *), body.nsdtools-listbox div.div-table-responsive-no-min.nsdtools-noscrollx:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *) {
+	overflow-x: hidden !important;
+}
 body.nsdtools-listbox div.liste_titre_bydiv {	/* the band above the list (search, buttons) stays within the frame, whatever the width given to it by the script of the columns */
 	max-width: calc(var(--nsdtools-box-w, 100%) - var(--nsdtools-sb-w, 0px)) !important;
 	box-sizing: border-box;
@@ -312,3 +316,9 @@ body.nsdtools-listbox table.liste tr.liste_titre, body.nsdtools-listbox table.li
 	background: transparent !important;
 }
 <?php } ?>
+
+/* The list of choices of a search field (select2) opened in a cell of the filter row comes above the titles of the columns (sticky cells of the next row) */
+table.liste tr.liste_titre_filter > td:has(.select2-container--open),
+table.liste tr.liste_titre_filter > th:has(.select2-container--open) {
+	z-index: 60 !important;
+}

@@ -148,7 +148,7 @@ print '<style>
 </style>';
 print '<div class="nsinfo-subtabs" role="tablist">';
 foreach (array('native' => array('NsdtoolsSubNative', 'fa-columns', '#2e9e6b'), 'custom' => array('NsdtoolsSubCustom', 'fa-puzzle-piece', '#8e44ad')) as $subkey => $subtab) {
-	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$subkey.'" class="nsinfo-subtab'.($sub == $subkey ? ' active' : '').'" role="tab"><i class="fas '.$subtab[1].' paddingright" style="color: '.$subtab[2].';"></i>'.$langs->trans($subtab[0]).'</a>';
+	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$subkey.'" class="nsinfo-subtab'.($sub == $subkey ? ' active' : '').'" role="tab">'.nsinfoFaIcon(preg_replace('/^fa-/', '', $subtab[1]), $subtab[2], 'solid', 'paddingright').$langs->trans($subtab[0]).'</a>';
 }
 print '</div>';
 
@@ -178,7 +178,7 @@ if ($sub == 'native') {
 		$allon = ($nbon == count($modlists));
 		$picto = $allon ? img_picto($langs->trans('NsdtoolsModAllOn'), 'switch_on') : ($nbon ? img_picto($langs->trans('NsdtoolsModMixed'), 'switch_on', 'class="opacitymedium"') : img_picto($langs->trans('NsdtoolsModAllOff'), 'switch_off'));
 		// Header of the module : its name, its lists, a switch for all its lists
-		print '<tr class="liste_titre"><td><i class="fas fa-puzzle-piece paddingright" style="color: #8e44ad;"></i><strong>'.dol_escape_htmltag(nsdtoolsCustomModuleName($module)).'</strong> <span class="opacitymedium small">'.dol_escape_htmltag($module).'</span></td><td>';
+		print '<tr class="liste_titre"><td>'.nsinfoFaIcon('puzzle-piece', '#8e44ad', 'solid', 'paddingright').'<strong>'.dol_escape_htmltag(nsdtoolsCustomModuleName($module)).'</strong> <span class="opacitymedium small">'.dol_escape_htmltag($module).'</span></td><td>';
 		print '<a href="'.$_SERVER['PHP_SELF'].'?action='.($allon ? 'modoff' : 'modon').'&module='.urlencode($module).'&token='.newToken().'">'.$picto.'</a>';
 		print '</td><td class="opacitymedium small">'.$langs->trans('NsdtoolsListsOfModule', count($modlists)).'</td></tr>';
 		foreach ($modlists as $key => $list) {

@@ -1,5 +1,12 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.3.11 - 19/11/2026
+- Documents avec lignes (propositions, commandes, factures, clients et fournisseurs) : option « Bouton pour masquer la zone des détails du document » (réglages généraux, désactivée par défaut) : un bouton « Masquer le détail » / « Afficher le détail » au-dessus de la zone (conditions, dates, tags… à gauche ; montants et marges à droite) la masque entièrement ou l'affiche de nouveau pour faire remonter les lignes ; sans l'option, pas de bouton ; choix propre à chaque utilisateur (paramètre de l'utilisateur)
+- Documents avec lignes (propositions, commandes, factures, clients et fournisseurs) : trois options pour la liste de choix des produits de la ligne « Ajout nouvelle ligne » (réglages, sous-onglet vertical « Produits » placé sous « Général », désactivées par défaut) : libellé complet des produits (plus coupé après 48 caractères) ; liste élargie (seule la partie dépliée : elle commence à la verticale du bord gauche du champ et va jusqu'à la colonne du bouton « Ajouter » de la ligne ; le champ garde sa taille) ; sélection de plusieurs produits à la fois (une case à cocher devant chaque produit et un bouton « Ajouter la sélection » qui les ajoute tous au document en cours, quantité 1 et prix du produit)
+- Listes aux colonnes déplaçables : la liste déroulante d'un champ de recherche (choix, tags…) s'ouvre au-dessus des titres de colonnes collants, elle n'est plus recouverte par la ligne des titres
+- Listes dans leur cadre : pas de barre de défilement horizontale quand la liste tient dans le cadre (à quelques pixels près) ; les colonnes fixées gardent leur place
+- Réglages : tous les pictos de l'administration (onglets, sous-onglets verticaux, listes de pages) sont ceux de Font Awesome 7 (framework NSINFO), en couleur
+
 ## 23.3.10 - 19/11/2026
 - Ajustement automatique des colonnes (double clic) : quand les colonnes ajustées sont plus étroites que l'affichage en cours (cadre de la liste ou page), les colonnes non fixées se partagent la largeur restante, proportionnellement à leur largeur : la liste remplit toute la largeur
 - Listes aux colonnes déplaçables : la poignée des titres est le picto « grip-vertical » de Font Awesome 7 (framework NSINFO), à la place des six petits carrés ; ces carrés restent en secours si le framework est absent
