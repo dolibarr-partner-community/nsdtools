@@ -1,5 +1,14 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.3.9 - 18/11/2026
+- Option « défilement dans leur cadre » : les blocs d'une fiche (fichiers joints et génération de documents, derniers événements, objets liés) ne reçoivent plus la largeur et la hauteur du cadre d'une liste : le tableau « Fichiers joints » ne passait plus sur la colonne des événements
+- Listes : un choix dans une liste déroulante de la ligne des filtres lance la recherche aussitôt (retour à la première page). Option « Listes : lancer la recherche dès qu'un choix est fait dans un filtre », activée par défaut (sous-onglet « Listes ») ; sans effet sur les choix multiples et les morceaux de date
+- Réglages : toutes les options des listes (titres toujours visibles, défilement dans leur cadre, colonne de sélection à gauche, colonnes redimensionnables, ajustement automatique, colonnes fixables, recherche dès un choix) sont regroupées dans le sous-onglet « Listes » des Réglages ; l'onglet des colonnes ne garde que les options par liste
+- Firefox : la hauteur de la ligne de filtres des listes est remesurée à chaque changement de taille (sélecteur de période, champs mis en forme après le chargement) et par la distance réelle jusqu'à la ligne des titres : les titres collants ne recouvrent plus la première ligne (ex. `einvoicing/document_list.php`)
+
+## 23.3.8 - 17/11/2026
+- Colonne de sélection à gauche : la liste des champs à afficher (picto liste) s'ouvre vers la droite au lieu d'être coupée dans la colonne étroite, au-dessus des cellules grises
+
 ## 23.3.7 - 17/11/2026
 - Colonnes redimensionnables : un **double clic sur le bord droit d'un titre ajuste toutes les colonnes** à la largeur de leur contenu, titres exclus (40 px au minimum, 420 px au maximum, texte coupé par « … » au-delà ; les lignes de titres et de filtres ne sont pas mesurées). Option « Ajustement automatique des colonnes (double clic) », activée par défaut (désactiver puis réactiver le module pour la créer)
 - Nouvelle option « Listes : colonne de sélection (recherche, champs, cases à cocher) à gauche » (désactivée par défaut, sous-onglet « Listes » des Réglages) : la colonne d'actions passe à gauche du tableau, sans changer le réglage de Dolibarr qui s'applique à tout ; elle reste visible quand la liste défile

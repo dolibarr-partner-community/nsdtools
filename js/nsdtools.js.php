@@ -116,7 +116,28 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 		document.documentElement.style.setProperty('--nsdtools-tabs-h', (tabs ? tabs.offsetHeight : 0) + 'px');
 		/* Row of search fields of the lists : sticky too, the titles are under it (--nsdtools-filter-h) */
 		var filterrow = document.querySelector('table.liste tr.liste_titre_filter');
-		document.documentElement.style.setProperty('--nsdtools-filter-h', (filterrow ? filterrow.offsetHeight : 0) + 'px');
+		var filterh = filterrow ? filterrow.offsetHeight : 0;
+		if (filterrow) {
+			/* Distance réelle entre le haut de la ligne de filtres et celle des titres (offsetTop des lignes, que le sticky des cellules ne
+			   déplace pas) : Firefox mesure la hauteur d'une ligne autrement que Chrome (espacement des cellules, bordures), d'où des titres
+			   décalés qui cachaient la première ligne de la liste */
+			var nextrow = filterrow.nextElementSibling;
+			while (nextrow && !nextrow.classList.contains('liste_titre')) {
+				nextrow = nextrow.nextElementSibling;
+			}
+			if (nextrow && nextrow.offsetTop > filterrow.offsetTop) {
+				filterh = nextrow.offsetTop - filterrow.offsetTop;
+			}
+		}
+		document.documentElement.style.setProperty('--nsdtools-filter-h', filterh + 'px');
+		/* La ligne de filtres change de hauteur après coup (sélecteur de période, select2, polices chargées : surtout sous Firefox) : remesurée à chaque
+		   changement, sinon les titres collants gardent un décalage et recouvrent le haut de la première ligne */
+		if (filterrow && typeof ResizeObserver === 'function' && !filterrow.nsdtoolsObserved) {
+			filterrow.nsdtoolsObserved = true;
+			var fr = new ResizeObserver(function () { window.requestAnimationFrame(nsdtoolsSticky); });
+			fr.observe(filterrow);
+			if (filterrow.nextElementSibling) { fr.observe(filterrow.nextElementSibling); }
+		}
 		nsdtoolsListBox();
 	}
 	/* Lists in their own frame (option NSDTOOLS_LISTBOX, see css/nsdtools.css.php) : the block around the list scrolls by itself, its scrollbars
@@ -127,7 +148,14 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 		if (!listbox) {
 			return;
 		}
-		var tbl = document.querySelector('table.liste');
+		/* The first real list of the page : not a block of a card (files, events, linked objects : fichecenter) nor the table of generation of the documents (formdoc) */
+		var tbl = null, cands = document.querySelectorAll('table.liste');
+		for (var ci = 0; ci < cands.length; ci++) {
+			if (!cands[ci].classList.contains('formdoc') && !cands[ci].closest('div.fichecenter')) {
+				tbl = cands[ci];
+				break;
+			}
+		}
 		var wrap = tbl ? tbl.closest('div.div-table-responsive, div.div-table-responsive-no-min') : null;
 		if (!wrap) {
 			return;
@@ -167,7 +195,8 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
 	} else {
 		nsdtoolsSticky();
 	}
-	window.addEventListener('load', nsdtoolsSticky);	/* breadcrumb added by the module Breadcrumb when the page is ready */
+	window.addEventListener('load', nsdtoolsSticky);
+	setTimeout(nsdtoolsSticky, 800);	/* après les scripts de la page (sélecteur de période...) */	/* breadcrumb added by the module Breadcrumb when the page is ready */
 	window.addEventListener('resize', nsdtoolsSticky);
 	/* The breadcrumb is added to the page by the module Breadcrumb, possibly after the events above : measured again when it appears */
 	if (stickybc && typeof MutationObserver === 'function' && !document.querySelector('div.breadCrumbHolder')) {

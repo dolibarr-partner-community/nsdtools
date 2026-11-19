@@ -1251,6 +1251,9 @@ $(document).ready(function() {
 		// Lists whose columns can be moved by the user (option of the list, order saved by user)
 		print $this->listColumnsScript();
 
+		// Lists : a choice in a filter (select) starts the search at once (option NSDTOOLS_LISTSELECT_SEARCH, enabled by default)
+		print $this->listSelectSearchScript();
+
 		// Cards with lines : position of the new line in the column of the numbers of the lines
 		print $this->addLineRankScript();
 
@@ -1309,6 +1312,40 @@ $(document).ready(function() {
 </script>';
 
 		return 0;
+	}
+
+	/**
+	 * Lists of Dolibarr : choosing a value in a select of the row of filters starts the search at once (as the button of search,
+	 * so the page goes back to the first page). Not for the multiple selects (several choices), nor for the parts of a date
+	 * (day, month, year, hour, minute : the calendar of range or the date is not complete yet). Option NSDTOOLS_LISTSELECT_SEARCH.
+	 *
+	 * @return	string	HTML (script), empty if the option is disabled
+	 */
+	protected function listSelectSearchScript()
+	{
+		if (!getDolGlobalInt('NSDTOOLS_LISTSELECT_SEARCH', 1) || empty($GLOBALS['user']->id)) {
+			return '';
+		}
+
+		return '<script>
+jQuery(function() {
+	if (!jQuery("tr.liste_titre_filter").length) { return; }
+	var busy = false;
+	jQuery(document).on("change", "tr.liste_titre_filter select", function() {
+		var sel = this, form = sel.form || jQuery(sel).closest("form")[0];
+		if (busy || !form || sel.multiple || sel.disabled || !jQuery(sel).closest("table.liste").length) { return; }
+		var name = sel.name || "";
+		if (name === "" || /(day|month|year|hour|min|sec)$/i.test(name) || /^(massaction|toselect|limit|page|sortfield|sortorder)/.test(name)) { return; }
+		busy = true;
+		if (!form.querySelector("input[name=button_search]")) {
+			var hid = document.createElement("input");
+			hid.type = "hidden"; hid.name = "button_search"; hid.value = "1";
+			form.appendChild(hid);
+		}
+		form.submit();
+	});
+});
+</script>';
 	}
 
 	/**
@@ -1399,6 +1436,8 @@ jQuery(function() { setTimeout(function() {	/* after the script of the checkboxe
 @media (pointer: coarse) { .nsdtools-colpin { font-size: 15px; padding: 3px; } }
 .nsdtools-colfix { position: sticky !important; z-index: 12 !important; }
 tr.liste_titre > .nsdtools-colfix, tr.liste_titre_filter > .nsdtools-colfix { z-index: 17 !important; }
+table.nsdtools-selleft tr.liste_titre > .maxwidthsearch, table.nsdtools-selleft tr.liste_titre_filter > .maxwidthsearch { z-index: 30 !important; }	/* above the grey cells of the other fixed columns : the list of the fields stays on top */
+table.nsdtools-selleft .maxwidthsearch .dropdown dd ul { right: auto !important; left: 0 !important; }	/* the list of the fields of the narrow column on the left opens towards the right */
 table.nsdtools-scrolled .nsdtools-colfixfirst::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 1px; background: #d7d7d7; pointer-events: none; }	/* the left border of the table scrolls away with the list : the first fixed column carries it, only once the list is scrolled (else it would double the border of the table) */
 .nsdtools-colfix { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13) !important; }	/* the line at the right edge of each fixed column : the borders of the cells are not kept by the cells that stick when the list scrolls */
 tr.liste_titre > .nsdtools-colfix, tr.liste_titre_filter > .nsdtools-colfix { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13), 0 2px 3px rgba(0, 0, 0, 0.08) !important; }
@@ -1662,6 +1701,7 @@ jQuery(function() {
 		var actionIdx = -1;
 		titles().each(function(k) { if (jQuery(this).is(".maxwidthsearch")) { actionIdx = k; } });
 		if (actionIdx > 0) {
+			table.addClass("nsdtools-selleft");
 			dataRows().each(function() { var c = cells(this); if (c[actionIdx]) { this.insertBefore(c[actionIdx], c[0]); } });
 		}
 	}

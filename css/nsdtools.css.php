@@ -226,7 +226,8 @@ table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter > td, table.liste:has(t
 /* Lists in their own frame (general option of the module, class on the body and height in --nsdtools-box-h given by js/nsdtools.js.php) : the block around the list
    scrolls by itself in both directions, so its scrollbars are those of the central page (the horizontal one no longer runs under the left menu). The titles and the
    fixed columns stick to the edges of the frame, not of the window. More specific than the rules of the option "titles of the lists always visible" (overflow visible). */
-body.nsdtools-listbox div.div-table-responsive:has(table.liste), body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste) {
+/* Not the blocks of a card (files and events at the bottom, fichecenter) nor the table of generation of the documents (formdoc) : they are columns of the card, not a list that fills the window */
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *), body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *) {
 	overflow: auto !important;
 	max-height: var(--nsdtools-box-h, 70vh) !important;
 	width: var(--nsdtools-box-w, auto) !important;	/* the width left by the window (js/nsdtools.js.php) : the page does not grow with the list */
