@@ -18,7 +18,7 @@
 /**
  * \file    nsdtools/ajax/hidezone.php
  * \ingroup nsdtools
- * \brief   Saves, for the user logged, whether the zone of the details of the cards of documents is hidden (parameter NSDTOOLS_HIDEZONE of the user).
+ * \brief   Enregistre, pour l'utilisateur connecté, si la zone des détails des fiches de documents est masquée (paramètre NSDTOOLS_HIDEZONE de l'utilisateur).
  *          POST : hidden (1 / 0), token
  */
 
@@ -35,7 +35,7 @@ if (!defined('NOREQUIREAJAX')) {
 	define('NOREQUIREAJAX', 1);
 }
 
-// Load Dolibarr environment
+// Charger l'environnement Dolibarr
 $res = 0;
 if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) $res = @include $_SERVER["CONTEXT_DOCUMENT_ROOT"]."/main.inc.php";
 $tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME']; $tmp2 = realpath(__FILE__); $i = strlen($tmp) - 1; $j = strlen($tmp2) - 1;

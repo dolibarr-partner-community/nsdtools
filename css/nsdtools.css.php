@@ -18,7 +18,7 @@
 /**
  * \file    nsdtools/css/nsdtools.css.php
  * \ingroup nsdtools
- * \brief   Styles of the module Nsdtools (loaded on all pages)
+ * \brief   Styles du module Nsdtools (chargés sur toutes les pages)
  */
 
 if (!defined('NOREQUIRESOC')) {
@@ -40,13 +40,13 @@ if (!defined('NOREQUIREAJAX')) {
 	define('NOREQUIREAJAX', '1');
 }
 
-// Load Dolibarr environment
+// Charger l'environnement Dolibarr
 $res = 0;
-// Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
+// Essayer main.inc.php dans la racine web définie dans CONTEXT_DOCUMENT_ROOT (pas toujours définie)
 if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) {
 	$res = @include $_SERVER["CONTEXT_DOCUMENT_ROOT"]."/main.inc.php";
 }
-// Try main.inc.php into web root detected using web root calculated from SCRIPT_FILENAME
+// Essayer main.inc.php dans la racine web détectée à partir de SCRIPT_FILENAME
 $tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME'];
 $tmp2 = realpath(__FILE__);
 $i = strlen($tmp) - 1;
@@ -61,7 +61,7 @@ if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/main.inc.php")) {
 if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/../main.inc.php")) {
 	$res = @include substr($tmp, 0, ($i + 1))."/../main.inc.php";
 }
-// Try main.inc.php using relative path
+// Essayer main.inc.php avec un chemin relatif
 if (!$res && file_exists("../../main.inc.php")) {
 	$res = @include "../../main.inc.php";
 }
@@ -72,9 +72,9 @@ if (!$res) {
 	die("Include of main fails");
 }
 
-// Define css type
+// Définir le type css
 top_httphead('text/css');
-// Important: Following code is to avoid page request by browser and PHP CPU at each Dolibarr page access.
+// Important : le code suivant évite une requête du navigateur et une charge du CPU PHP à chaque accès à une page Dolibarr.
 if (empty($dolibarr_nocache)) {
 	header('Cache-Control: max-age=10800, public, must-revalidate');
 } else {
@@ -83,7 +83,7 @@ if (empty($dolibarr_nocache)) {
 
 ?>
 
-/* Object picto (img/object_nsdtools.png is a large image): size it like the standard pictos */
+/* Objet picto (img/object_nsdtools.png est une grande image) : la dimensionner comme les pictos standard */
 img[src$="/nsdtools/img/object_nsdtools.png"] {
 	width: 16px;
 	height: 16px;
@@ -97,17 +97,17 @@ div.photoref img[src$="/nsdtools/img/object_nsdtools.png"] {
 	width: 48px;
 	height: 48px;
 }
-/* Breadcrumb module: the picto is output without spacing class, add the space between the logo and the ref */
+/* Module Fil d'Ariane : le picto est affiché sans classe d'espacement, ajouter l'espace entre le logo et la réf */
 .breadCrumb img[src$="/nsdtools/img/object_nsdtools.png"] {
 	margin-right: 4px;
 }
-/* Box of the module on the modules page (Setup > Modules): keep the size given by Dolibarr */
+/* Boîte du module sur la page des modules (Configuration > Modules) : garder la taille donnée par Dolibarr */
 .info-box-icon img[src$="/nsdtools/img/object_nsdtools.png"] {
 	width: auto;
 	height: auto;
 }
 
-/* Column of the line numbers with the checkboxes (deletion of several lines) : checkboxes of the lines aligned with the "check all" one */
+/* Colonne des numéros de ligne avec les cases à cocher (suppression de plusieurs lignes) : cases des lignes alignées sur celle de « tout cocher » */
 #tablelines .nsdtools-colnum {
 	text-align: left !important;
 	white-space: nowrap;
@@ -117,7 +117,7 @@ div.photoref img[src$="/nsdtools/img/object_nsdtools.png"] {
 	margin: 0 6px 0 0;
 	vertical-align: middle;
 }
-/* Part after the checkbox (bin in the header, number of the line) : same width, so that the numbers are under the bin */
+/* Partie après la case à cocher (corbeille dans l'en-tête, numéro de la ligne) : même largeur, pour que les numéros soient sous la corbeille */
 #tablelines .nsdtools-colnum .nsdtools-col2 {
 	display: inline-block;
 	min-width: 20px;
@@ -126,7 +126,7 @@ div.photoref img[src$="/nsdtools/img/object_nsdtools.png"] {
 }
 
 <?php if (getDolGlobalInt('NSDTOOLS_STICKYBUTTONS')) { ?>
-/* Action buttons of all the cards of Dolibarr kept at the bottom of the screen while scrolling (general option of the module) */
+/* Boutons d'action de toutes les fiches de Dolibarr maintenus en bas de l'écran pendant le défilement (option générale du module) */
 div.tabsAction {
 	position: sticky;
 	bottom: 0;
@@ -140,31 +140,33 @@ div.tabsAction {
 <?php } ?>
 
 <?php if (getDolGlobalInt('NSDTOOLS_STICKYHEADER')) { ?>
-/* Row of column titles of the table of lines of all the cards kept at the top of the screen while scrolling (general option of the module) */
-/* The block around the table scrolls horizontally (overflow) : sticky works only if this block does not scroll */
+/* Ligne des titres de colonnes du tableau des lignes de toutes les fiches maintenue en haut de l'écran pendant le défilement (option générale du module) */
+/* Le bloc autour du tableau défile horizontalement (débordement) : le collant ne fonctionne que si ce bloc ne défile pas */
 div.div-table-responsive-no-min:has(> #tablelines), div.div-table-responsive:has(> #tablelines) {
 	overflow: visible;
 }
-/* Under the top menu of the theme, itself sticky (height 50px) unless THEME_STICKY_TOPMENU is disabled ; under it in the stacking order */
-/* Only on a table long enough (8 rows or more) : on a short table the sticky titles are held back by the end of the table, leave an empty band at their place and cover the last rows */
-#tablelines:has(tr:nth-child(n+8)) tr.liste_titre:first-child > th, #tablelines:has(tr:nth-child(n+8)) tr.liste_titre:first-child > td {
+/* Sous le menu haut du thème, lui-même collant (hauteur 50px) sauf si THEME_STICKY_TOPMENU est désactivé ; dessous dans l'ordre d'empilement */
+/* Seulement sur un tableau assez long (8 lignes ou plus) : sur un tableau court, les titres collants sont retenus par la fin du tableau, laissent une bande vide à leur place et recouvrent les dernières lignes */
+#tablelines:has(tr:nth-child(n+8)) tr.liste_titre:first-child > th, #tablelines:has(tr:nth-child(n+8)) tr.liste_titre:first-child > td,
+/* Avec l'en-tête de la fiche épinglé en haut par le module Nsdashboard (classe nsd-bpinned), les titres sont conservés sur tout tableau : ils restent visibles sous l'en-tête */
+html.nsd-bpinned #tablelines tr.liste_titre:first-child > th, html.nsd-bpinned #tablelines tr.liste_titre:first-child > td {
 	position: sticky;
-	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky breadcrumb and tabs (js/nsdtools.js.php) */
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px) + var(--nsdtools-pin-h, 0px));	/* + hauteur du fil d'Ariane et des onglets collants (js/nsdtools.js.php) */
 	z-index: 15;
-	/* Opaque : title colour of the theme (may be translucent, e.g. dark mode or Saturne) over the body colour, else the rows scrolling under the titles show through */
+	/* Opaque : couleur de titre du thème (peut être translucide, par ex. en mode sombre ou Saturne) sur la couleur du corps, sinon les lignes qui défilent sous les titres transparaissent */
 	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
-	opacity: 1 !important;	/* the theme gives the titles opacity 0.8 : the rows scrolling under them would show through */
+	opacity: 1 !important;	/* le thème donne aux titres une opacité de 0.8 : les lignes qui défilent dessous transparaîtraient */
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
 }
 <?php } ?>
 
 <?php if (getDolGlobalInt('NSDTOOLS_STICKYTABS')) { ?>
-/* First block of tabs of the cards kept at the top of the screen, under the top menu of the theme (general option of the module ;
-   class added by js/nsdtools.js.php) */
-/* !important : the module Upbuttons (option "sticky tabs") sets its own top (inline style) and z-index on the same block */
+/* Premier bloc d'onglets des fiches maintenu en haut de l'écran, sous le menu haut du thème (option générale du module ;
+   classe ajoutée par js/nsdtools.js.php) */
+/* !important : le module Upbuttons (option « onglets collants ») fixe son propre haut (style en ligne) et son z-index sur le même bloc */
 div.tabs.nsdtools-stickytabs {
 	position: sticky !important;
-	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px)) !important;	/* + height of the sticky breadcrumb (js/nsdtools.js.php) */
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px)) !important;	/* + hauteur du fil d'Ariane collant (js/nsdtools.js.php) */
 	z-index: 16 !important;
 	margin-top: 0;
 	padding-top: 10px;
@@ -173,10 +175,10 @@ div.tabs.nsdtools-stickytabs {
 <?php } ?>
 
 <?php if (getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && isModEnabled('breadcrumb')) { ?>
-/* Breadcrumb of the module Breadcrumb (printed at the top of the page) kept at the top of the screen while scrolling (general option of
-   the module), under the top menu of the theme and above the sticky tabs and column titles (class added by js/nsdtools.js.php) */
+/* Fil d'Ariane du module Breadcrumb (affiché en haut de la page) maintenu en haut de l'écran pendant le défilement (option générale du
+   module), sous le menu haut du thème et au-dessus des onglets et des titres de colonnes collants (classe ajoutée par js/nsdtools.js.php) */
 :root:has(div.breadCrumbHolder) {
-	--nsdtools-bc-h: 33px;	/* height of the breadcrumb (21px + padding + borders) until js/nsdtools.js.php measures it : the tabs and the column titles never go under it */
+	--nsdtools-bc-h: 33px;	/* hauteur du fil d'Ariane (21px + marges + bordures) tant que js/nsdtools.js.php ne la mesure pas : les onglets et les titres de colonnes ne passent jamais dessous */
 }
 div.breadCrumbHolder {
 	position: sticky;
@@ -185,37 +187,37 @@ div.breadCrumbHolder {
 	background-color: var(--colorbackbody, #fff);
 }
 div.breadCrumbHolder.md {
-	margin-top: -12px;	/* replaces the relative position of the theme md (top: -12px), not usable with the sticky position */
+	margin-top: -12px;	/* remplace la position relative du thème md (top: -12px), inutilisable avec la position collante */
 }
 <?php } ?>
 
 <?php if (getDolGlobalInt('NSDTOOLS_STICKYLISTHEADER')) { ?>
-/* Lists of objects : row of column titles kept at the top of the screen while scrolling (general option of the module). The row of
-   search fields, printed before the titles, is not sticky : it goes away with the scroll. The block around the table scrolls
-   horizontally (overflow, with a rule of the theme more specific) : sticky works only if this block does not scroll. */
-/* (the table can be in a block inside the block that scrolls : div.div-table-responsive > div.div-table-responsive-inside > table) */
+/* Listes d'objets : ligne des titres de colonnes maintenue en haut de l'écran pendant le défilement (option générale du module). La ligne des
+   champs de recherche, affichée avant les titres, n'est pas collante : elle disparaît avec le défilement. Le bloc autour du tableau défile
+   horizontalement (débordement, avec une règle du thème plus spécifique) : le collant ne fonctionne que si ce bloc ne défile pas. */
+/* (le tableau peut être dans un bloc à l'intérieur du bloc qui défile : div.div-table-responsive > div.div-table-responsive-inside > table) */
 div.div-table-responsive:has(table.liste), div.div-table-responsive-no-min:has(table.liste), div.div-table-responsive-inside:has(> table.liste) {
 	overflow: visible !important;
-	max-height: none !important;	/* the theme Saturne caps the block (.bodyforlist .div-table-responsive : 100vh - 220px) : with overflow visible the table would go out of it and the page, the left menu column included, would be shorter than its content */
+	max-height: none !important;	/* le thème Saturne limite le bloc (.bodyforlist .div-table-responsive : 100vh - 220px) : avec un débordement visible, le tableau sortirait de lui et la page, colonne du menu de gauche comprise, serait plus courte que son contenu */
 }
-/* Only on a table long enough (8 rows or more), see above */
+/* Seulement sur un tableau assez long (8 lignes ou plus), voir ci-dessus */
 table.liste:has(tr:nth-child(n+8)) tr.liste_titre > th, table.liste:has(tr:nth-child(n+8)) tr.liste_titre > td {
 	position: sticky;
-	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px) + var(--nsdtools-filter-h, 0px));	/* + height of the sticky breadcrumb and tabs and of the row of filters (js/nsdtools.js.php) */
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px) + var(--nsdtools-pin-h, 0px) + var(--nsdtools-filter-h, 0px));	/* + hauteur du fil d'Ariane collant, des onglets et de la ligne des filtres (js/nsdtools.js.php) */
 	z-index: 15;
-	/* Opaque : title colour of the theme (may be translucent, e.g. dark mode or Saturne) over the body colour, else the rows scrolling under the titles show through */
+	/* Opaque : couleur de titre du thème (peut être translucide, par ex. en mode sombre ou Saturne) sur la couleur du corps, sinon les lignes qui défilent sous les titres transparaissent */
 	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
-	opacity: 1 !important;	/* the theme gives the titles opacity 0.8 : the rows scrolling under them would show through */
+	opacity: 1 !important;	/* le thème donne aux titres une opacité de 0.8 : les lignes qui défilent dessous transparaîtraient */
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
 }
-/* The rows themselves keep no background : the cells carry the (opaque) colour, so the slot left by the cells that stick does not show as a grey band */
+/* Les lignes elles-mêmes n'ont pas de fond : ce sont les cellules qui portent la couleur (opaque), pour que l'espace laissé par les cellules collantes n'apparaisse pas comme une bande grise */
 table.liste:has(tr:nth-child(n+8)) tr.liste_titre, table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter {
 	background: transparent !important;
 }
-/* The row of search fields sticks too, just above the titles : no empty band between the two when the page is scrolled */
+/* La ligne des champs de recherche colle aussi, juste au-dessus des titres : pas de bande vide entre les deux lorsque la page défile */
 table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter > td, table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter > th {
 	position: sticky;
-	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px));
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px) + var(--nsdtools-pin-h, 0px));
 	z-index: 15;
 	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
 	opacity: 1 !important;
@@ -223,19 +225,19 @@ table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter > td, table.liste:has(t
 <?php } ?>
 
 <?php if (getDolGlobalInt('NSDTOOLS_LISTBOX')) { ?>
-/* Lists in their own frame (general option of the module, class on the body and height in --nsdtools-box-h given by js/nsdtools.js.php) : the block around the list
-   scrolls by itself in both directions, so its scrollbars are those of the central page (the horizontal one no longer runs under the left menu). The titles and the
-   fixed columns stick to the edges of the frame, not of the window. More specific than the rules of the option "titles of the lists always visible" (overflow visible). */
-/* Not the blocks of a card (files and events at the bottom, fichecenter) nor the table of generation of the documents (formdoc) : they are columns of the card, not a list that fills the window */
+/* Listes dans leur propre cadre (option générale du module, classe sur le corps et hauteur dans --nsdtools-box-h donnée par js/nsdtools.js.php) : le bloc autour de la liste
+   défile tout seul dans les deux sens, donc ses barres de défilement sont celles de la page centrale (celle du bas ne passe plus sous le menu de gauche). Les titres et les
+   colonnes fixes collent aux bords du cadre, et non à ceux de la fenêtre. Plus spécifique que les règles de l'option « titres des listes toujours visibles » (débordement visible). */
+/* Pas les blocs d'une fiche (fichiers et événements en bas, fichecenter) ni le tableau de génération des documents (formdoc) : ce sont des colonnes de la fiche, pas une liste qui remplit la fenêtre */
 body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *), body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *) {
 	overflow: auto !important;
 	max-height: var(--nsdtools-box-h, 70vh) !important;
-	width: var(--nsdtools-box-w, auto) !important;	/* the width left by the window (js/nsdtools.js.php) : the page does not grow with the list */
+	width: var(--nsdtools-box-w, auto) !important;	/* la largeur restante de la fenêtre (js/nsdtools.js.php) : la page ne s'élargit pas avec la liste */
 	max-width: var(--nsdtools-box-w, none) !important;
 }
-/* The vertical scrollbar of the frame starts at the row of the titles, not above the row of the search fields (that row stays at the top of the frame, it is not part of what scrolls) :
-   the button "up" is as high as that row (--nsdtools-filter-h) and the row of the titles (--nsdtools-title-h) plus its arrow ; the horizontal one starts at the right edge of the fixed columns (--nsdtools-fix-w), drawn at its bottom, so the arrow and the track begin under the titles. Browsers of the Chrome
-   family (the scrollbar is drawn by the module there : width, colours, arrows). */
+/* La barre de défilement verticale du cadre commence à la ligne des titres, et non au-dessus de la ligne des champs de recherche (cette ligne reste en haut du cadre, elle ne fait pas partie de ce qui défile) :
+   le bouton « haut » est aussi haut que cette ligne (--nsdtools-filter-h) et que la ligne des titres (--nsdtools-title-h) plus sa flèche ; la barre horizontale commence au bord droit des colonnes fixes (--nsdtools-fix-w), dessinée en bas, donc la flèche et la piste commencent sous les titres. Navigateurs de la famille Chrome
+   (la barre de défilement est dessinée par le module à cet endroit : largeur, couleurs, flèches). */
 body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar {
 	width: 14px;
 	height: 14px;
@@ -281,15 +283,19 @@ body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.f
 	background: #8a8a8a;
 	background-clip: content-box;
 }
-body.nsdtools-listbox table.liste select.select2-hidden-accessible {	/* the hidden select of a filter (cell in direction rtl, class onrightofpage) was placed tens of thousands of pixels to the right : the frame scrolled far beyond the last column */
+body.nsdtools-listbox table.liste select.select2-hidden-accessible {	/* le select masqué d'un filtre (cellule en direction rtl, classe onrightofpage) était placé à des dizaines de milliers de pixels à droite : le cadre défilait bien au-delà de la dernière colonne */
 	left: 0 !important;
 	right: auto !important;
 }
-/* No horizontal scroll needed (class set by js/nsdtools.js.php) : no horizontal scrollbar */
+/* Pas de défilement horizontal nécessaire (classe posée par js/nsdtools.js.php) : pas de barre de défilement horizontale */
 body.nsdtools-listbox div.div-table-responsive.nsdtools-noscrollx:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *), body.nsdtools-listbox div.div-table-responsive-no-min.nsdtools-noscrollx:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *) {
 	overflow-x: hidden !important;
 }
-body.nsdtools-listbox div.liste_titre_bydiv {	/* the band above the list (search, buttons) stays within the frame, whatever the width given to it by the script of the columns */
+/* Une liste de choix (filtre d'un titre) s'ouvre au-delà du bord du cadre : le cadre ne la coupe pas pendant qu'elle est ouverte */
+body.nsdtools-listbox div.div-table-responsive.nsdtools-noscrollx:has(.select2-container--open):has(table.liste):not(:has(table.formdoc)):not(.fichecenter *):not(.nsdtools-x), body.nsdtools-listbox div.div-table-responsive-no-min.nsdtools-noscrollx:has(.select2-container--open):has(table.liste):not(:has(table.formdoc)):not(.fichecenter *):not(.nsdtools-x) {
+	overflow: visible !important;
+}
+body.nsdtools-listbox div.liste_titre_bydiv {	/* la bande au-dessus de la liste (recherche, boutons) reste dans le cadre, quelle que soit la largeur que lui donne le script des colonnes */
 	max-width: calc(var(--nsdtools-box-w, 100%) - var(--nsdtools-sb-w, 0px)) !important;
 	box-sizing: border-box;
 }
@@ -317,7 +323,7 @@ body.nsdtools-listbox table.liste tr.liste_titre, body.nsdtools-listbox table.li
 }
 <?php } ?>
 
-/* The list of choices of a search field (select2) opened in a cell of the filter row comes above the titles of the columns (sticky cells of the next row) */
+/* La liste des choix d'un champ de recherche (select2) ouverte dans une cellule de la ligne de filtres passe au-dessus des titres des colonnes (cellules collantes de la ligne suivante) */
 table.liste tr.liste_titre_filter > td:has(.select2-container--open),
 table.liste tr.liste_titre_filter > th:has(.select2-container--open) {
 	z-index: 60 !important;

@@ -19,19 +19,19 @@
 /**
  * \file    nsdtools/class/actions_nsdtools.class.php
  * \ingroup nsdtools
- * \brief   Hooks of module Nsdtools.
+ * \brief   Hooks du module Nsdtools.
  *
- * Cards of the customer proposals / orders / invoices and supplier proposals / orders / invoices (see nsdtoolsObjects()),
- * each one with its own options of the setup (NSDTOOLS_<KEY>_...), labels and colors of the buttons common to all the objects :
- * - button to hide / show the descriptions of the product lines for this object only. The choice is stored in the hidden
- *   extrafield nsdtools_hidedesc of the object. When it is set, the options PRODUIT_DESC_IN_FORM /
- *   PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE ("ViewProductDescInFormAbility", setup of products) are forced to 0 for the
- *   current page only : the description is then shown in the tooltip of the product. PDF documents are not changed.
- *   While the descriptions are hidden, the buttons Validate, Clone and Delete are disabled (and the actions refused).
- * - when the descriptions are hidden on a draft object, the columns after the description enabled in the setup (VAT, unit
- *   prices, quantity, unit, discount, buying price) become input fields, saved all together by one button (one updateline()
- *   per modified line, as when a line is modified on the card). Option EDITLINES of the object : input of the lines enabled.
- * - supplier orders and invoices (labelsql) : label of the line saved by the module and loaded on the card and before the PDF.
+ * Fiches des propales / commandes / factures clients et des propales / commandes / factures fournisseurs (voir nsdtoolsObjects()),
+ * chacune avec ses propres options de la configuration (NSDTOOLS_<KEY>_...), libellés et couleurs des boutons communs à tous les objets :
+ * - bouton pour masquer / afficher les descriptions des lignes de produits pour cet objet seulement. Le choix est enregistré dans l'extrafield
+ *   masqué nsdtools_hidedesc de l'objet. Lorsqu'il est défini, les options PRODUIT_DESC_IN_FORM /
+ *   PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE ("ViewProductDescInFormAbility", configuration des produits) sont forcées à 0 pour la
+ *   page en cours seulement : la description est alors affichée dans l'infobulle du produit. Les documents PDF ne sont pas modifiés.
+ *   Tant que les descriptions sont masquées, les boutons Valider, Cloner et Supprimer sont désactivés (et les actions refusées).
+ * - lorsque les descriptions sont masquées sur un objet brouillon, les colonnes après la description activées dans la configuration (TVA, prix
+ *   unitaires, quantité, unité, remise, prix d'achat) deviennent des champs de saisie, enregistrés tous ensemble par un bouton (un updateline()
+ *   par ligne modifiée, comme lorsqu'une ligne est modifiée sur la fiche). Option EDITLINES de l'objet : saisie des lignes activée.
+ * - commandes et factures fournisseurs (labelsql) : libellé de la ligne enregistré par le module et chargé sur la fiche et avant le PDF.
  */
 
 require_once DOL_DOCUMENT_ROOT.'/core/class/commonhookactions.class.php';
@@ -43,39 +43,39 @@ dol_include_once('/nsdtools/lib/nsdtools.lib.php');
 class ActionsNsdtools extends CommonHookActions
 {
 	/**
-	 * @var DoliDB Database handler.
+	 * @var DoliDB Gestionnaire de base de données.
 	 */
 	public $db;
 
 	/**
-	 * @var string Error code (or message)
+	 * @var string Code d'erreur (ou message)
 	 */
 	public $error = '';
 
 	/**
-	 * @var string[] Errors
+	 * @var string[] Erreurs
 	 */
 	public $errors = array();
 
 	/**
-	 * @var mixed[] Hook results. Propagated to $hookmanager->resArray for later reuse
+	 * @var mixed[] Résultats du hook. Propagés vers $hookmanager->resArray pour réutilisation ultérieure
 	 */
 	public $results = array();
 
 	/**
-	 * @var ?string String displayed by executeHook() immediately after return
+	 * @var ?string Chaîne affichée par executeHook() juste après le retour
 	 */
 	public $resprints;
 
 	/**
-	 * @var int		Priority of hook (50 is used if value is not defined)
+	 * @var int		Priorité du hook (50 utilisée si la valeur n'est pas définie)
 	 */
 	public $priority;
 
 	/**
-	 * Fields of the lines that can be modified : suffix of the option of the setup (NSDTOOLS_<KEY>_<suffix>), class of the
-	 * column of the line (objectline_view.tpl.php), label of the column (for the error messages), append : input field added
-	 * at the end of the cell (instead of replacing its content)
+	 * Champs des lignes modifiables : suffixe de l'option de la configuration (NSDTOOLS_<KEY>_<suffix>), classe de la
+	 * colonne de la ligne (objectline_view.tpl.php), libellé de la colonne (pour les messages d'erreur), append : champ de saisie ajouté
+	 * en fin de cellule (au lieu de remplacer son contenu)
 	 *
 	 * @var array<string,array{const:string,class:string,label:string,append?:bool}>
 	 */
@@ -92,7 +92,7 @@ class ActionsNsdtools extends CommonHookActions
 	);
 
 	/**
-	 * Actions of the cards refused while the descriptions are hidden (buttons Validate, Clone, Delete)
+	 * Actions des fiches refusées tant que les descriptions sont masquées (boutons Valider, Cloner, Supprimer)
 	 *
 	 * @var string[]
 	 */
@@ -100,9 +100,9 @@ class ActionsNsdtools extends CommonHookActions
 
 
 	/**
-	 * Constructor
+	 * Constructeur
 	 *
-	 *  @param	DoliDB	$db      Database handler
+	 *  @param	DoliDB	$db      Gestionnaire de base de données
 	 */
 	public function __construct($db)
 	{
@@ -110,12 +110,12 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Object of the card managed by the module : module of the object enabled, context of the card, button to hide the
-	 * descriptions enabled for the object, or deletion of several lines enabled (general option)
+	 * Objet de la fiche géré par le module : module de l'objet activé, contexte de la fiche, bouton pour masquer les
+	 * descriptions activé pour l'objet, ou suppression de plusieurs lignes activée (option générale)
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
-	 * @param	CommonObject		$object			Object of the card
-	 * @return	array<string,mixed>|null			Definition of the object (see nsdtoolsObjects()), null if not managed
+	 * @param	array<string,mixed>	$parameters		Métadonnées du hook (contexte, etc...)
+	 * @param	CommonObject		$object			Objet de la fiche
+	 * @return	array<string,mixed>|null			Définition de l'objet (voir nsdtoolsObjects()), null si non géré
 	 */
 	private function getManagedObject($parameters, $object)
 	{
@@ -138,9 +138,9 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Return if the user can modify the object (one of the permissions of the object is enough)
+	 * Indique si l'utilisateur peut modifier l'objet (un des droits de l'objet suffit)
 	 *
-	 * @param	array<string,mixed>	$obj	Definition of the object
+	 * @param	array<string,mixed>	$obj	Définition de l'objet
 	 * @return	bool
 	 */
 	private function canModify($obj)
@@ -157,9 +157,9 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Return if the object is a draft (also an object back to draft by the button Modify)
+	 * Indique si l'objet est un brouillon (aussi un objet remis en brouillon par le bouton Modifier)
 	 *
-	 * @param	CommonObject	$object		Object
+	 * @param	CommonObject	$object		Objet
 	 * @return	bool
 	 */
 	private function isDraft($object)
@@ -170,9 +170,9 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Return if the button to hide the descriptions of the lines is enabled for the object (option of the object)
+	 * Indique si le bouton pour masquer les descriptions des lignes est activé pour l'objet (option de l'objet)
 	 *
-	 * @param	array<string,mixed>	$obj	Definition of the object
+	 * @param	array<string,mixed>	$obj	Définition de l'objet
 	 * @return	bool
 	 */
 	private function isHideDescEnabled($obj)
@@ -181,10 +181,10 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Return if the descriptions of the lines are hidden for this object (option of the object enabled and choice of the object)
+	 * Indique si les descriptions des lignes sont masquées pour cet objet (option de l'objet activée et choix de l'objet)
 	 *
-	 * @param	array<string,mixed>	$obj		Definition of the object
-	 * @param	CommonObject		$object		Object
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	CommonObject		$object		Objet
 	 * @return	bool
 	 */
 	private function isDescHidden($obj, $object)
@@ -193,11 +193,11 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Fields of the lines that can be modified : options of the setup of the object enabled and fields available
-	 * (unit : units of products used, buying price : customer document, margins module and permission to modify the margins)
+	 * Champs des lignes modifiables : options de la configuration de l'objet activées et champs disponibles
+	 * (unité : unités des produits utilisées, prix d'achat : document client, module des marges et droit de modifier les marges)
 	 *
-	 * @param	array<string,mixed>	$obj	Definition of the object
-	 * @return	string[]					Codes of the fields (keys of $editfields)
+	 * @param	array<string,mixed>	$obj	Définition de l'objet
+	 * @return	string[]					Codes des champs (clés de $editfields)
 	 */
 	private function getEditFields($obj)
 	{
@@ -205,17 +205,17 @@ class ActionsNsdtools extends CommonHookActions
 
 		$fields = array();
 		if (!in_array('edit', $obj['features']) || !nsdtoolsOptionEnabled($obj, 'EDITLINES')) {
-			return $fields;		// Input of the lines not available on this object, or disabled for this object
+			return $fields;		// Saisie des lignes non disponible sur cet objet, ou désactivée pour cet objet
 		}
 		foreach (self::$editfields as $code => $field) {
 			if (!getDolGlobalInt('NSDTOOLS_'.$obj['key'].'_'.$field['const'])) {
 				continue;
 			}
 			if ($code == 'label' && empty($obj['haslabel'])) {
-				continue;	// Label of the line not available on this object
+				continue;	// Libellé de la ligne non disponible sur cet objet
 			}
 			if ($code == 'refsupplier' && $obj['customer']) {
-				continue;	// Supplier reference : supplier documents only
+				continue;	// Référence fournisseur : documents fournisseurs seulement
 			}
 			if ($code == 'unit' && !getDolGlobalString('PRODUCT_USE_UNITS')) {
 				continue;
@@ -230,11 +230,11 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Return if the lines can be modified all together : a field enabled, descriptions hidden, draft object
-	 * (not a situation invoice) and permission to modify the object
+	 * Indique si les lignes peuvent être modifiées tous ensemble : un champ activé, descriptions masquées, objet brouillon
+	 * (pas une facture de situation) et droit de modifier l'objet
 	 *
-	 * @param	array<string,mixed>	$obj		Definition of the object
-	 * @param	CommonObject		$object		Object
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	CommonObject		$object		Objet
 	 * @return	bool
 	 */
 	private function canEditLines($obj, $object)
@@ -244,26 +244,79 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Return if the lines can be deleted all together (whatever the display of the descriptions) : general option of the setup, draft object
-	 * (not a situation invoice) and permission to modify the object
+	 * Indique si les lignes peuvent être supprimées tous ensemble (quel que soit l'affichage des descriptions) : option générale de la configuration, objet brouillon
+	 * (pas une facture de situation) et droit de modifier l'objet
 	 *
-	 * @param	array<string,mixed>	$obj		Definition of the object
-	 * @param	CommonObject		$object		Object
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	CommonObject		$object		Objet
 	 * @return	bool
 	 */
 	private function canDeleteLines($obj, $object)
 	{
+		// Factures fournisseurs brouillon : les actions de masse sur les lignes (cases à cocher, suppression, changement de produit) sont fournies par le module nsaddeinvoicing lorsqu'il est activé
+		if (isset($object->element) && $object->element == 'invoice_supplier' && isModEnabled('nsaddeinvoicing')) {
+			return false;
+		}
+
 		return getDolGlobalInt('NSDTOOLS_DELETELINES') && in_array('delete', $obj['features']) && $this->isDraft($object)
 			&& empty($object->situation_cycle_ref) && $this->canModify($obj);
 	}
 
 	/**
-	 * Delete a line with the method deleteLine() of the object (the parameters differ for each object).
-	 * The method of Dolibarr recalculates the totals of the object.
+	 * Indique si le produit d'une ligne peut être remplacé (option de la configuration, facture fournisseur brouillon dont les lignes peuvent être vérifiées)
 	 *
-	 * @param	CommonObject	$object		Object
-	 * @param	int				$lineid		Id of the line
-	 * @return	int							<0 if KO, >0 if OK
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	CommonObject		$object		Objet
+	 * @return	bool
+	 */
+	private function canChangeProduct($obj, $object)
+	{
+		return getDolGlobalInt('NSDTOOLS_CHANGEPRODUCT') && $object->element == 'invoice_supplier' && $this->canDeleteLines($obj, $object);
+	}
+
+	/**
+	 * Remplace le produit d'UNE ligne d'une facture fournisseur brouillon : seul le champ fk_product de la ligne est modifié (rien d'autre : libellé,
+	 * description, prix, quantité, TVA, totaux restent tels quels)
+	 *
+	 * @param	CommonObject	$object		Facture fournisseur
+	 * @return	void
+	 */
+	private function changeLineProduct($object)
+	{
+		global $langs;
+
+		$lineid = GETPOSTINT('nsdtools_lineid');
+		$prodid = GETPOSTINT('nsdtools_prodid');
+		$found = false;
+		foreach ($object->lines as $line) {
+			if ((int) $line->id == $lineid) {
+				$found = true;
+			}
+		}
+		if (!$found || $prodid <= 0) {
+			setEventMessages($langs->trans('NsdtoolsChangeProductNone'), null, 'errors');
+			return;
+		}
+		$res = $this->db->query("SELECT rowid FROM ".MAIN_DB_PREFIX."product WHERE rowid = ".((int) $prodid)." AND entity IN (".getEntity('product').")");
+		if (!$res || !$this->db->fetch_object($res)) {
+			setEventMessages($langs->trans('NsdtoolsChangeProductNone'), null, 'errors');
+			return;
+		}
+		$sql = "UPDATE ".MAIN_DB_PREFIX."facture_fourn_det SET fk_product = ".((int) $prodid)." WHERE rowid = ".((int) $lineid)." AND fk_facture_fourn = ".((int) $object->id);
+		if ($this->db->query($sql)) {
+			setEventMessages($langs->trans('NsdtoolsChangeProductDone'), null, 'mesgs');
+		} else {
+			setEventMessages($this->db->lasterror(), null, 'errors');
+		}
+	}
+
+	/**
+	 * Supprime une ligne avec la méthode deleteLine() de l'objet (les paramètres diffèrent selon l'objet).
+	 * La méthode de Dolibarr recalcule les totaux de l'objet.
+	 *
+	 * @param	CommonObject	$object		Objet
+	 * @param	int				$lineid		Id de la ligne
+	 * @return	int							<0 si KO, >0 si OK
 	 */
 	private function deleteObjectLine($object, $lineid)
 	{
@@ -276,7 +329,7 @@ class ActionsNsdtools extends CommonHookActions
 			case 'reception':
 			case 'facturerec':
 			case 'invoice_supplier_rec':
-				// No method deleteLine() : deletion of the line object (draft checked by canDeleteLines())
+				// Pas de méthode deleteLine() : suppression de l'objet ligne (brouillon vérifié par canDeleteLines())
 				foreach ($object->lines as $line) {
 					if ((int) $line->id == (int) $lineid) {
 						return $line->delete($user);
@@ -289,23 +342,23 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Regenerate the document of the object, as when a line is modified on the card
+	 * Régénère le document de l'objet, comme lorsqu'une ligne est modifiée sur la fiche
 	 *
-	 * @param	CommonObject	$object		Object
+	 * @param	CommonObject	$object		Objet
 	 * @return	void
 	 */
 	private function regenerateDocument($object)
 	{
 		global $conf, $langs, $hidedetails, $hidedesc, $hideref;
 
-		// Templates of invoices : no document (no method generateDocument())
+		// Modèles de factures : pas de document (pas de méthode generateDocument())
 		if (getDolGlobalString('MAIN_DISABLE_PDF_AUTOUPDATE') || empty($object->model_pdf) || !method_exists($object, 'generateDocument')) {
 			return;
 		}
 		if ($object->fetch($object->id) > 0) {
 			$object->fetch_thirdparty();
 		}
-		nsdtoolsLoadLineLabels($this->db, $object);		// Labels saved by the module (supplier orders and invoices)
+		nsdtoolsLoadLineLabels($this->db, $object);		// Libellés enregistrés par le module (commandes et factures fournisseurs)
 		$outputlangs = $langs;
 		if (getDolGlobalInt('MAIN_MULTILANGS') && !empty($object->thirdparty->default_lang)) {
 			$outputlangs = new Translate('', $conf);
@@ -315,10 +368,10 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Delete the lines of the object checked in the column of the line numbers, then recalculate the object, all or nothing
+	 * Supprime les lignes de l'objet cochées dans la colonne des numéros de ligne, puis recalcule l'objet, tout ou rien
 	 *
-	 * @param	array<string,mixed>	$obj		Definition of the object
-	 * @param	CommonObject		$object		Object
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	CommonObject		$object		Objet
 	 * @return	void
 	 */
 	private function deleteLines($obj, $object)
@@ -332,7 +385,7 @@ class ActionsNsdtools extends CommonHookActions
 		$todelete = array();
 		foreach (GETPOST('nsdtools_lineids', 'array') as $lineid) {
 			if (isset($ids[(int) $lineid])) {
-				$todelete[(int) $lineid] = (int) $lineid;	// Only lines of this object
+				$todelete[(int) $lineid] = (int) $lineid;	// Seulement les lignes de cet objet
 			}
 		}
 		if (empty($todelete)) {
@@ -348,7 +401,7 @@ class ActionsNsdtools extends CommonHookActions
 				break;
 			}
 		}
-		// Totals of the object recalculated once all the lines are deleted (objects with amounts)
+		// Totaux de l'objet recalculés une fois toutes les lignes supprimées (objets avec montants)
 		if (!$error && $obj['recalc'] && $object->fetch($object->id) > 0 && $object->update_price(1) < 0) {
 			$error++;
 		}
@@ -364,16 +417,16 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Lines of the object that can be modified : products / services, not discounts, not option or special lines
+	 * Lignes de l'objet modifiables : produits / services, ni remises, ni lignes d'option ou spéciales
 	 *
-	 * @param	CommonObject	$object		Object
-	 * @return	array<int,CommonObjectLine>	Lines by id
+	 * @param	CommonObject	$object		Objet
+	 * @return	array<int,CommonObjectLine>	Lignes par id
 	 */
 	private function getEditLines($object)
 	{
 		$lines = array();
 		foreach ($object->lines as $line) {
-			// Lines of supplier invoice templates : unit price loaded in pu_ht only (subprice set by the card when printed)
+			// Lignes des modèles de factures fournisseurs : prix unitaire chargé dans pu_ht seulement (subprice défini par la fiche à l'impression)
 			if (!isset($line->subprice) && isset($line->pu_ht)) {
 				$line->subprice = $line->pu_ht;
 			}
@@ -386,9 +439,9 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * VAT rate of a line as a value of the list of VAT rates ("20" or "20 (CODE)", "*" for NPR)
+	 * Taux de TVA d'une ligne sous forme de valeur de la liste des taux de TVA ("20" ou "20 (CODE)", "*" pour NPR)
 	 *
-	 * @param	CommonObjectLine	$line	Line
+	 * @param	CommonObjectLine	$line	Ligne
 	 * @return	string
 	 */
 	private function getLineVat($line)
@@ -397,9 +450,9 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * VAT rate of the list of VAT rates split into rate, code and NPR flag, to compare two values
+	 * Taux de TVA de la liste des taux de TVA découpé en taux, code et indicateur NPR, pour comparer deux valeurs
 	 *
-	 * @param	string	$value	Value ("20", "20*", "20 (CODE)", "20* (CODE)")
+	 * @param	string	$value	Valeur ("20", "20*", "20 (CODE)", "20* (CODE)")
 	 * @return	string
 	 */
 	private function normalizeVat($value)
@@ -412,9 +465,9 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Unit price including tax of a line, as shown in the column of the line
+	 * Prix unitaire TTC d'une ligne, tel qu'affiché dans la colonne de la ligne
 	 *
-	 * @param	CommonObjectLine	$line	Line
+	 * @param	CommonObjectLine	$line	Ligne
 	 * @return	float
 	 */
 	private function getLinePuTtc($line)
@@ -428,10 +481,10 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Values of the input fields of a line, as shown in the form (an unchanged value keeps the value of the line)
+	 * Valeurs des champs de saisie d'une ligne, telles qu'affichées dans le formulaire (une valeur inchangée conserve la valeur de la ligne)
 	 *
-	 * @param	CommonObjectLine	$line	Line
-	 * @return	array<string,string>		Value by code of field
+	 * @param	CommonObjectLine	$line	Ligne
+	 * @return	array<string,string>		Valeur par code de champ
 	 */
 	private function getLineValues($line)
 	{
@@ -443,17 +496,17 @@ class ActionsNsdtools extends CommonHookActions
 			'unit' => (string) ((int) $line->fk_unit),
 			'discount' => price($line->remise_percent, 0, '', 0, 0),
 			'buyprice' => price(isset($line->pa_ht) ? $line->pa_ht : 0, 0, '', 0),
-			// Custom label of the line, else label of the product (as shown on the line)
+			// Libellé personnalisé de la ligne, sinon libellé du produit (tel qu'affiché sur la ligne)
 			'label' => (string) (!empty($line->label) ? $line->label : (isset($line->product_label) ? $line->product_label : '')),
-			// Supplier reference, as shown in its column
+			// Référence fournisseur, telle qu'affichée dans sa colonne
 			'refsupplier' => (string) (!empty($line->ref_fourn) ? $line->ref_fourn : (isset($line->ref_supplier) ? $line->ref_supplier : '')),
 		);
 	}
 
 	/**
-	 * Maximum length of the supplier reference of a line (size of the column of the table of the lines)
+	 * Longueur maximale de la référence fournisseur d'une ligne (taille de la colonne du tableau des lignes)
 	 *
-	 * @param	CommonObject	$object		Object
+	 * @param	CommonObject	$object		Objet
 	 * @return	int
 	 */
 	private function getRefSupplierMaxLength($object)
@@ -462,13 +515,13 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Save the label of a line of an object whose label of the line is not saved by Dolibarr (labelsql, see nsdtoolsObjects()) :
-	 * empty label : label of the product shown
+	 * Enregistre le libellé d'une ligne d'un objet dont le libellé de la ligne n'est pas enregistré par Dolibarr (labelsql, voir nsdtoolsObjects()) :
+	 * libellé vide : libellé du produit affiché
 	 *
-	 * @param	CommonObject	$object		Object
-	 * @param	int				$lineid		Id of the line
-	 * @param	string			$label		Label
-	 * @return	int							<0 if KO, >0 if OK
+	 * @param	CommonObject	$object		Objet
+	 * @param	int				$lineid		Id de la ligne
+	 * @param	string			$label		Libellé
+	 * @return	int							<0 si KO, >0 si OK
 	 */
 	private function saveLineLabel($object, $lineid, $label)
 	{
@@ -484,11 +537,11 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Seller and buyer of the object (customer document : our company sells, supplier document : the thirdparty sells)
+	 * Vendeur et acheteur de l'objet (document client : notre société vend, document fournisseur : le tiers vend)
 	 *
-	 * @param	array<string,mixed>	$obj		Definition of the object
-	 * @param	CommonObject		$object		Object
-	 * @return	array{0:Societe,1:Societe}		Seller, buyer
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	CommonObject		$object		Objet
+	 * @return	array{0:Societe,1:Societe}		Vendeur, acheteur
 	 */
 	private function getSellerBuyer($obj, $object)
 	{
@@ -502,13 +555,13 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * HTML of the input field of a field of a line
+	 * HTML du champ de saisie d'un champ d'une ligne
 	 *
-	 * @param	array<string,mixed>	$obj		Definition of the object
-	 * @param	string				$code		Code of the field
-	 * @param	CommonObjectLine	$line		Line
-	 * @param	string				$value		Value of the field
-	 * @param	CommonObject		$object		Object
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	string				$code		Code du champ
+	 * @param	CommonObjectLine	$line		Ligne
+	 * @param	string				$value		Valeur du champ
+	 * @param	CommonObject		$object		Objet
 	 * @return	string
 	 */
 	private function getFieldInput($obj, $code, $line, $value, $object)
@@ -519,13 +572,13 @@ class ActionsNsdtools extends CommonHookActions
 			$form = new Form($this->db);
 			$html = $form->load_tva($name, $line->tva_tx.($line->vat_src_code ? ' ('.$line->vat_src_code.')' : ''), $seller, $buyer, 0, $line->info_bits, $line->product_type, false, 1, ($obj['customer'] ? 1 : 2));
 			if (strpos($html, ' selected') === false) {
-				// Rate of the line no more in the list : kept as first choice, so that the line is not modified without intent
+				// Taux de la ligne n'existant plus dans la liste : conservé comme premier choix, pour que la ligne ne soit pas modifiée sans intention
 				$html = preg_replace('/(<select[^>]*>)/', '$1<option value="'.dol_escape_htmltag($value).'" selected>'.vatrate(str_replace('*', '', preg_replace('/\s*\(.*\)/', '', $value)), true, $line->info_bits).'</option>', $html, 1);
 			}
 			return $html;
 		}
 		if ($code == 'unit') {
-			// Id without brackets (used by the combobox), name of the posted array set after
+			// Identifiant sans crochets (utilisé par la liste déroulante), nom du tableau posté défini ensuite
 			$htmlid = 'nsdtools_'.$code.'_'.((int) $line->id);
 			$form = new Form($this->db);
 			return str_replace('name="'.$htmlid.'"', 'name="'.$name.'"', $form->selectUnits($line->fk_unit, $htmlid, 1));
@@ -544,14 +597,14 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Check the minimum price of the product of a line of a customer document (same check as the card of the proposal)
+	 * Vérifie le prix minimum du produit d'une ligne d'un document client (même contrôle que la fiche de la propale)
 	 *
-	 * @param	CommonObjectLine	$line			Line
-	 * @param	float				$pu				Unit price
-	 * @param	string				$pricebase		'HT' or 'TTC'
-	 * @param	float				$remisepercent	Discount
-	 * @param	CommonObject		$object			Object
-	 * @return	string								Error message, '' if OK
+	 * @param	CommonObjectLine	$line			Ligne
+	 * @param	float				$pu				Prix unitaire
+	 * @param	string				$pricebase		'HT' ou 'TTC'
+	 * @param	float				$remisepercent	Remise
+	 * @param	CommonObject		$object			Objet
+	 * @return	string								Message d'erreur, '' si OK
 	 */
 	private function checkPriceMin($line, $pu, $pricebase, $remisepercent, $object)
 	{
@@ -583,12 +636,12 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Update a line with the method updateline() of the object (the parameters differ for each object)
+	 * Met à jour une ligne avec la méthode updateline() de l'objet (les paramètres diffèrent selon l'objet)
 	 *
-	 * @param	CommonObject		$object		Object
-	 * @param	CommonObjectLine	$line		Line (current values)
-	 * @param	array<string,mixed>	$v			New values : pu, qty, remise, vat, lt1, lt2, pricebase, info_bits, fournprice, buyprice, unit, pudevise, label, refsupplier
-	 * @return	int								<0 if KO, >=0 if OK
+	 * @param	CommonObject		$object		Objet
+	 * @param	CommonObjectLine	$line		Ligne (valeurs actuelles)
+	 * @param	array<string,mixed>	$v			Nouvelles valeurs : pu, qty, remise, vat, lt1, lt2, pricebase, info_bits, fournprice, buyprice, unit, pudevise, label, refsupplier
+	 * @return	int								<0 si KO, >=0 si OK
 	 */
 	private function updateObjectLine($object, $line, $v)
 	{
@@ -610,11 +663,11 @@ class ActionsNsdtools extends CommonHookActions
 			case 'order_supplier':
 				return $object->updateline($id, $desc, $v['pu'], $v['qty'], $v['remise'], $v['vat'], $v['lt1'], $v['lt2'], $v['pricebase'], $v['info_bits'], $line->product_type, 0, $line->date_start, $line->date_end, array(), $v['unit'], $v['pudevise'], $refsupplier);
 			case 'facturerec':
-				// Price excluding or including tax given in its own parameter ; values of the line passed again (else cleared)
+				// Prix hors ou TTC donné dans son propre paramètre ; valeurs de la ligne repassées (sinon effacées)
 				return $object->updateline($id, $desc, ($v['pricebase'] == 'HT' ? $v['pu'] : 0), $v['qty'], $v['vat'], $v['lt1'], $v['lt2'], (int) $line->fk_product, $v['remise'], $v['pricebase'], $v['info_bits'], (int) (isset($line->fk_remise_except) ? $line->fk_remise_except : 0), ($v['pricebase'] == 'TTC' ? $v['pu'] : 0), $line->product_type, $line->rang, $line->special_code, $label, $v['unit'], $v['pudevise'], 0, (isset($line->date_start_fill) ? $line->date_start_fill : 0), (isset($line->date_end_fill) ? $line->date_end_fill : 0), $v['fournprice'], $v['buyprice'], (int) $line->fk_parent_line);
 			case 'invoice_supplier_rec':
-				// FactureFournisseurRec::updateline() of Dolibarr 22 saves the line only if $this->status is "suspended", and
-				// this property is never loaded : set for the call only. Supplier reference of the line in ref_supplier.
+				// FactureFournisseurRec::updateline() de Dolibarr 22 n'enregistre la ligne que si $this->status vaut "suspended", et
+				// cette propriété n'est jamais chargée : définie pour l'appel seulement. Référence fournisseur de la ligne dans ref_supplier.
 				$status = $object->status;
 				$object->status = FactureFournisseurRec::STATUS_SUSPENDED;
 				$result = $object->updateline($id, (int) $line->fk_product, $refsupplier, $label, $desc, ($v['pricebase'] == 'HT' ? $v['pu'] : 0), $v['qty'], $v['remise'], $v['vat'], $v['lt1'], $v['lt2'], $v['pricebase'], $line->product_type, (int) $line->date_start, (int) $line->date_end, $v['info_bits'], $line->special_code, $line->rang, $v['unit'], $v['pudevise'], ($v['pricebase'] == 'TTC' ? $v['pu'] : 0));
@@ -628,17 +681,17 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Save the fields of the lines posted by the form of the card (only the modified lines), all or nothing
+	 * Enregistre les champs des lignes postés par le formulaire de la fiche (seulement les lignes modifiées), tout ou rien
 	 *
-	 * @param	array<string,mixed>	$obj		Definition of the object
-	 * @param	CommonObject		$object		Object
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	CommonObject		$object		Objet
 	 * @return	void
 	 */
 	private function saveLines($obj, $object)
 	{
 		global $langs;
 
-		nsdtoolsLoadLineLabels($this->db, $object);		// Labels saved by the module (supplier orders and invoices)
+		nsdtoolsLoadLineLabels($this->db, $object);		// Libellés enregistrés par le module (commandes et factures fournisseurs)
 		$fields = $this->getEditFields($obj);
 		$lines = $this->getEditLines($object);
 		list($seller, $buyer) = $this->getSellerBuyer($obj, $object);
@@ -664,7 +717,7 @@ class ActionsNsdtools extends CommonHookActions
 					if ($code == 'discount' && $value === '') {
 						$num = 0;
 					}
-					// price2num() returns '0' for a text : only digits, signs, separators and spaces are allowed
+					// price2num() renvoie '0' pour un texte : seuls les chiffres, signes, séparateurs et espaces sont autorisés
 					$isnumber = (bool) preg_match('/^[-+]?[0-9.,\s\x{00A0}\x{202F}\']*[0-9][0-9.,\s\x{00A0}\x{202F}\']*$/u', $value);
 					if (($value === '' && $code != 'discount') || ($value !== '' && !$isnumber) || !is_numeric($num)) {
 						$errors[] = $langs->trans('NsdtoolsErrorBadValue', (int) $line->rang, $fieldlabel);
@@ -674,7 +727,7 @@ class ActionsNsdtools extends CommonHookActions
 						$errors[] = $langs->trans('NsdtoolsErrorBadValue', (int) $line->rang, $fieldlabel);
 						continue;
 					}
-					// Supplier orders : a quantity 0 would be saved 1 by CommandeFournisseur::updateline()
+					// Commandes fournisseurs : une quantité 0 serait enregistrée à 1 par CommandeFournisseur::updateline()
 					if ($code == 'qty' && $object->element == 'order_supplier' && (float) $num == 0) {
 						$errors[] = $langs->trans('NsdtoolsErrorQtyZero', (int) $line->rang);
 						continue;
@@ -683,7 +736,7 @@ class ActionsNsdtools extends CommonHookActions
 						$values[$code] = (float) $num;
 					}
 				} elseif ($code == 'unit') {
-					$unit = max(0, (int) $value);	// -1 : empty choice
+					$unit = max(0, (int) $value);	// -1 : choix vide
 					if ($unit != (int) $init[$code]) {
 						$values[$code] = ($unit > 0 ? $unit : null);
 					}
@@ -709,7 +762,7 @@ class ActionsNsdtools extends CommonHookActions
 				continue;
 			}
 
-			// Values of the line, replaced by the modified fields
+			// Valeurs de la ligne, remplacées par les champs modifiés
 			$v = array(
 				'qty' => isset($values['qty']) ? $values['qty'] : (float) $line->qty,
 				'remise' => isset($values['discount']) ? $values['discount'] : (float) $line->remise_percent,
@@ -733,10 +786,10 @@ class ActionsNsdtools extends CommonHookActions
 				$v['lt1'] = get_localtax($v['vat'], 1, $buyer, $seller);
 				$v['lt2'] = get_localtax($v['vat'], 2, $buyer, $seller);
 			}
-			// Unit price : excluding tax if modified, else including tax if modified, else the price of the line
+			// Prix unitaire : hors taxes si modifié, sinon TTC si modifié, sinon le prix de la ligne
 			if (isset($values['puht'])) {
 				$v['pu'] = $values['puht'];
-				$v['pudevise'] = 0;		// Recalculated from the unit price
+				$v['pudevise'] = 0;		// Recalculé à partir du prix unitaire
 			} elseif (isset($values['puttc'])) {
 				$v['pu'] = $values['puttc'];
 				$v['pricebase'] = 'TTC';
@@ -750,7 +803,7 @@ class ActionsNsdtools extends CommonHookActions
 				}
 			}
 			if (isset($values['buyprice'])) {
-				$v['fournprice'] = 0;	// Price typed : no more linked to a supplier price
+				$v['fournprice'] = 0;	// Prix saisi : plus lié à un prix fournisseur
 				$v['buyprice'] = $values['buyprice'];
 			}
 
@@ -773,7 +826,7 @@ class ActionsNsdtools extends CommonHookActions
 				$error++;
 				break;
 			}
-			// Label not saved by updateline() of Dolibarr (supplier orders and invoices) : saved by the module
+			// Libellé non enregistré par updateline() de Dolibarr (commandes et factures fournisseurs) : enregistré par le module
 			if (!empty($obj['labelsql']) && $v['labelchanged'] && $this->saveLineLabel($object, $lineid, $v['label']) < 0) {
 				$error++;
 				break;
@@ -787,7 +840,7 @@ class ActionsNsdtools extends CommonHookActions
 		$this->db->commit();
 		setEventMessages($langs->trans('NsdtoolsLinesSaved', count($toupdate)), null, 'mesgs');
 
-		// Back to the normal display of the object after the save (option of the setup)
+		// Retour à l'affichage normal de l'objet après l'enregistrement (option de la configuration)
 		if (getDolGlobalInt('NSDTOOLS_'.$obj['key'].'_SAVELINES_NORMAL')) {
 			$object->array_options['options_nsdtools_hidedesc'] = 0;
 			if ($object->updateExtraField('nsdtools_hidedesc') < 0) {
@@ -795,20 +848,20 @@ class ActionsNsdtools extends CommonHookActions
 			}
 		}
 
-		// Document regenerated as when a line is modified on the card
+		// Document régénéré comme lorsqu'une ligne est modifiée sur la fiche
 		$this->regenerateDocument($object);
 	}
 
 	/**
-	 * Print the button of the card with the label and the color of the setup of the module
-	 * (empty label : translated label, empty color : color of the theme)
+	 * Affiche le bouton de la fiche avec le libellé et la couleur de la configuration du module
+	 * (libellé vide : libellé traduit, couleur vide : couleur du thème)
 	 *
-	 * @param	string	$prefix		Prefix of the common options of the setup (NSDTOOLS_HIDEDESC, NSDTOOLS_SHOWDESC, NSDTOOLS_SAVELINES)
-	 * @param	string	$langkey	Key of the default label (tooltip : same key with suffix Tooltip)
-	 * @param	string	$url		Url of the button
-	 * @param	bool	$perm		User can use the button
-	 * @param	string	$id			Id of the button
-	 * @param	string	$icon		Font Awesome icon shown before the label (fa-eye...), '' for none
+	 * @param	string	$prefix		Préfixe des options communes de la configuration (NSDTOOLS_HIDEDESC, NSDTOOLS_SHOWDESC, NSDTOOLS_SAVELINES)
+	 * @param	string	$langkey	Clé du libellé par défaut (infobulle : même clé avec le suffixe Tooltip)
+	 * @param	string	$url		URL du bouton
+	 * @param	bool	$perm		L'utilisateur peut utiliser le bouton
+	 * @param	string	$id			Id du bouton
+	 * @param	string	$icon		Icône Font Awesome affichée avant le libellé (fa-eye...), '' pour aucune
 	 * @return	void
 	 */
 	private function printButton($prefix, $langkey, $url, $perm, $id = '', $icon = '')
@@ -831,14 +884,14 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Actions of the card : hide / show the descriptions of the lines, save the lines, refuse validate / clone / delete
-	 * while the descriptions are hidden, then force the display options for this page
+	 * Actions de la fiche : masquer / afficher les descriptions des lignes, enregistrer les lignes, refuser valider / cloner / supprimer
+	 * tant que les descriptions sont masquées, puis forcer les options d'affichage pour cette page
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
-	 * @param	CommonObject		$object			Object of the card
-	 * @param	?string				$action			Current action
-	 * @param	HookManager			$hookmanager	Hook manager
-	 * @return	int									0 (Dolibarr code continues)
+	 * @param	array<string,mixed>	$parameters		Métadonnées du hook (contexte, etc...)
+	 * @param	CommonObject		$object			Objet de la fiche
+	 * @param	?string				$action			Action en cours
+	 * @param	HookManager			$hookmanager	Gestionnaire de hooks
+	 * @return	int									0 (le code de Dolibarr continue)
 	 */
 	public function doActions($parameters, &$object, &$action, $hookmanager)
 	{
@@ -850,13 +903,13 @@ class ActionsNsdtools extends CommonHookActions
 		}
 		$url = $_SERVER['PHP_SELF'].'?id='.((int) $object->id);
 
-		// Choice of the products : the label is no longer cut in the list (Dolibarr cuts it after PRODUCT_MAX_LENGTH_COMBO characters, 48 by default)
+		// Choix des produits : le libellé n'est plus coupé dans la liste (Dolibarr le coupe après PRODUCT_MAX_LENGTH_COMBO caractères, 48 par défaut)
 		if (getDolGlobalInt('NSDTOOLS_PRODSEL_FULL')) {
 			$conf->global->PRODUCT_MAX_LENGTH_COMBO = 255;
 		}
 
 		if ($action == 'nsdtools_hidedesc' || $action == 'nsdtools_showdesc') {
-			// Hide : only on a draft object ; show (normal display) : always possible
+			// Masquer : seulement sur un objet brouillon ; afficher (affichage normal) : toujours possible
 			if (!$this->isHideDescEnabled($obj) || !$this->canModify($obj) || ($action == 'nsdtools_hidedesc' && !$this->isDraft($object))) {
 				accessforbidden();
 			}
@@ -864,7 +917,7 @@ class ActionsNsdtools extends CommonHookActions
 				$langs->load('errors');
 				setEventMessages($langs->trans('ErrorBadValueForParameter', 'token', 'token'), null, 'errors');
 			} else {
-				// Extrafield created if the module of the object was enabled after the module
+				// Extrafield créé si le module de l'objet a été activé après le module
 				nsdtoolsCreateExtrafield($this->db, $obj['table']);
 				$object->array_options['options_nsdtools_hidedesc'] = ($action == 'nsdtools_hidedesc' ? 1 : 0);
 				if ($object->updateExtraField('nsdtools_hidedesc') < 0) {
@@ -905,21 +958,36 @@ class ActionsNsdtools extends CommonHookActions
 			exit;
 		}
 
-		// Descriptions hidden : add of lines refused (the form is not shown, see formAddObjectLine())
+		if ($action == 'nsdtools_changeproduct') {
+			if (!$this->canChangeProduct($obj, $object)) {
+				accessforbidden();
+			}
+			$langs->load('nsdtools@nsdtools');
+			if (GETPOST('token', 'alpha') !== currentToken()) {
+				$langs->load('errors');
+				setEventMessages($langs->trans('ErrorBadValueForParameter', 'token', 'token'), null, 'errors');
+			} else {
+				$this->changeLineProduct($object);
+			}
+			header('Location: '.$url);
+			exit;
+		}
+
+		// Descriptions masquées : ajout de lignes refusé (le formulaire n'est pas affiché, voir formAddObjectLine())
 		if ($this->isDescHidden($obj, $object) && $action == 'addline') {
 			$langs->load('nsdtools@nsdtools');
 			setEventMessages($langs->trans('NsdtoolsAddLineRefusedDescHidden'), null, 'warnings');
 			$action = '';
 		}
 
-		// Descriptions hidden : validate, clone and delete refused (back to the normal display first)
+		// Descriptions masquées : valider, cloner et supprimer refusés (retour à l'affichage normal d'abord)
 		if ($this->isDescHidden($obj, $object) && in_array($action, self::$blockedactions)) {
 			$langs->load('nsdtools@nsdtools');
 			setEventMessages($langs->trans('NsdtoolsActionRefusedDescHidden'), null, 'warnings');
 			$action = '';
 		}
 
-		// Descriptions hidden for this object : options of the setup of products forced to 0 for this page only
+		// Descriptions masquées pour cet objet : options de la configuration des produits forcées à 0 pour cette page seulement
 		if ($this->isDescHidden($obj, $object)) {
 			$conf->global->PRODUIT_DESC_IN_FORM = 0;
 			$conf->global->PRODUIT_DESC_IN_FORM_ACCORDING_TO_DEVICE = 0;
@@ -929,14 +997,14 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Hook called on the card after the object is loaded, before its lines are shown (in Dolibarr 19 to 24) : labels of the lines
-	 * saved by the module loaded (supplier orders and invoices), whatever the options of the setup
+	 * Hook appelé sur la fiche après le chargement de l'objet, avant l'affichage de ses lignes (de Dolibarr 19 à 24) : libellés des lignes
+	 * enregistrés par le module chargés (commandes et factures fournisseurs), quelles que soient les options de la configuration
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
-	 * @param	CommonObject		$object			Object of the card
-	 * @param	?string				$action			Current action
-	 * @param	HookManager			$hookmanager	Hook manager
-	 * @return	int									0 (Dolibarr code continues)
+	 * @param	array<string,mixed>	$parameters		Métadonnées du hook (contexte, etc...)
+	 * @param	CommonObject		$object			Objet de la fiche
+	 * @param	?string				$action			Action en cours
+	 * @param	HookManager			$hookmanager	Gestionnaire de hooks
+	 * @return	int									0 (le code de Dolibarr continue)
 	 */
 	public function formConfirm($parameters, &$object, &$action, $hookmanager)
 	{
@@ -946,21 +1014,21 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Login page : the fields of the login and of the password stay white when the browser fills them in (the theme of Dolibarr
-	 * paints them in pale yellow with :-webkit-autofill)
+	 * Page de connexion : les champs de l'identifiant et du mot de passe restent blancs lorsque le navigateur les remplit (le thème de Dolibarr
+	 * les peint en jaune pâle avec :-webkit-autofill)
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
-	 * @param	CommonObject		$object			Object (empty on the login page)
-	 * @param	?string				$action			Current action
-	 * @param	HookManager			$hookmanager	Hook manager
-	 * @return	int									0 (Dolibarr code continues)
+	 * @param	array<string,mixed>	$parameters		Métadonnées du hook (contexte, etc...)
+	 * @param	CommonObject		$object			Objet (vide sur la page de connexion)
+	 * @param	?string				$action			Action en cours
+	 * @param	HookManager			$hookmanager	Gestionnaire de hooks
+	 * @return	int									0 (le code de Dolibarr continue)
 	 */
 	public function getLoginPageExtraContent($parameters, &$object, &$action, $hookmanager)
 	{
 		if (!getDolGlobalInt('NSDTOOLS_LOGIN_WHITE')) {
 			return 0;
 		}
-		// Color saved by the setup as "R, G, B" (or as hexadecimal) ; white if empty or invalid
+		// Couleur enregistrée par la configuration sous la forme « R, G, B » (ou en hexadécimal) ; blanc si vide ou invalide
 		$white = '#ffffff';
 		$saved = trim((string) getDolGlobalString('NSDTOOLS_LOGIN_COLOR'));
 		if (preg_match('/^#?([0-9a-fA-F]{6})$/', $saved, $reg)) {
@@ -982,14 +1050,14 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Generation of a PDF : labels of the lines saved by the module loaded (supplier orders and invoices), so that the
-	 * templates print them instead of the label of the product
+	 * Génération d'un PDF : libellés des lignes enregistrés par le module chargés (commandes et factures fournisseurs), pour que les
+	 * modèles les impriment à la place du libellé du produit
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
-	 * @param	CommonObject		$object			Object of the document
-	 * @param	?string				$action			Current action
-	 * @param	HookManager			$hookmanager	Hook manager
-	 * @return	int									0 (Dolibarr code continues)
+	 * @param	array<string,mixed>	$parameters		Métadonnées du hook (contexte, etc...)
+	 * @param	CommonObject		$object			Objet du document
+	 * @param	?string				$action			Action en cours
+	 * @param	HookManager			$hookmanager	Gestionnaire de hooks
+	 * @return	int									0 (le code de Dolibarr continue)
 	 */
 	public function beforePDFCreation($parameters, &$object, &$action, $hookmanager)
 	{
@@ -999,13 +1067,13 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Form to add a line of the card : not shown while the descriptions are hidden
+	 * Formulaire d'ajout d'une ligne de la fiche : non affiché tant que les descriptions sont masquées
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
-	 * @param	CommonObject		$object			Object of the card
-	 * @param	?string				$action			Current action
-	 * @param	HookManager			$hookmanager	Hook manager
-	 * @return	int									1 to replace the form of Dolibarr (nothing shown), 0 otherwise
+	 * @param	array<string,mixed>	$parameters		Métadonnées du hook (contexte, etc...)
+	 * @param	CommonObject		$object			Objet de la fiche
+	 * @param	?string				$action			Action en cours
+	 * @param	HookManager			$hookmanager	Gestionnaire de hooks
+	 * @return	int									1 pour remplacer le formulaire de Dolibarr (rien d'affiché), 0 sinon
 	 */
 	public function formAddObjectLine($parameters, &$object, &$action, $hookmanager)
 	{
@@ -1018,14 +1086,14 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Buttons of the card : "Hide the descriptions of the lines" / "Normal display", "Save the lines" (with the input
-	 * fields of the lines) ; buttons Validate, Clone and Delete disabled while the descriptions are hidden
+	 * Boutons de la fiche : « Masquer les descriptions des lignes » / « Affichage normal », « Enregistrer les lignes » (avec les champs de saisie
+	 * des lignes) ; boutons Valider, Cloner et Supprimer désactivés tant que les descriptions sont masquées
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
-	 * @param	CommonObject		$object			Object of the card
-	 * @param	?string				$action			Current action
-	 * @param	HookManager			$hookmanager	Hook manager
-	 * @return	int									0 (buttons of Dolibarr are also shown)
+	 * @param	array<string,mixed>	$parameters		Métadonnées du hook (contexte, etc...)
+	 * @param	CommonObject		$object			Objet de la fiche
+	 * @param	?string				$action			Action en cours
+	 * @param	HookManager			$hookmanager	Gestionnaire de hooks
+	 * @return	int									0 (les boutons de Dolibarr sont aussi affichés)
 	 */
 	public function addMoreActionsButtons($parameters, &$object, &$action, $hookmanager)
 	{
@@ -1044,7 +1112,7 @@ class ActionsNsdtools extends CommonHookActions
 		$url = $_SERVER['PHP_SELF'].'?id='.((int) $object->id).'&token='.newToken();
 		$perm = $this->canModify($obj);
 
-		// Fields of the lines modifiable all together : input fields in the columns of the lines, saved by one button
+		// Champs des lignes modifiables tous ensemble : champs de saisie dans les colonnes des lignes, enregistrés par un seul bouton
 		if ($this->canEditLines($obj, $object)) {
 			$inputs = array();
 			$fields = $this->getEditFields($obj);
@@ -1055,7 +1123,7 @@ class ActionsNsdtools extends CommonHookActions
 				}
 			}
 			if (!empty($inputs)) {
-				// Token and action also in the url : always received, even if the posted fields exceed max_input_vars
+				// Jeton et action aussi dans l'URL : toujours reçus, même si les champs postés dépassent max_input_vars
 				$token = newToken();
 				print '<form id="nsdtools_linesform" method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF'].'?id='.((int) $object->id).'&action=nsdtools_savelines&token='.urlencode($token)).'" class="hideobject" style="display: none;">';
 				print '<input type="hidden" name="token" value="'.dol_escape_htmltag($token).'">';
@@ -1128,7 +1196,7 @@ $(document).ready(function() {
 			}
 		}
 
-		// Lines deletable all together : first column with the number and a checkbox, button Delete in its header
+		// Lignes supprimables tous ensemble : première colonne avec le numéro et une case à cocher, bouton Supprimer dans son en-tête
 		if ($this->canDeleteLines($obj, $object) && $action != 'selectlines') {
 			print '<form id="nsdtools_delform" method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'?id='.((int) $object->id).'" class="hideobject" style="display: none;">';
 			print '<input type="hidden" name="token" value="'.newToken().'">';
@@ -1204,8 +1272,53 @@ $(document).ready(function() {
 </script>';
 		}
 
+		// Facture fournisseur en brouillon, UNE ligne cochée : liste d'actions (comme les actions de masse des listes) pour remplacer le produit de la ligne, choisie dans une popup
+		if ($this->canChangeProduct($obj, $object)) {
+			require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
+			$formp = new Form($this->db);
+			$langs->load('products');
+			$selhtml = $formp->select_produits(0, 'nsdtools_prodid', '', 0, 0, 1, 2, '', 0, array(), 0, '1', 0, 'minwidth300', 0, '', null, 1);
+			print '<form id="nsdtools_prodform" method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'?id='.((int) $object->id).'" style="display: none;">';
+			print '<input type="hidden" name="token" value="'.newToken().'"><input type="hidden" name="action" value="nsdtools_changeproduct"><input type="hidden" name="nsdtools_lineid" id="nsdtools_lineid" value="">';
+			print '<div id="nsdtools_prodpopup" title="'.dol_escape_htmltag($langs->trans('NsdtoolsChangeProduct')).'"><p class="opacitymedium">'.dol_escape_htmltag($langs->trans('NsdtoolsChangeProductHelp')).'</p>'.$selhtml.'</div>';
+			print '</form>';
+			print '<script>
+jQuery(function($) {
+	var table = $("#tablelines");
+	if (!table.length) { return; }
+	var bar = $("<div id=\"nsdtools_prodbar\" class=\"nsdtools-prodbar\" style=\"display: none; margin: 4px 0 8px 0;\"></div>");
+	var sel = $("<select class=\"flat massaction massactionselect\" id=\"nsdtools_prodaction\"></select>").append($("<option></option>").val("").text("- " + '.json_encode($langs->transnoentitiesnoconv('Action')).' + " -")).append($("<option></option>").val("changeproduct").text('.json_encode($langs->transnoentitiesnoconv('NsdtoolsChangeProduct')).'));
+	var btn = $("<input type=\"button\" class=\"button smallpaddingimp reposition\" id=\"nsdtools_prodgo\" disabled>").val('.json_encode($langs->transnoentitiesnoconv('Confirm')).');
+	bar.append(sel).append(" ").append(btn);
+	table.before(bar);
+	// Shown for ONE line checked only
+	var refresh = function() {
+		var boxes = $("input.nsdtools-linecheck:checked");
+		bar.toggle(boxes.length === 1);
+		if (boxes.length !== 1) { sel.val(""); }
+		btn.prop("disabled", sel.val() === "");
+	};
+	$(document).on("change", "input.nsdtools-linecheck, #nsdtools_checkall", refresh);
+	sel.on("change", refresh);
+	btn.on("click", function() {
+		var boxes = $("input.nsdtools-linecheck:checked");
+		if (boxes.length !== 1 || sel.val() !== "changeproduct") { return; }
+		$("#nsdtools_lineid").val(boxes.first().val());
+		$("#nsdtools_prodpopup").dialog({
+			modal: true, width: 520, resizable: false,
+			buttons: [
+				{text: '.json_encode($langs->transnoentitiesnoconv('Modify')).', click: function() { var v = $("#nsdtools_prodpopup [name=nsdtools_prodid]").val(); if (!v || v <= 0) { return; } $("#nsdtools_prodform input[name=nsdtools_prodid]").remove(); $("<input type=\"hidden\" name=\"nsdtools_prodid\">").val(v).appendTo("#nsdtools_prodform"); $("#nsdtools_prodform").submit(); }},
+				{text: '.json_encode($langs->transnoentitiesnoconv('Cancel')).', click: function() { $(this).dialog("close"); }}
+			]
+		});
+	});
+	refresh();
+});
+</script>';
+		}
+
 		if ($this->isDescHidden($obj, $object)) {
-			// Buttons Validate, Clone and Delete of Dolibarr (printed after this hook) disabled
+			// Boutons Valider, Cloner et Supprimer de Dolibarr (affichés après ce hook) désactivés
 			print '<script>
 $(document).ready(function() {
 	var nsdtoolsmsg = '.json_encode($langs->transnoentitiesnoconv('NsdtoolsActionRefusedDescHidden')).';
@@ -1222,7 +1335,7 @@ $(document).ready(function() {
 </script>';
 			$this->printButton('NSDTOOLS_SHOWDESC', 'NsdtoolsShowLinesDesc', $url.'&action=nsdtools_showdesc', $perm, '', 'fa-eye');
 		} elseif ($this->isHideDescEnabled($obj) && $this->isDraft($object)) {
-			// Button on a draft object, whatever the display of the descriptions in the setup of products (it also enables the input of the lines)
+			// Bouton sur un objet brouillon, quel que soit l'affichage des descriptions dans la configuration des produits (il active aussi la saisie des lignes)
 			$this->printButton('NSDTOOLS_HIDEDESC', 'NsdtoolsHideLinesDesc', $url.'&action=nsdtools_hidedesc', $perm, '', 'fa-edit');
 		}
 
@@ -1230,56 +1343,56 @@ $(document).ready(function() {
 	}
 
 	/**
-	 * End of the page : buttons of the cards without the hook addMoreActionsButtons (supplier invoice templates), printed
-	 * here then moved by javascript into the block of action buttons ; form to add a line hidden while the descriptions are
-	 * hidden (the hook formAddObjectLine of this card does not replace the form)
+	 * Fin de page : boutons des fiches sans le hook addMoreActionsButtons (modèles de factures fournisseurs), affichés
+	 * ici puis déplacés par javascript dans le bloc des boutons d'action ; formulaire d'ajout d'une ligne masqué tant que les descriptions sont
+	 * masquées (le hook formAddObjectLine de cette fiche ne remplace pas le formulaire)
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook metadata (context, etc...)
-	 * @param	?CommonObject		$object			Not given by printCommonFooter() : object of the card read in the globals
-	 * @param	?string				$action			Not given by printCommonFooter() : action read in the globals
-	 * @param	HookManager			$hookmanager	Hook manager
-	 * @return	int									0 (footer of Dolibarr also printed)
+	 * @param	array<string,mixed>	$parameters		Métadonnées du hook (contexte, etc...)
+	 * @param	?CommonObject		$object			Non fourni par printCommonFooter() : objet de la fiche lu dans les globales
+	 * @param	?string				$action			Non fourni par printCommonFooter() : action lue dans les globales
+	 * @param	HookManager			$hookmanager	Gestionnaire de hooks
+	 * @return	int									0 (le pied de page de Dolibarr est aussi affiché)
 	 */
 	public function printCommonFooter($parameters, &$object, &$action, $hookmanager)
 	{
-		// Pages with the standard form to attach a file : zone to drop files at the top of the documents area
+		// Pages avec le formulaire standard pour joindre un fichier : zone de dépôt de fichiers en haut de la zone des documents
 		print $this->dropzoneScript();
 
-		// All the pages : clock (module NS INFO) instead of the selects hour / minute
+		// Toutes les pages : horloge (module NS INFO) à la place des listes de sélection heure / minute
 		if (getDolGlobalInt('NSDTOOLS_TIMECLOCK')) {
 			print $this->clockScript();
 		}
 
-		// List of the products : filter on the date of creation (period)
+		// Liste des produits : filtre sur la date de création (période)
 		print $this->productDateScript();
 
-		// Lists whose columns can be moved by the user (option of the list, order saved by user)
+		// Listes dont les colonnes peuvent être déplacées par l'utilisateur (option de la liste, ordre enregistré par l'utilisateur)
 		print $this->listColumnsScript();
 
-		// Lists : a choice in a filter (select) starts the search at once (option NSDTOOLS_LISTSELECT_SEARCH, enabled by default)
+		// Listes : un choix dans un filtre (liste) lance la recherche aussitôt (option NSDTOOLS_LISTSELECT_SEARCH, activée par défaut)
 		print $this->listSelectSearchScript();
 
-		// Cards with lines : position of the new line in the column of the numbers of the lines
+		// Fiches avec lignes : position de la nouvelle ligne dans la colonne des numéros de ligne
 		print $this->addLineRankScript();
 
-		// Cards with lines : list of choice of the products wide and / or with several products selected at once
+		// Fiches avec lignes : liste de choix des produits large et / ou avec plusieurs produits sélectionnés à la fois
 		print $this->prodSelectScript();
 
-		// Cards with lines : button to hide the zone of the details of the document (option NSDTOOLS_HIDEZONE)
+		// Fiches avec lignes : bouton pour masquer la zone des détails du document (option NSDTOOLS_HIDEZONE)
 		print $this->hideZoneScript();
 
-		// Pages with their own fields of date (cards, journals, balance) : see below
+		// Pages avec leurs propres champs de date (fiches, journaux, bilan) : voir plus bas
 		$carddates = $this->getCardDates();
 
-		// Lists of Dolibarr : one calendar of range (module NS INFO) instead of the two filters of date "from" and "to"
+		// Listes de Dolibarr : un calendrier de période (module NS INFO) à la place des deux filtres de date « du » et « au »
 		if (!$carddates && getDolGlobalInt('NSDTOOLS_LISTRANGE') && (strpos((string) ($parameters['context'] ?? ''), 'list') !== false || strpos((string) basename($_SERVER['PHP_SELF'] ?? ''), 'list') !== false || strpos((string) ($_SERVER['PHP_SELF'] ?? ''), '/accountancy/') !== false)) {
 			print $this->listRangeScript();
 			return 0;
 		}
 
-		// Cards with fields of date (salaries, customer invoices) : calendar of range or of one day instead of the fields day / month / year
+		// Fiches avec champs de date (salaires, factures clients) : calendrier de période ou d'un jour à la place des champs jour / mois / année
 		if ($carddates) {
-			// No return : the buttons of the card (invoices) are managed below
+			// Pas de return : les boutons de la fiche (factures) sont gérés plus bas
 			print $this->listRangeScript(true, $carddates);
 		}
 
@@ -1295,7 +1408,7 @@ $(document).ready(function() {
 		$this->addMoreActionsButtons($parameters, $card, $cardaction, $hookmanager);
 		$html = ob_get_clean();
 		if ($this->isDescHidden($obj, $card)) {
-			// Form to add a line : rows from the title of the form to the end of the table of lines
+			// Formulaire d'ajout d'une ligne : lignes depuis le titre du formulaire jusqu'à la fin du tableau des lignes
 			$html .= '<script>
 $(document).ready(function() {
 	var nsdtoolsadd = $("#tablelines tr.liste_titre_add_").first();
@@ -1326,11 +1439,11 @@ $(document).ready(function() {
 	}
 
 	/**
-	 * Lists of Dolibarr : choosing a value in a select of the row of filters starts the search at once (as the button of search,
-	 * so the page goes back to the first page). Not for the multiple selects (several choices), nor for the parts of a date
-	 * (day, month, year, hour, minute : the calendar of range or the date is not complete yet). Option NSDTOOLS_LISTSELECT_SEARCH.
+	 * Listes de Dolibarr : choisir une valeur dans une liste de la ligne des filtres lance la recherche aussitôt (comme le bouton de recherche,
+	 * donc la page revient à la première page). Pas pour les listes multiples (plusieurs choix), ni pour les parties d'une date
+	 * (jour, mois, année, heure, minute : le calendrier de période ou la date n'est pas encore complet). Option NSDTOOLS_LISTSELECT_SEARCH.
 	 *
-	 * @return	string	HTML (script), empty if the option is disabled
+	 * @return	string	HTML (script), vide si l'option est désactivée
 	 */
 	protected function listSelectSearchScript()
 	{
@@ -1360,11 +1473,11 @@ jQuery(function() {
 	}
 
 	/**
-	 * Cards of documents with lines (proposals, orders, invoices, customer and supplier) : in the row to add a product, the column
-	 * of the numbers of the lines receives a field "position" (parameter rank of the standard cards : the new line takes this
-	 * place and Dolibarr moves the following lines down by one). Empty = at the end, as before. Option NSDTOOLS_ADDLINE_RANK.
+	 * Fiches de documents avec lignes (propales, commandes, factures, clients et fournisseurs) : dans la ligne d'ajout d'un produit, la colonne
+	 * des numéros de ligne reçoit un champ « position » (paramètre rank des fiches standard : la nouvelle ligne prend cette
+	 * place et Dolibarr décale les lignes suivantes d'une position). Vide = à la fin, comme avant. Option NSDTOOLS_ADDLINE_RANK.
 	 *
-	 * @return	string	HTML (script), empty if the option is disabled or if the page is not one of these cards
+	 * @return	string	HTML (script), vide si l'option est désactivée ou si la page n'est pas une de ces fiches
 	 */
 	protected function addLineRankScript()
 	{
@@ -1400,12 +1513,12 @@ jQuery(function() { setTimeout(function() {	/* after the script of the checkboxe
 	}
 
 	/**
-	 * Cards of documents with lines : list of choice of the products (select2 of the row "Add a line") that can be wide (options NSDTOOLS_PRODSEL_WIDE : the
-	 * drop-down part spreads over the width of the central window) and / or with a check box on each product to add several products at once
-	 * (option NSDTOOLS_PRODSEL_MULTI : the standard form of the row is sent once by product, then the page is loaded again).
-	 * The full label (option NSDTOOLS_PRODSEL_FULL) is done in doActions().
+	 * Fiches de documents avec lignes : liste de choix des produits (select2 de la ligne « Ajouter une ligne ») pouvant être large (options NSDTOOLS_PRODSEL_WIDE : la
+	 * partie déroulante s'étend sur la largeur de la fenêtre centrale) et / ou avec une case à cocher sur chaque produit pour en ajouter plusieurs à la fois
+	 * (option NSDTOOLS_PRODSEL_MULTI : le formulaire standard de la ligne est envoyé une fois par produit, puis la page est rechargée).
+	 * Le libellé complet (option NSDTOOLS_PRODSEL_FULL) est traité dans doActions().
 	 *
-	 * @return	string	HTML (style and script), empty if the options are disabled or if the page is not one of these cards
+	 * @return	string	HTML (style et script), vide si les options sont désactivées ou si la page n'est pas une de ces fiches
 	 */
 	protected function prodSelectScript()
 	{
@@ -1517,11 +1630,11 @@ JS;
 	}
 
 	/**
-	 * Cards of documents with lines : with the option NSDTOOLS_HIDEZONE, a button above the zone of the details (left : conditions, dates, tags... ; right :
-	 * amounts and margins) hides it entirely, or shows it again, so that the lines come up ; the choice of each user is saved in the parameters of the user
+	 * Fiches de documents avec lignes : avec l'option NSDTOOLS_HIDEZONE, un bouton au-dessus de la zone des détails (à gauche : conditions, dates, étiquettes... ; à droite :
+	 * montants et marges) la masque entièrement, ou l'affiche à nouveau, pour que les lignes remontent ; le choix de chaque utilisateur est enregistré dans les paramètres de l'utilisateur
 	 * (ajax/hidezone.php).
 	 *
-	 * @return	string	HTML (style and script), empty if the option is disabled or if the page is not one of these cards
+	 * @return	string	HTML (style et script), vide si l'option est désactivée ou si la page n'est pas une de ces fiches
 	 */
 	protected function hideZoneScript()
 	{
@@ -1584,12 +1697,12 @@ JS;
 	}
 
 	/**
-	 * Script of the lists whose option NSDTOOLS_LISTCOLS_<KEY> is enabled (see nsdtoolsLists()) : the titles of the columns are
-	 * moved with the mouse or the finger (press, drag, release) ; the cells of all the rows follow ; the order is saved for the user
-	 * logged (ajax/listcolumns.php, parameter NSDTOOLS_COLS_<KEY>) and applied at each display of the list. The columns of the
-	 * actions (search / selection) stay at their place.
+	 * Script des listes dont l'option NSDTOOLS_LISTCOLS_<KEY> est activée (voir nsdtoolsLists()) : les titres des colonnes sont
+	 * déplacés à la souris ou au doigt (appui, glisser, relâcher) ; les cellules de toutes les lignes suivent ; l'ordre est enregistré pour l'utilisateur
+	 * connecté (ajax/listcolumns.php, paramètre NSDTOOLS_COLS_<KEY>) et appliqué à chaque affichage de la liste. Les colonnes des
+	 * actions (recherche / sélection) restent à leur place.
 	 *
-	 * @return	string	HTML (script), empty if the page is not one of the lists or if its option is disabled
+	 * @return	string	HTML (script), vide si la page n'est pas une des listes ou si son option est désactivée
 	 */
 	protected function listColumnsScript()
 	{
@@ -1604,7 +1717,7 @@ JS;
 				$key = $listkey;
 			}
 		}
-		// Lists of the complementary modules (folder custom) : key built from the path, no scan of the modules at each page
+		// Listes des modules complémentaires (dossier custom) : clé construite à partir du chemin, pas de parcours des modules à chaque page
 		if ($key === '' && ($pos = strpos($self, '/custom/')) !== false && preg_match('/(^|_|\/|[a-z])list(all|mod|copie|modcopie|fiche|om)?\.php$/i', $self)) {
 			$customkey = nsdtoolsCustomListKey(substr($self, $pos + 7));
 			if (nsdtoolsCustomListEnabled($customkey)) {
@@ -1617,7 +1730,7 @@ JS;
 		$saved = json_decode((string) ($user->conf->{'NSDTOOLS_COLS_'.$key} ?? ''), true);
 		$savedw = json_decode((string) ($user->conf->{'NSDTOOLS_COLW_'.$key} ?? ''), true);
 		$savedpin = json_decode((string) ($user->conf->{'NSDTOOLS_COLF_'.$key} ?? ''), true);
-		// Handle of the titles : picto grip-vertical of Font Awesome 7 (framework NSINFO), else the six small squares of the CSS
+		// Poignée des titres : picto grip-vertical de Font Awesome 7 (socle NSINFO), sinon les six petits carrés du CSS
 		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
 		$grip = function_exists('nsinfoFaIcon') ? nsinfoFaIcon('grip-vertical') : '';
 		$cfg = array('grip' => $grip, 'key' => $key, 'order' => is_array($saved) ? $saved : array(), 'selleft' => getDolGlobalInt('NSDTOOLS_LISTCOLS_SELLEFT') ? 1 : 0, 'autofit' => (getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') && getDolGlobalInt('NSDTOOLS_LISTCOLS_AUTOFIT')) ? 1 : 0, 'pin' => getDolGlobalInt('NSDTOOLS_LISTCOLS_PIN') ? 1 : 0, 'pinned' => is_array($savedpin) ? array_values($savedpin) : array(), 'hide' => getDolGlobalInt('NSDTOOLS_LISTCOLS_HIDE', 1) ? 1 : 0, 'hidetitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnHide')), 'pintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnPin')), 'unpintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnUnpin')), 'resize' => getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') ? 1 : 0, 'widths' => (is_array($savedw) && $savedw) ? $savedw : new stdClass(), 'resizetitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnResize')), 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnGrip')), 'reset' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnReset')));
@@ -1648,6 +1761,10 @@ table.nsdtools-scrolled .nsdtools-colfixfirst::before { content: ""; position: a
 tr.liste_titre > .nsdtools-colfix, tr.liste_titre_filter > .nsdtools-colfix { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13), 0 2px 3px rgba(0, 0, 0, 0.08) !important; }
 .nsdtools-colfixlast, tr.liste_titre > .nsdtools-colfixlast, tr.liste_titre_filter > .nsdtools-colfixlast { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13), 2px 0 3px rgba(0, 0, 0, 0.15), 0 2px 3px rgba(0, 0, 0, 0.08) !important; }
 table.nsdtools-measure td { white-space: nowrap !important; }
+/* Columns of fixed width : the content of a cell never runs over the next column (it ends with an ellipsis) ; the rows of titles and of filters are not concerned (lists of choices) */
+table.nsdtools-fixedcols > tbody > tr:not(.liste_titre):not(.liste_titre_filter) > td:not(.maxwidthsearch) { overflow: hidden; text-overflow: ellipsis; }
+/* A list of choices (filter of a title) opens beyond the edge of the frame of the list : the frame does not cut it while it is open */
+div[class*=div-table-responsive]:has(.select2-container--open), div[class*=div-table-responsive]:has(.select2-container--open) .nsdtools-noscrollx { overflow: visible !important; }
 .nsdtools-colresize { position: absolute; top: 0; right: -4px; bottom: 0; width: 9px; z-index: 5; cursor: col-resize; touch-action: none; }
 .nsdtools-colresize:hover, .nsdtools-colresizing .nsdtools-colresize { background: linear-gradient(to right, transparent 3px, #3879B2 3px, #3879B2 6px, transparent 6px); }
 @media (pointer: coarse) { .nsdtools-colresize { width: 18px; right: -9px; } }
@@ -1680,6 +1797,14 @@ jQuery(function() {
 	var head = titleRow(table[0]), n = head.children("th, td").length;
 	if (head.children("th, td").filter(function() { return (this.colSpan || 1) > 1; }).length) { return; }
 	table.addClass("nsdtools-colstable");
+	/* Row of the search fields above the titles, as in the standard lists of Dolibarr (the lists of some pages, like the specific prices of a customer, print it under the titles) */
+	(function() {
+		var hr = head[0], rows = table[0].rows, i = Array.prototype.indexOf.call(rows, hr), next = i >= 0 ? rows[i + 1] : null;
+		if (next && next.cells.length === hr.cells.length && jQuery(next).hasClass("liste_titre") && jQuery(next).children("td, th").not(".maxwidthsearch").find("input:not([type=hidden]):not([type=checkbox]), select").length) {
+			jQuery(next).addClass("liste_titre_filter");
+			hr.parentNode.insertBefore(next, hr);
+		}
+	})();
 
 	function cells(row) { return Array.prototype.slice.call(row.cells); }
 	function dataRows() {	/* rows with one cell by column (the rows with colspan, totals, groups, stay as they are) */
@@ -1867,7 +1992,7 @@ jQuery(function() {
 			ws.push(w); total += w;
 		});
 		titles().each(function(i) { setWidth(this, ws[i]); });
-		table.css("table-layout", "fixed");
+		table.css("table-layout", "fixed").addClass("nsdtools-fixedcols");
 		setTableWidth(total);
 	}
 	function setTableWidth(w) {	/* !important : the style of the lists gives width 100% and max-width 100%, which squeezed the other columns */
@@ -2009,6 +2134,8 @@ jQuery(function() {
 		titles().each(function(i) { total += ws[i]; });
 		/* Narrower than the display in progress (the frame of the list, else the block around it) : the free columns share what is left, in proportion to their width, the list fills the width */
 		var holder = table.closest("div[class*=div-table-responsive]"), avail = holder.length ? Math.floor(holder[0].clientWidth) - 2 : 0, free = 0, last = -1;
+		/* The block around the list can itself be wider than the window (the page grows with the list) : the width available is also limited by the window, from the left edge of the list */
+		if (holder.length) { avail = Math.min(avail, availWidth()); }
 		titles().each(function(i) { if (!fixed(this)) { free += ws[i]; last = i; } });
 		if (avail > total && free > 0) {
 			var extra = avail - total, given = 0;
@@ -2018,12 +2145,57 @@ jQuery(function() {
 				ws[i] += add; given += add;
 			});
 			total = avail;
+		} else if (avail > 0 && total > avail && free > 0) {
+			/* Wider than the frame : the free columns are narrowed in proportion (40 px at least, the text then ends with an ellipsis) so that the list does not overflow */
+			var over = total - avail, fixedw = total - free, room = Math.max(avail - fixedw, 40 * titles().length), k = room / free, tot2 = fixedw;
+			titles().each(function(i) {
+				if (fixed(this)) { return; }
+				var nw = Math.max(40, Math.floor(ws[i] * k));
+				if (nw < ws[i]) { rows.forEach(function(row) { var cell = cells(row)[i]; if (cell) { jQuery(cell).css({overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}); } }); }
+				ws[i] = nw;
+			});
+			titles().each(function(i) { if (!fixed(this)) { tot2 += ws[i]; } });
+			total = tot2;
 		}
 		titles().each(function(i) { if (!fixed(this)) { setWidth(this, ws[i]); } });
 		setTableWidth(total);
 		saveWidths();
 		applySticky();
 		refreshStickyHeights();
+		lastAvail = availWidth();
+	}
+	/* The width of the page area changes (left menu reduced or enlarged, window resized) : a list whose widths are fixed follows it. Fitted to the width (or wider than it) : the free columns are
+	   scaled to the new width, in proportion ; else the widths chosen are left as they are */
+	function availWidth() {
+		var holder = table.closest("div[class*=div-table-responsive]");
+		if (!holder.length) { return 0; }
+		/* 56 px : what the page keeps on the right of the list (margin of the card and of the frame) ; fixed, a measure of it would change with the width of the list itself */
+		return Math.floor(document.documentElement.clientWidth - holder[0].getBoundingClientRect().left - 56);
+	}
+	var lastAvail = 0, refitTimer = null;
+	function refit() {
+		if (!frozen) { return; }
+		var avail = availWidth(), cur = Math.round(table[0].getBoundingClientRect().width);
+		if (avail <= 0) { return; }
+		var wasFitted = lastAvail > 0 && cur >= lastAvail - 8;
+		lastAvail = avail;
+		if (Math.abs(avail - cur) < 4 || (cur < avail && !wasFitted)) { return; }
+		var ws = [], free = 0, fixedw = 0;
+		titles().each(function() { var w = Math.round(this.getBoundingClientRect().width); ws.push(w); if (fixed(this)) { fixedw += w; } else { free += w; } });
+		if (free <= 0) { return; }
+		var k = Math.max(0.2, (avail - fixedw) / free), total = fixedw;
+		titles().each(function(i) { if (fixed(this)) { return; } ws[i] = Math.max(40, Math.floor(ws[i] * k)); total += ws[i]; setWidth(this, ws[i]); });
+		setTableWidth(total);
+		applySticky();
+		refreshStickyHeights();
+	}
+	function scheduleRefit() { window.clearTimeout(refitTimer); refitTimer = window.setTimeout(refit, 180); }
+	if (cfg.autofit || Object.keys(widths).length) {
+		window.setTimeout(function() { lastAvail = availWidth(); }, 600);
+		window.addEventListener("resize", scheduleRefit);
+		new MutationObserver(scheduleRefit).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
+		var sideEl = document.querySelector("#id-left, .side-nav");
+		if (sideEl && window.ResizeObserver) { new ResizeObserver(scheduleRefit).observe(sideEl); }
 	}
 	if (cfg.autofit) {
 		table.on("dblclick", ".nsdtools-colresize", function(ev) { ev.stopPropagation(); ev.preventDefault(); autoFit(); });
@@ -2113,10 +2285,10 @@ jQuery(function() {
 	}
 
 	/**
-	 * Drag and drop zone at the top of the documents area (page with the standard form to attach a file) : the dropped files are sent
-	 * one by one with the fields of the standard form (token, rights and controls of the page), then the page is reloaded.
+	 * Zone de glisser-déposer en haut de la zone des documents (page avec le formulaire standard pour joindre un fichier) : les fichiers déposés sont envoyés
+	 * un par un avec les champs du formulaire standard (jeton, droits et contrôles de la page), puis la page est rechargée.
 	 *
-	 * @return	string	Script (empty if the option is off for this page)
+	 * @return	string	Script (vide si l'option est désactivée pour cette page)
 	 */
 	protected function dropzoneScript()
 	{
@@ -2215,11 +2387,11 @@ jQuery(function($) {
 	}
 
 	/**
-	 * Script of all the pages : the pairs of selects hour / minute of Dolibarr (id xxxhour and xxxmin) are replaced by a
-	 * chip that opens the clock of the module NS INFO (the hour on a dial, then the minutes, like Android) ; the selects
-	 * are kept (hidden) and filled with the time chosen. The script of the clock is loaded only if a pair is found.
+	 * Script de toutes les pages : les paires de listes heure / minute de Dolibarr (id xxxhour et xxxmin) sont remplacées par une
+	 * puce qui ouvre l'horloge du module NS INFO (l'heure sur un cadran, puis les minutes, comme sur Android) ; les listes
+	 * sont conservées (masquées) et remplies avec l'heure choisie. Le script de l'horloge n'est chargé que si une paire est trouvée.
 	 *
-	 * @return	string	HTML (script), empty if the module NS INFO is too old
+	 * @return	string	HTML (script), vide si le module NS INFO est trop ancien
 	 */
 	protected function clockScript()
 	{
@@ -2286,10 +2458,10 @@ jQuery(function() {
 	}
 
 	/**
-	 * Cards with fields of date replaced by the calendars of the module NS INFO : file of the card, option of the setup,
-	 * pairs of fields start / end (calendar of range) and fields of one date (calendar of one day). Only the fields of
-	 * a day (without hour) are listed, ids of the fields as built by selectDate() / form_date() / editfieldval() of Dolibarr
-	 * ('' as prefix gives "re").
+	 * Fiches avec champs de date remplacés par les calendriers du module NS INFO : fichier de la fiche, option de la configuration,
+	 * paires de champs début / fin (calendrier de période) et champs d'une date (calendrier d'un jour). Seuls les champs d'un
+	 * jour (sans heure) sont listés, ids des champs tels que construits par selectDate() / form_date() / editfieldval() de Dolibarr
+	 * ('' comme préfixe donne « re »).
 	 *
 	 * @return	array<int,array{file:string,option:string,pairs:array<int,array<int,string>>,days:string[],submit?:int}>
 	 */
@@ -2328,14 +2500,14 @@ jQuery(function() {
 			array('file' => '/comm/action/card.php', 'option' => 'NSDTOOLS_EVENT_DAYS', 'pairs' => array(), 'days' => array('ap', 'p2', 'limit')),
 			array('file' => '/salaries/card.php', 'option' => 'NSDTOOLS_SALARY_PERIOD', 'pairs' => array(array('datesp', 'dateep')), 'days' => array()),
 			array('file' => '/salaries/card.php', 'option' => 'NSDTOOLS_SALARY_DAYS', 'pairs' => array(), 'days' => array('datep', 'datev')),
-			// Date of the invoice (creation: re), date of the point of tax, due date (paymentterm), end of the retained warranty
+			// Date de la facture (création : re), date du point de taxe, date d'échéance (paymentterm), fin de la garantie retenue
 			array('file' => '/compta/facture/card.php', 'option' => 'NSDTOOLS_INVOICE_DAYS', 'pairs' => array(), 'days' => array('re', 'invoicedate', 'date_pointoftax', 'paymentterm', 'retained_warranty_date_limit')),
-			// Payment of customer invoices : date of the payment (re)
+			// Paiement des factures clients : date du paiement (re)
 			array('file' => '/compta/paiement.php', 'option' => 'NSDTOOLS_INVOICE_DAYS', 'pairs' => array(), 'days' => array('re')),
-			// Template of recurring invoice : date of the next generation (creation: re, card: date_when)
+			// Modèle de facture récurrente : date de la prochaine génération (création : re, fiche : date_when)
 			array('file' => '/compta/facture/card-rec.php', 'option' => 'NSDTOOLS_INVOICE_DAYS', 'pairs' => array(), 'days' => array('re', 'date_when')),
 			array('file' => '/fourn/facture/card.php', 'option' => 'NSDTOOLS_SUPPLIERINVOICE_DAYS', 'pairs' => array(), 'days' => array('re', 'ech', 'datef', 'date_lim_reglement')),
-			// Payment of supplier invoices : date of the payment (re)
+			// Paiement des factures fournisseurs : date du paiement (re)
 			array('file' => '/fourn/facture/paiement.php', 'option' => 'NSDTOOLS_SUPPLIERINVOICE_DAYS', 'pairs' => array(), 'days' => array('re')),
 			array('file' => '/comm/propal/card.php', 'option' => 'NSDTOOLS_PROPAL_DAYS', 'pairs' => array(array('options_digiloc_doc_start', 'options_digiloc_doc_end')), 'days' => array('re', 'ech', 'date_livraison', 'options_digiloc_doc_start', 'options_digiloc_doc_end')),
 			array('file' => '/commande/card.php', 'option' => 'NSDTOOLS_ORDER_DAYS', 'pairs' => array(array('options_digiloc_doc_start', 'options_digiloc_doc_end')), 'days' => array('re', 'order_', 'options_digiloc_doc_start', 'options_digiloc_doc_end')),
@@ -2353,9 +2525,9 @@ jQuery(function() {
 	}
 
 	/**
-	 * Fields of date of the card displayed, replaced by the calendars of the module NS INFO (options of the setup)
+	 * Champs de date de la fiche affichée, remplacés par les calendriers du module NS INFO (options de la configuration)
 	 *
-	 * @return	array{pairs:array<int,array<int,string>>,days:string[],submit:int}|array{}	Pairs of fields start / end (calendar of range), fields of one date and 1 if the form is submitted at once (pages of search), empty if none
+	 * @return	array{pairs:array<int,array<int,string>>,days:string[],submit:int}|array{}	Paires de champs début / fin (calendrier de période), champs d'une date et 1 si le formulaire est soumis aussitôt (pages de recherche), vide sinon
 	 */
 	protected function getCardDates()
 	{
@@ -2369,12 +2541,12 @@ jQuery(function() {
 			}
 		}
 
-		// Pages of the complementary modules (folder custom), found on the fly : all the dates of the page (not the lists), unless the module is disabled
+		// Pages des modules complémentaires (dossier custom), trouvées à la volée : toutes les dates de la page (pas les listes), sauf si le module est désactivé
 		if (!$res['pairs'] && !$res['days'] && preg_match('#/custom/([^/]+)/#', $self, $reg) && !preg_match('/list/i', basename($self)) && !in_array($reg[1], array('nsdtools', 'nsinfo')) && nsdtoolsCustomDatesEnabled($reg[1])) {
 			return array('pairs' => array(), 'days' => array(), 'submit' => 0, 'auto' => 1);
 		}
 
-		// Popups of confirmation (clone of an invoice, activation of a service...) : the dates of the popup get the calendar, on the cards (not the lists)
+		// Popups de confirmation (clonage d'une facture, activation d'un service...) : les dates du popup reçoivent le calendrier, sur les fiches (pas les listes)
 		if (getDolGlobalInt('NSDTOOLS_POPUPDATES') && !preg_match('/list/i', basename($self)) && !preg_match('#/custom/nsdtools/#', $self)) {
 			$res['popup'] = 1;
 			return $res;
@@ -2384,9 +2556,9 @@ jQuery(function() {
 	}
 
 	/**
-	 * Period chosen for the filter on the date of creation of the list of the products (search_datec_start / search_datec_end, YYYY-MM-DD)
+	 * Période choisie pour le filtre sur la date de création de la liste des produits (search_datec_start / search_datec_end, AAAA-MM-JJ)
 	 *
-	 * @return	array{start:string,end:string}	Dates (empty if none or if the filter is removed)
+	 * @return	array{start:string,end:string}	Dates (vide si aucune ou si le filtre est supprimé)
 	 */
 	protected function productDateRange()
 	{
@@ -2402,8 +2574,8 @@ jQuery(function() {
 	}
 
 	/**
-	 * Is the hook called by the list of the products and services itself (product/list.php) ? The same hooks are also called by the
-	 * queries of statistics of the products (class Product : sales of the product...), in the same context but without the alias "p".
+	 * Le hook est-il appelé par la liste des produits et services elle-même (product/list.php) ? Les mêmes hooks sont aussi appelés par les
+	 * requêtes de statistiques des produits (classe Product : ventes du produit...), dans le même contexte mais sans l'alias « p ».
 	 *
 	 * @return	bool
 	 */
@@ -2418,12 +2590,12 @@ jQuery(function() {
 	}
 
 	/**
-	 * Hook printFieldListWhere of the list of the products and services : filter on the date of creation (period)
+	 * Hook printFieldListWhere de la liste des produits et services : filtre sur la date de création (période)
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook parameters
-	 * @param	CommonObject		$object			Object
+	 * @param	array<string,mixed>	$parameters		Paramètres du hook
+	 * @param	CommonObject		$object			Objet
 	 * @param	string				$action			Action
-	 * @param	HookManager			$hookmanager	Hook manager
+	 * @param	HookManager			$hookmanager	Gestionnaire de hooks
 	 * @return	int									0
 	 */
 	public function printFieldListWhere($parameters, &$object, &$action, $hookmanager)
@@ -2446,12 +2618,12 @@ jQuery(function() {
 	}
 
 	/**
-	 * Hook printFieldListSearchParam of the list of the products and services : the period is kept in the links (sort, pages)
+	 * Hook printFieldListSearchParam de la liste des produits et services : la période est conservée dans les liens (tri, pages)
 	 *
-	 * @param	array<string,mixed>	$parameters		Hook parameters
-	 * @param	CommonObject		$object			Object
+	 * @param	array<string,mixed>	$parameters		Paramètres du hook
+	 * @param	CommonObject		$object			Objet
 	 * @param	string				$action			Action
-	 * @param	HookManager			$hookmanager	Hook manager
+	 * @param	HookManager			$hookmanager	Gestionnaire de hooks
 	 * @return	int									0
 	 */
 	public function printFieldListSearchParam($parameters, &$object, &$action, $hookmanager)
@@ -2471,11 +2643,11 @@ jQuery(function() {
 	}
 
 	/**
-	 * Script of the list of the products and services : under the column "Date de création", a chip opens the calendar of range
-	 * (module NS INFO) ; the period chosen is sent with the filters (search_datec_start / search_datec_end) and the search is launched at once.
-	 * The filter is shown when the column is displayed.
+	 * Script de la liste des produits et services : sous la colonne « Date de création », une puce ouvre le calendrier de période
+	 * (module NS INFO) ; la période choisie est envoyée avec les filtres (search_datec_start / search_datec_end) et la recherche est lancée aussitôt.
+	 * Le filtre est affiché lorsque la colonne est affichée.
 	 *
-	 * @return	string	HTML (script), empty if not on the list of the products or if the module NS INFO is too old
+	 * @return	string	HTML (script), vide si l'on n'est pas sur la liste des produits ou si le module NS INFO est trop ancien
 	 */
 	protected function productDateScript()
 	{
@@ -2526,13 +2698,13 @@ jQuery(function() {
 	}
 
 	/**
-	 * Script of the lists : the pairs of filters of date search_xxx_start / search_xxx_end, search_xxx_dtstart / search_xxx_dtend or search_xxx_from / search_xxx_to, with or without a final "_" (text field of the date picker or
-	 * selects day / month / year) are replaced by a chip that opens the calendar of range of the module NS INFO ; the
-	 * dates chosen are copied into the fields of the filters (kept, hidden) and the search is launched at once.
+	 * Script des listes : les paires de filtres de date search_xxx_start / search_xxx_end, search_xxx_dtstart / search_xxx_dtend ou search_xxx_from / search_xxx_to, avec ou sans « _ » final (champ texte du sélecteur de date ou
+	 * listes jour / mois / année) sont remplacées par une puce qui ouvre le calendrier de période du module NS INFO ; les
+	 * dates choisies sont recopiées dans les champs des filtres (conservés, masqués) et la recherche est lancée aussitôt.
 	 *
-	 * @param	bool	$card		True on the cards (pairs of fields of a period, no search launched)
-	 * @param	array{pairs:array<int,array<int,string>>,days:string[],submit:int}	$carddates	Fields of the card (see getCardDates())
-	 * @return	string	HTML (scripts), empty if the module NS INFO is too old
+	 * @param	bool	$card		Vrai sur les fiches (paires de champs d'une période, pas de recherche lancée)
+	 * @param	array{pairs:array<int,array<int,string>>,days:string[],submit:int}	$carddates	Champs de la fiche (voir getCardDates())
+	 * @return	string	HTML (scripts), vide si le module NS INFO est trop ancien
 	 */
 	protected function listRangeScript($card = false, $carddates = array())
 	{

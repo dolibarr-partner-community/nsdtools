@@ -18,17 +18,17 @@
 /**
  * \file    nsdtools/lib/nsdtools.lib.php
  * \ingroup nsdtools
- * \brief   Library files with common functions for Nsdtools
+ * \brief   Fichier de bibliothèque avec les fonctions communes de Nsdtools
  */
 
 /**
- * Lists of Dolibarr whose columns can be moved by the users (option NSDTOOLS_LISTCOLS_<KEY> of each list, order saved by
- * user in the parameter NSDTOOLS_COLS_<KEY>, see ajax/listcolumns.php)
+ * Listes Dolibarr dont les colonnes peuvent être déplacées par les utilisateurs (option NSDTOOLS_LISTCOLS_<KEY> de chaque liste, ordre enregistré par
+ * utilisateur dans le paramètre NSDTOOLS_COLS_<KEY>, voir ajax/listcolumns.php)
  *
- * Lists of the complementary modules (folder custom) are added : see nsdtoolsCustomLists().
+ * Les listes des modules complémentaires (dossier custom) sont ajoutées : voir nsdtoolsCustomLists().
  *
- * @param	bool	$withcustom		Add the lists of the complementary modules (scan of the folder custom, done once)
- * @return array<string,array{file:string,label:string,picto:string,custom?:int}>	Lists by key (file : end of the path of the page, label : translation key)
+ * @param	bool	$withcustom		Ajouter les listes des modules complémentaires (parcours du dossier custom, fait une seule fois)
+ * @return array<string,array{file:string,label:string,picto:string,custom?:int}>	Listes par clé (file : fin du chemin de la page, label : clé de traduction)
  */
 function nsdtoolsLists($withcustom = true)
 {
@@ -67,6 +67,11 @@ function nsdtoolsLists($withcustom = true)
 		'DIRECTDEBIT_REJECT' => array('file' => '/compta/prelevement/rejets.php', 'label' => 'NSDTOOLS_LISTCOLS_DIRECTDEBIT_REJECT', 'picto' => 'payment'),
 		'DIRECTDEBIT_INVOICE' => array('file' => '/compta/prelevement/factures.php', 'label' => 'NSDTOOLS_LISTCOLS_DIRECTDEBIT_INVOICE', 'picto' => 'payment'),
 		'PARTNERSHIP' => array('file' => '/partnership/partnership_list.php', 'label' => 'NSDTOOLS_LISTCOLS_PARTNERSHIP', 'picto' => 'partnership'),
+		'CUSTOMER_PRICE' => array('file' => '/societe/price.php', 'label' => 'NSDTOOLS_LISTCOLS_CUSTOMER_PRICE', 'picto' => 'product'),
+		'STOCK' => array('file' => '/product/stock/list.php', 'label' => 'NSDTOOLS_LISTCOLS_STOCK', 'picto' => 'stock'),
+		'STOCK_MOVEMENT' => array('file' => '/product/stock/movement_list.php', 'label' => 'NSDTOOLS_LISTCOLS_STOCK_MOVEMENT', 'picto' => 'movement'),
+		'STOCK_REASSORT' => array('file' => '/product/reassort.php', 'label' => 'NSDTOOLS_LISTCOLS_STOCK_REASSORT', 'picto' => 'stock'),
+		'SOCIAL_CHARGE' => array('file' => '/compta/sociales/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SOCIAL_CHARGE', 'picto' => 'bill'),
 	);
 	foreach ($lists as $key => $list) {
 		if (!is_file(DOL_DOCUMENT_ROOT.$list['file'])) {
@@ -81,11 +86,11 @@ function nsdtoolsLists($withcustom = true)
 }
 
 /**
- * Key of the option of a list of a complementary module (folder custom) from the path of the page :
+ * Clé de l'option d'une liste d'un module complémentaire (dossier custom) à partir du chemin de la page :
  * '/followathena/filerenew_list.php' gives 'CUSTOM_FOLLOWATHENA_FILERENEW_LIST'
  *
- * @param	string	$path	Path of the page from the folder custom (starts with /)
- * @return	string			Key (letters, digits and _)
+ * @param	string	$path	Chemin de la page depuis le dossier custom (commence par /)
+ * @return	string			Clé (lettres, chiffres et _)
  */
 function nsdtoolsCustomListKey($path)
 {
@@ -93,10 +98,10 @@ function nsdtoolsCustomListKey($path)
 }
 
 /**
- * A list of a complementary module (folder custom) has its columns movable unless it was disabled in the setup
- * (constant NSDTOOLS_LISTCOLS_OFF_<KEY> : the lists are found on the fly, nothing to create at the activation of the module)
+ * Une liste d'un module complémentaire (dossier custom) a ses colonnes déplaçables sauf si cela a été désactivé dans la configuration
+ * (constante NSDTOOLS_LISTCOLS_OFF_<KEY> : les listes sont trouvées à la volée, rien à créer à l'activation du module)
  *
- * @param	string	$key	Key of the list (see nsdtoolsCustomListKey())
+ * @param	string	$key	Clé de la liste (voir nsdtoolsCustomListKey())
  * @return	bool
  */
 function nsdtoolsCustomListEnabled($key)
@@ -105,10 +110,10 @@ function nsdtoolsCustomListEnabled($key)
 }
 
 /**
- * Lists of the complementary modules (folder custom) : pages list.php, xxx_list.php or xxx_listall.php at the root of the module
- * or in core/<element>/, that print a table of titles of Dolibarr (liste_titre) ; the scan is done once by request
+ * Listes des modules complémentaires (dossier custom) : pages list.php, xxx_list.php ou xxx_listall.php à la racine du module
+ * ou dans core/<element>/, qui affichent un tableau de titres Dolibarr (liste_titre) ; le parcours est fait une fois par requête
  *
- * @return array<string,array{file:string,label:string,picto:string,custom:int}>	Lists by key
+ * @return array<string,array{file:string,label:string,picto:string,custom:int}>	Listes par clé
  */
 function nsdtoolsCustomLists()
 {
@@ -136,20 +141,20 @@ function nsdtoolsCustomLists()
 }
 
 /**
- * Objects managed by the module (cards with the button to hide the descriptions of the lines, input and deletion of the lines)
- * - key : part of the names of the options of the setup (NSDTOOLS_<KEY>_...)
- * - group : tab of the setup ('customer' or 'supplier'), module : Dolibarr module of the object (column of the setup shown only if enabled)
- * - context : hook context of the card, class : class of the object, table : table of the extrafields
- * - rights : permissions to modify the object (one is enough), customer : customer document (sale VAT, margins, minimum price)
- * - haslabel : the label of the line can be modified (saved by the method updateline() of the object, or by the module if labelsql)
- * - labelsql : label of the line not managed by Dolibarr (not saved by updateline(), not loaded by fetch_lines()) : saved in the
- *   column label of the table of the lines by the module, loaded on the card and before the generation of the PDF
- * - features : functions of the module available on this object ('edit' : input of the lines, 'delete' : deletion of several lines)
- * - recalc : totals of the object recalculated by update_price() after a deletion of lines (objects with amounts)
- * - buttons : 'hook' (hook addMoreActionsButtons of the card) or 'footer' (card without this hook : buttons added at the end of the page)
- * - label : translation key of the name of the object, picto : picto of the tab
+ * Objets gérés par le module (fiches avec le bouton de masquage des descriptions des lignes, saisie et suppression des lignes)
+ * - key : partie des noms des options de la configuration (NSDTOOLS_<KEY>_...)
+ * - group : onglet de la configuration ('customer' ou 'supplier'), module : module Dolibarr de l'objet (colonne de la configuration affichée seulement si activée)
+ * - context : contexte du hook de la fiche, class : classe de l'objet, table : table des extrafields
+ * - rights : droits de modification de l'objet (un seul suffit), customer : document client (TVA de vente, marges, prix minimum)
+ * - haslabel : le libellé de la ligne peut être modifié (enregistré par la méthode updateline() de l'objet, ou par le module si labelsql)
+ * - labelsql : libellé de la ligne non géré par Dolibarr (non enregistré par updateline(), non chargé par fetch_lines()) : enregistré dans le
+ *   champ label de la table des lignes par le module, chargé sur la fiche et avant la génération du PDF
+ * - features : fonctions du module disponibles sur cet objet ('edit' : saisie des lignes, 'delete' : suppression de plusieurs lignes)
+ * - recalc : totaux de l'objet recalculés par update_price() après une suppression de lignes (objets avec montants)
+ * - buttons : 'hook' (hook addMoreActionsButtons de la fiche) ou 'footer' (fiche sans ce hook : boutons ajoutés en fin de page)
+ * - label : clé de traduction du nom de l'objet, picto : picto de l'onglet
  *
- * @return array<string,array<string,mixed>>	Objects by element
+ * @return array<string,array<string,mixed>>	Objets par élément
  */
 function nsdtoolsObjects()
 {
@@ -183,11 +188,11 @@ function nsdtoolsObjects()
 }
 
 /**
- * Return if an option of an object is enabled. Input of the lines (EDITLINES) : enabled if the option was never set (setup of
- * the versions without this option, where the fields of the lines were enabled one by one), disabled only if set to 0.
+ * Indique si une option d'un objet est activée. Saisie des lignes (EDITLINES) : activée si l'option n'a jamais été définie (configuration de
+ * les versions sans cette option, où les champs des lignes étaient activés un par un), désactivée seulement si définie à 0.
  *
- * @param	array<string,mixed>	$obj		Definition of the object (see nsdtoolsObjects())
- * @param	string				$suffix		Suffix of the option (NSDTOOLS_<KEY>_<SUFFIX>)
+ * @param	array<string,mixed>	$obj		Définition de l'objet (voir nsdtoolsObjects())
+ * @param	string				$suffix		Suffixe de l'option (NSDTOOLS_<KEY>_<SUFFIX>)
  * @return	bool
  */
 function nsdtoolsOptionEnabled($obj, $suffix)
@@ -196,11 +201,11 @@ function nsdtoolsOptionEnabled($obj, $suffix)
 }
 
 /**
- * Load the labels of the lines saved by the module on an object whose label of the line is not managed by Dolibarr
- * (labelsql, see nsdtoolsObjects()) : a non empty label replaces the label of the product on the card and in the PDF
+ * Charge les libellés des lignes enregistrés par le module sur un objet dont le libellé de ligne n'est pas géré par Dolibarr
+ * (labelsql, voir nsdtoolsObjects()) : un libellé non vide remplace le libellé du produit sur la fiche et dans le PDF
  *
- * @param	DoliDB			$db			Database handler
- * @param	CommonObject	$object		Object with its lines
+ * @param	DoliDB			$db			Gestionnaire de base de données
+ * @param	CommonObject	$object		Objet avec ses lignes
  * @return	void
  */
 function nsdtoolsLoadLineLabels($db, $object)
@@ -238,11 +243,11 @@ function nsdtoolsLoadLineLabels($db, $object)
 }
 
 /**
- * Create the hidden extrafield nsdtools_hidedesc of an object if it does not exist (descriptions of the lines hidden)
+ * Crée l'extrafield masqué nsdtools_hidedesc d'un objet s'il n'existe pas (descriptions des lignes masquées)
  *
- * @param	DoliDB	$db			Database handler
- * @param	string	$table		Table of the object (elementtype of the extrafield)
- * @return	int					>0 if OK, <0 if KO
+ * @param	DoliDB	$db			Gestionnaire de base de données
+ * @param	string	$table		Table de l'objet (elementtype de l'extrafield)
+ * @return	int					>0 si OK, <0 si KO
  */
 function nsdtoolsCreateExtrafield($db, $table)
 {
@@ -253,11 +258,11 @@ function nsdtoolsCreateExtrafield($db, $table)
 }
 
 /**
- * Options of the buttons saved by the first versions for the proposals only (NSDTOOLS_PROPAL_<X>), moved to the
- * options common to all the objects (NSDTOOLS_<X>) if these ones are empty, then deleted
+ * Options des boutons enregistrées par les premières versions pour les propales seulement (NSDTOOLS_PROPAL_<X>), déplacées vers les
+ * options communes à tous les objets (NSDTOOLS_<X>) si celles-ci sont vides, puis supprimées
  *
- * @param	DoliDB	$db		Database handler
- * @return	int				Number of options moved
+ * @param	DoliDB	$db		Gestionnaire de base de données
+ * @return	int				Nombre d'options déplacées
  */
 function nsdtoolsMigrateButtonOptions($db)
 {
@@ -281,7 +286,7 @@ function nsdtoolsMigrateButtonOptions($db)
 }
 
 /**
- * Prepare admin pages header
+ * Prépare l'en-tête des pages d'administration
  *
  * @return array
  */
@@ -302,8 +307,8 @@ function nsdtoolsAdminPrepareHead()
 	$head[$h][2] = 'settings';
 	$h++;
 
-	// One tab for the documents (customers and suppliers objects, table of the options by object, see admin/objectsmatrix.inc.php),
-	// shown if the module of one of their objects is enabled
+	// Un onglet pour les documents (objets clients et fournisseurs, tableau des options par objet, voir admin/objectsmatrix.inc.php),
+	// affiché si le module d'un de leurs objets est activé
 	$enabled = false;
 	foreach (nsdtoolsObjects() as $obj) {
 		if (isModEnabled($obj['module'])) {
@@ -356,10 +361,10 @@ function nsdtoolsAdminPrepareHead()
 
 
 /**
- * Load the translation files of a complementary module (folder custom : all the files .lang of its folder langs, in the language
- * of the user, else en_US)
+ * Charge les fichiers de traduction d'un module complémentaire (dossier custom : tous les fichiers .lang de son dossier langs, dans la langue
+ * de l'utilisateur, sinon en_US)
  *
- * @param	string	$module		Folder of the module in custom
+ * @param	string	$module		Dossier du module dans custom
  * @return	void
  */
 function nsdtoolsLoadModuleLangs($module)
@@ -381,11 +386,11 @@ function nsdtoolsLoadModuleLangs($module)
 }
 
 /**
- * Title of a list of a complementary module, read in its page and translated with its translation files : key of the title
- * ($title = $langs->trans("Key"), print_barre_liste(), llxHeader()) ; the name of the page if no translation is found
+ * Titre d'une liste d'un module complémentaire, lu dans sa page et traduit avec ses fichiers de traduction : clé du titre
+ * ($title = $langs->trans("Key"), print_barre_liste(), llxHeader()) ; le nom de la page si aucune traduction n'est trouvée
  *
- * @param	string	$file	Path of the page from the folder custom (/module/page_list.php)
- * @return	string			Title (without HTML)
+ * @param	string	$file	Chemin de la page depuis le dossier custom (/module/page_list.php)
+ * @return	string			Titre (sans HTML)
  */
 function nsdtoolsCustomListTitle($file)
 {
@@ -395,7 +400,7 @@ function nsdtoolsCustomListTitle($file)
 	$module = $parts[0];
 	nsdtoolsLoadModuleLangs($module);
 	$source = (string) @file_get_contents(DOL_DOCUMENT_ROOT.'/custom'.$file);
-	// Calls $langs->trans("Key", arguments...) : key, then text of the arguments (the keys of their own translation, e.g. "ListOf" and "Suivis")
+	// Appel de $langs->trans("Key", arguments...) : clé, puis texte des arguments (les clés de leur propre traduction, par ex. "ListOf" et "Suivis")
 	$patterns = array(
 		'/\$title\s*=\s*\$langs->trans\(\s*["\']([A-Za-z0-9_]+)["\']([^;]*?)\)\s*;/',
 		'/print_barre_liste\(\s*\$langs->trans\(\s*["\']([A-Za-z0-9_]+)["\']([^;,]*?)\)\s*,/',
@@ -406,7 +411,7 @@ function nsdtoolsCustomListTitle($file)
 	foreach ($patterns as $pattern) {
 		if (preg_match_all($pattern, $source, $matches, PREG_SET_ORDER)) {
 			foreach ($matches as $match) {
-				// Text of the translation as it is written in the file (the %s are kept)
+				// Texte de la traduction tel qu'il est écrit dans le fichier (les %s sont conservés)
 				$title = isset($langs->tab_translate[$match[1]]) ? (string) $langs->tab_translate[$match[1]] : '';
 				if ($title === '' || $title === $match[1]) {
 					continue;
@@ -415,7 +420,7 @@ function nsdtoolsCustomListTitle($file)
 					$args = array();
 					if (preg_match_all('/trans(?:noentities(?:noconv)?)?\(\s*["\']([A-Za-z0-9_]+)["\']/', (string) $match[2], $argkeys)) {
 						foreach ($argkeys[1] as $argkey) {
-							$args[] = $langs->transnoentitiesnoconv($argkey);	// without translation : the key itself (readable : Suivis, Datas...)
+							$args[] = $langs->transnoentitiesnoconv($argkey);	// sans traduction : la clé elle-même (lisible : Suivis, Datas...)
 						}
 					}
 					if (!$args) {
@@ -428,7 +433,7 @@ function nsdtoolsCustomListTitle($file)
 		}
 	}
 
-	// No title found : the page, with its folder (core/xxx) to tell apart the pages of the same name
+	// Aucun titre trouvé : la page, avec son dossier (core/xxx) pour distinguer les pages de même nom
 	$page = array_slice($parts, 1);
 	if ($page && $page[0] === 'core') {
 		array_shift($page);
@@ -438,9 +443,9 @@ function nsdtoolsCustomListTitle($file)
 }
 
 /**
- * Key of the option of the dates of a complementary module (folder custom) : 'followathena' gives 'FOLLOWATHENA'
+ * Clé de l'option des dates d'un module complémentaire (dossier custom) : 'followathena' donne 'FOLLOWATHENA'
  *
- * @param	string	$module		Folder of the module in custom
+ * @param	string	$module		Dossier du module dans custom
  * @return	string
  */
 function nsdtoolsCustomDatesKey($module)
@@ -449,10 +454,10 @@ function nsdtoolsCustomDatesKey($module)
 }
 
 /**
- * The dates of the pages of a complementary module (folder custom) get the calendar and the clock unless it was disabled in the setup
- * (constant NSDTOOLS_DATES_OFF_<KEY> : the pages are found on the fly, nothing to create at the activation of the module)
+ * Les dates des pages d'un module complémentaire (dossier custom) reçoivent le calendrier et l'horloge sauf si cela a été désactivé dans la configuration
+ * (constante NSDTOOLS_DATES_OFF_<KEY> : les pages sont trouvées à la volée, rien à créer à l'activation du module)
  *
- * @param	string	$module		Folder of the module in custom
+ * @param	string	$module		Dossier du module dans custom
  * @return	bool
  */
 function nsdtoolsCustomDatesEnabled($module)
@@ -461,9 +466,9 @@ function nsdtoolsCustomDatesEnabled($module)
 }
 
 /**
- * Complementary modules installed (folder custom, with a descriptor of module), found on the fly
+ * Modules complémentaires installés (dossier custom, avec un descripteur de module), trouvés à la volée
  *
- * @return	string[]	Folders of the modules, sorted
+ * @return	string[]	Dossiers des modules, triés
  */
 function nsdtoolsCustomDatesModules()
 {
@@ -480,10 +485,10 @@ function nsdtoolsCustomDatesModules()
 }
 
 /**
- * Name of a complementary module : translation of its descriptor (ModuleXXXName of its translation files, number read in
- * core/modules/modXxx.class.php), else the name of its folder
+ * Nom d'un module complémentaire : traduction de son descripteur (ModuleXXXName de ses fichiers de traduction, numéro lu dans
+ * core/modules/modXxx.class.php), sinon le nom de son dossier
  *
- * @param	string	$module		Folder of the module in custom
+ * @param	string	$module		Dossier du module dans custom
  * @return	string
  */
 function nsdtoolsCustomModuleName($module)
@@ -507,7 +512,7 @@ function nsdtoolsCustomModuleName($module)
 				}
 			}
 		} catch (Throwable $e) {
-			// descriptor not usable : the folder name is used
+			// descripteur inutilisable : le nom du dossier est utilisé
 		}
 	}
 
@@ -515,10 +520,10 @@ function nsdtoolsCustomModuleName($module)
 }
 
 /**
- * Pages Documents of Dolibarr (folder of the page document.php) with the drag and drop zone : label (translation key), translation
- * file, picto and color. The key of the option is NSDTOOLS_DROPZONE_OFF_N_<KEY> (see nsdtoolsDropzoneKey()).
+ * Pages Documents de Dolibarr (dossier de la page document.php) avec la zone de glisser-déposer : libellé (clé de traduction), fichier de
+ * traduction, picto et couleur. La clé de l'option est NSDTOOLS_DROPZONE_OFF_N_<KEY> (voir nsdtoolsDropzoneKey()).
  *
- * @return	array<string,array{0:string,1:string,2:string,3:string}>	Pages by folder
+ * @return	array<string,array{0:string,1:string,2:string,3:string}>	Pages par dossier
  */
 function nsdtoolsDropzoneNative()
 {
@@ -560,9 +565,9 @@ function nsdtoolsDropzoneNative()
 }
 
 /**
- * Key of an option of the drag and drop zone (folder of a native page or folder of a complementary module)
+ * Clé d'une option de la zone de glisser-déposer (dossier d'une page native ou dossier d'un module complémentaire)
  *
- * @param	string	$name	Folder (ex. comm/propal) or module
+ * @param	string	$name	Dossier (ex. comm/propal) ou module
  * @return	string
  */
 function nsdtoolsDropzoneKey($name)
@@ -571,11 +576,11 @@ function nsdtoolsDropzoneKey($name)
 }
 
 /**
- * Is the drag and drop zone enabled for a native page or a complementary module (option on by default, constant
- * NSDTOOLS_DROPZONE_OFF_N_<KEY> / NSDTOOLS_DROPZONE_OFF_C_<KEY> when it is disabled)
+ * La zone de glisser-déposer est-elle activée pour une page native ou un module complémentaire (option activée par défaut, constante
+ * NSDTOOLS_DROPZONE_OFF_N_<KEY> / NSDTOOLS_DROPZONE_OFF_C_<KEY> lorsqu'elle est désactivée)
  *
- * @param	string	$type	'native' or 'custom'
- * @param	string	$name	Folder of the native page (ex. comm/propal) or folder of the module in custom
+ * @param	string	$type	'native' ou 'custom'
+ * @param	string	$name	Dossier de la page native (ex. comm/propal) ou dossier du module dans custom
  * @return	bool
  */
 function nsdtoolsDropzoneEnabled($type, $name)
@@ -584,14 +589,14 @@ function nsdtoolsDropzoneEnabled($type, $name)
 }
 
 /**
- * Drag and drop zone of the page being displayed : is it enabled on this page (option of the native page or of the module)
+ * Zone de glisser-déposer de la page affichée : est-elle activée sur cette page (option de la page native ou du module)
  *
  * @return	bool
  */
 function nsdtoolsDropzoneOnPage()
 {
 	if (defined('NSDTOOLS_NO_DROPZONE')) {
-		return false;	// A page can refuse the zone : define('NSDTOOLS_NO_DROPZONE', 1) before main.inc.php
+		return false;	// Une page peut refuser la zone : define('NSDTOOLS_NO_DROPZONE', 1) avant main.inc.php
 	}
 	$self = (string) (isset($_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] : '');
 	if (preg_match('#/custom/([^/]+)/#', $self, $reg)) {

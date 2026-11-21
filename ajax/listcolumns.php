@@ -18,9 +18,9 @@
 /**
  * \file    nsdtools/ajax/listcolumns.php
  * \ingroup nsdtools
- * \brief   Saves the order of the columns of a list for the user logged (parameter NSDTOOLS_COLS_<KEY> of the user).
- *          POST : key (list, see nsdtoolsLists()), order (JSON array of the signatures of the columns, empty = default order),
- *          widths (JSON object), pinned (JSON array of the signatures of the columns fixed on the left)
+ * \brief   Enregistre l'ordre des colonnes d'une liste pour l'utilisateur connecté (paramètre NSDTOOLS_COLS_<KEY> de l'utilisateur).
+ *          POST : key (liste, voir nsdtoolsLists()), order (tableau JSON des signatures des colonnes, vide = ordre par défaut),
+ *          widths (objet JSON), pinned (tableau JSON des signatures des colonnes fixées à gauche)
  */
 
 if (!defined('NOTOKENRENEWAL')) {
@@ -36,7 +36,7 @@ if (!defined('NOREQUIREAJAX')) {
 	define('NOREQUIREAJAX', 1);
 }
 
-// Load Dolibarr environment
+// Charger l'environnement Dolibarr
 $res = 0;
 if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) $res = @include $_SERVER["CONTEXT_DOCUMENT_ROOT"]."/main.inc.php";
 $tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME']; $tmp2 = realpath(__FILE__); $i = strlen($tmp) - 1; $j = strlen($tmp2) - 1;
@@ -53,7 +53,7 @@ dol_include_once('/nsdtools/lib/nsdtools.lib.php');
 top_httphead('application/json');
 
 $key = GETPOST('key', 'aZ09');
-// Lists of Dolibarr : option of the list ; lists of the complementary modules : found on the fly, enabled unless disabled in the setup
+// Listes Dolibarr : option de la liste ; listes des modules complémentaires : trouvées à la volée, activées sauf désactivation dans la configuration
 $allowed = false;
 if (strpos($key, 'CUSTOM_') === 0) {
 	$allowed = (bool) preg_match('/^CUSTOM_[A-Z0-9_]+$/', $key) && nsdtoolsCustomListEnabled($key);
@@ -67,7 +67,7 @@ if (empty($user->id) || !$allowed) {
 	exit;
 }
 
-// Widths of the columns (px by signature of the column) : saved alone when the parameter is given
+// Largeurs des colonnes (px par signature de la colonne) : enregistrées seules lorsque le paramètre est fourni
 if (GETPOSTISSET('widths')) {
 	$widths = array();
 	$decoded = json_decode((string) GETPOST('widths', 'none'), true);
@@ -86,7 +86,7 @@ if (GETPOSTISSET('widths')) {
 	}
 }
 
-// Columns fixed on the left (option NSDTOOLS_LISTCOLS_PIN) : signatures in the order of the fixed block, saved with the order or alone
+// Colonnes fixées à gauche (option NSDTOOLS_LISTCOLS_PIN) : signatures dans l'ordre du bloc fixe, enregistrées avec l'ordre ou seules
 if (GETPOSTISSET('pinned')) {
 	$pinned = array();
 	$decoded = json_decode((string) GETPOST('pinned', 'none'), true);
@@ -105,7 +105,7 @@ if (GETPOSTISSET('pinned')) {
 	}
 }
 
-// Order : list of the signatures of the columns (short texts), at most 80
+// Ordre : liste des signatures des colonnes (textes courts), 80 au maximum
 $order = array();
 $decoded = json_decode((string) GETPOST('order', 'none'), true);
 if (is_array($decoded)) {

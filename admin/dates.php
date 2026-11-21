@@ -19,39 +19,39 @@
 /**
  * \file    nsdtools/admin/dates.php
  * \ingroup nsdtools
- * \brief   Nsdtools setup page : dates and hours (calendar and clock of NS INFO).
+ * \brief   Page de configuration Nsdtools : dates et heures (calendrier et horloge de NS INFO).
  */
 
-// Load Dolibarr environment
+// Charger l'environnement Dolibarr
 $res = 0;
-// Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
+// Essayer main.inc.php dans la racine web définie dans CONTEXT_DOCUMENT_ROOT (pas toujours définie)
 if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) $res = @include $_SERVER["CONTEXT_DOCUMENT_ROOT"]."/main.inc.php";
-// Try main.inc.php into web root detected using web root calculated from SCRIPT_FILENAME
+// Essayer main.inc.php dans la racine web détectée à partir de SCRIPT_FILENAME
 $tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME']; $tmp2 = realpath(__FILE__); $i = strlen($tmp) - 1; $j = strlen($tmp2) - 1;
 while ($i > 0 && $j > 0 && isset($tmp[$i]) && isset($tmp2[$j]) && $tmp[$i] == $tmp2[$j]) { $i--; $j--; }
 if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/main.inc.php")) $res = @include substr($tmp, 0, ($i + 1))."/main.inc.php";
 if (!$res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php")) $res = @include dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php";
-// Try main.inc.php using relative path
+// Essayer main.inc.php avec un chemin relatif
 if (!$res && file_exists("../../main.inc.php")) $res = @include "../../main.inc.php";
 if (!$res && file_exists("../../../main.inc.php")) $res = @include "../../../main.inc.php";
 if (!$res) die("Include of main fails");
 
 global $langs, $user, $conf, $db;
 
-// Libraries
+// Bibliothèques
 require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.formother.class.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
 dol_include_once('/nsdtools/lib/nsdtools.lib.php');
 dol_include_once('/nsinfo/lib/setup.lib.php');
 
-// Translations
+// Traductions
 $langs->loadLangs(array("admin", "nsinfo@nsinfo", "nsdtools@nsdtools"));
 
-// Access control
+// Contrôle d'accès
 if (!$user->admin) accessforbidden();
 
-// Parameters
+// Paramètres
 $action = GETPOST('action', 'alpha');
 $backtopage = GETPOST('backtopage', 'alpha');
 $var = GETPOST('var', 'alpha');
@@ -62,7 +62,7 @@ $varcolor = GETPOST('varcolor', 'alpha');
 $varround = GETPOST('varround', 'alpha');
 $value = GETPOST('value', 'alpha');
 
-// Sub-tabs : general (clock, lists), the elements of Dolibarr, the accounting, the complementary modules (found on the fly)
+// Sous-onglets : général (horloge, listes), les éléments de Dolibarr, la comptabilité, les modules complémentaires (trouvés à la volée)
 $subtabs = array(
 	'general' => array('NsdtoolsSectionGeneral', 'fa-sliders-h', '#3879B2'),
 	'elements' => array('NsdtoolsSubDatesElements', 'fa-file-alt', '#22A7D8'),
@@ -101,7 +101,7 @@ include DOL_DOCUMENT_ROOT.'/core/actions_setmoduleoptions.inc.php';
 
 nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue, $varcolor, '', '', '', $arrayofparameters);
 
-// Dates of the pages of the complementary modules (folder custom), found on the fly : calendar and clock unless disabled here (constant NSDTOOLS_DATES_OFF_<KEY>)
+// Dates des pages des modules complémentaires (dossier custom), trouvées à la volée : calendrier et horloge sauf désactivation ici (constante NSDTOOLS_DATES_OFF_<KEY>)
 if (in_array($action, array('datesoff', 'dateson', 'datesalloff', 'datesallon')) && GETPOST('token', 'alpha') == newToken()) {
 	$datesmodules = in_array($action, array('datesalloff', 'datesallon')) ? nsdtoolsCustomDatesModules() : array(GETPOST('module', 'aZ09'));
 	foreach ($datesmodules as $datesmodule) {
@@ -119,7 +119,7 @@ if (in_array($action, array('datesoff', 'dateson', 'datesalloff', 'datesallon'))
 
 
 /*
- * View
+ * Vue
  */
 $form = new Form($db);
 
@@ -139,7 +139,7 @@ foreach ($subtabs as $key => $subtab) {
 print '</div>';
 
 if ($sub == 'custom') {
-	// Complementary modules : one switch by module for the calendar and the clock on all the dates of its pages
+	// Modules complémentaires : un interrupteur par module pour le calendrier et l'horloge sur toutes les dates de ses pages
 	$modules = nsdtoolsCustomDatesModules();
 	$nbon = 0;
 	foreach ($modules as $datesmodule) {
@@ -160,7 +160,7 @@ if ($sub == 'custom') {
 	}
 	print '</table>';
 } else {
-	// The sub-tab already gives the title of the table
+	// Le sous-onglet donne déjà le titre du tableau
 	ob_start();
 	nsinfoSetup($arrayofparameters);
 	print preg_replace('#^\s*<table class="centpercent notopnoleftnoright table-fiche-title.*?</table>\s*#s', '', ob_get_clean(), 1);

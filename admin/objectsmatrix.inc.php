@@ -19,12 +19,12 @@
 /**
  * \file    nsdtools/admin/objectsmatrix.inc.php
  * \ingroup nsdtools
- * \brief   Setup of the objects of the documents (tab Documents) : for each group (customers, suppliers), table with a row by option and a column
- *          by object whose module is enabled (included by admin/documents.php, $nsdtoolsgroup = 'documents' defined before).
+ * \brief   Configuration des objets des documents (onglet Documents) : pour chaque groupe (clients, fournisseurs), tableau avec une ligne par option et une colonne
+ *          par objet dont le module est activé (inclus par admin/documents.php, $nsdtoolsgroup = 'documents' défini avant).
  *
- * Each cell switches the option NSDTOOLS_<KEY>_<SUFFIX> of one object ; the column "All" switches the option for all the
- * objects of the group where it is available (a disabled option is a deleted constant, as with nsinfoSetup, except the input of
- * the lines EDITLINES : enabled if never set, set to 0 when disabled, see nsdtoolsOptionEnabled()).
+ * Chaque cellule active ou désactive l'option NSDTOOLS_<KEY>_<SUFFIX> d'un objet ; la colonne "Toutes" active ou désactive l'option pour tous les
+ * objets du groupe où elle est disponible (une option désactivée est une constante supprimée, comme avec nsinfoSetup, sauf la saisie des
+ * lignes EDITLINES : activée si jamais définie, mise à 0 lorsqu'elle est désactivée, voir nsdtoolsOptionEnabled()).
  */
 
 if (empty($nsdtoolsgroup) || !in_array($nsdtoolsgroup, array('customer', 'supplier', 'documents'))) {
@@ -45,7 +45,7 @@ if (!$user->admin) {
 
 $action = GETPOST('action', 'aZ09');
 
-// Objects of the group whose module is enabled
+// Objets du groupe dont le module est activé
 $objects = array();
 foreach (nsdtoolsObjects() as $element => $obj) {
 	if (($nsdtoolsgroup == 'documents' || $obj['group'] == $nsdtoolsgroup) && isModEnabled($obj['module'])) {
@@ -53,20 +53,20 @@ foreach (nsdtoolsObjects() as $element => $obj) {
 	}
 }
 
-// Options : suffix => array(label key, section) ; tooltip key = label key + _Tooltip if it exists
+// Options : suffixe => array(clé du libellé, section) ; clé de l'infobulle = clé du libellé + _Tooltip si elle existe
 $options = array(
 	'ALLOPTIONS' => 0, 'HIDEDESC' => 1, 'EDITLINES' => 2, 'EDITLABEL' => 2, 'EDITREFSUPPLIER' => 2, 'EDITVAT' => 2, 'EDITPUHT' => 2, 'EDITPUTTC' => 2, 'EDITQTY' => 2, 'EDITUNIT' => 2,
 	'EDITDISCOUNT' => 2, 'EDITBUYPRICE' => 2, 'SAVELINES_NORMAL' => 2,
 );
-// Options switched together by the first row ALLOPTIONS (all the options of an object, or of all the objects with the column All)
+// Options activées ou désactivées ensemble par la première ligne ALLOPTIONS (toutes les options d'un objet, ou de tous les objets avec la colonne Toutes)
 $alloptions = array_diff(array_keys($options), array('ALLOPTIONS'));
 
 /**
- * Return the state of an option of an object : 1 enabled, 0 disabled, -1 partly enabled (row ALLOPTIONS : some options only)
+ * Retourne l'état d'une option d'un objet : 1 activée, 0 désactivée, -1 partiellement activée (ligne ALLOPTIONS : seulement certaines options)
  *
- * @param	array<string,mixed>	$obj			Definition of the object
- * @param	string				$suffix			Suffix of the option
- * @param	string[]			$alloptions		Options of the objects (row ALLOPTIONS)
+ * @param	array<string,mixed>	$obj			Définition de l'objet
+ * @param	string				$suffix			Suffixe de l'option
+ * @param	string[]			$alloptions		Options des objets (ligne ALLOPTIONS)
  * @return	int
  */
 function nsdtoolsOptionState($obj, $suffix, $alloptions)
@@ -87,10 +87,10 @@ function nsdtoolsOptionState($obj, $suffix, $alloptions)
 }
 
 /**
- * Return if an option is available for an object (functions of the object)
+ * Retourne si une option est disponible pour un objet (fonctions de l'objet)
  *
- * @param	array<string,mixed>	$obj		Definition of the object
- * @param	string				$suffix		Suffix of the option
+ * @param	array<string,mixed>	$obj		Définition de l'objet
+ * @param	string				$suffix		Suffixe de l'option
  * @return	bool
  */
 function nsdtoolsOptionAvailable($obj, $suffix)
@@ -99,38 +99,38 @@ function nsdtoolsOptionAvailable($obj, $suffix)
 		return true;
 	}
 	if (!in_array('edit', $obj['features'])) {
-		return false;		// Fields of the lines : only on the objects with input of the lines
+		return false;		// Champs des lignes : seulement sur les objets avec saisie des lignes
 	}
 	if ($suffix == 'EDITLABEL' && empty($obj['haslabel'])) {
 		return false;
 	}
 	if ($suffix == 'EDITREFSUPPLIER' && !empty($obj['customer'])) {
-		return false;		// Supplier reference : supplier documents only
+		return false;		// Référence fournisseur : documents fournisseurs seulement
 	}
 	if ($suffix == 'EDITBUYPRICE' && (empty($obj['customer']) || !isModEnabled('margin'))) {
-		return false;		// No margins on the supplier documents, or margins module disabled
+		return false;		// Pas de marges sur les documents fournisseurs, ou module des marges désactivé
 	}
 	if ($suffix == 'EDITUNIT' && !getDolGlobalString('PRODUCT_USE_UNITS')) {
-		return false;		// Units not used on the products (setup of products)
+		return false;		// Unités non utilisées sur les produits (configuration des produits)
 	}
 
 	return true;
 }
 
 /**
- * Enable (constant set to 1) or disable (constant deleted) an option
+ * Active (constante mise à 1) ou désactive (constante supprimée) une option
  *
- * @param	DoliDB	$db		Database handler
- * @param	string	$name	Name of the constant
- * @param	int		$value	1 to enable, 0 to disable
- * @return	int				>0 if OK, <0 if KO
+ * @param	DoliDB	$db		Gestionnaire de base de données
+ * @param	string	$name	Nom de la constante
+ * @param	int		$value	1 pour activer, 0 pour désactiver
+ * @return	int				>0 si OK, <0 si KO
  */
 function nsdtoolsSetOption($db, $name, $value)
 {
 	global $conf;
 
 	if (!$value && preg_match('/_EDITLINES$/', $name)) {
-		return dolibarr_set_const($db, $name, '0', 'chaine', 0, '', $conf->entity);	// Enabled if never set
+		return dolibarr_set_const($db, $name, '0', 'chaine', 0, '', $conf->entity);	// Activée si jamais définie
 	}
 
 	return $value ? dolibarr_set_const($db, $name, '1', 'chaine', 0, '', $conf->entity) : dolibarr_del_const($db, $name, $conf->entity);
@@ -157,7 +157,7 @@ if ($action == 'nsdtools_set' || $action == 'nsdtools_setall') {
 				$targets[] = $objects[$element];
 			}
 		} else {
-			// All the objects of the group of the table
+			// Tous les objets du groupe du tableau
 			$group = GETPOST('group', 'aZ09');
 			foreach ($objects as $obj) {
 				if ($group == '' || $obj['group'] == $group) {
@@ -169,7 +169,7 @@ if ($action == 'nsdtools_set' || $action == 'nsdtools_setall') {
 			if (!nsdtoolsOptionAvailable($obj, $suffix)) {
 				continue;
 			}
-			// All the options of the object : each option available for the object
+			// Toutes les options de l'objet : chaque option disponible pour l'objet
 			$names = array($suffix);
 			if ($suffix == 'ALLOPTIONS') {
 				$names = array_filter($alloptions, function ($name) use ($obj) {
@@ -193,7 +193,7 @@ if ($action == 'nsdtools_set' || $action == 'nsdtools_setall') {
 }
 
 /*
- * View
+ * Vue
  */
 
 $form = new Form($db);
@@ -214,7 +214,7 @@ if (empty($objects)) {
 
 	$allobjects = $objects;
 	$groups = array('customer' => array('NsdtoolsTabCustomer', 'company'), 'supplier' => array('NsdtoolsTabSupplier', 'supplier'));
-	// Sub-tabs : one by group (customers, suppliers) that has an object
+	// Sous-onglets : un par groupe (clients, fournisseurs) qui a un objet
 	$subtabs = array();
 	foreach ($groups as $group => $groupinfo) {
 		foreach ($allobjects as $obj) {
@@ -240,7 +240,7 @@ if (empty($objects)) {
 	if ($group != $sub) {
 		continue;
 	}
-	// Objects of the group shown
+	// Objets du groupe affichés
 	$objects = array_filter($allobjects, function ($obj) use ($group) {
 		return $obj['group'] == $group;
 	});
@@ -263,7 +263,7 @@ if (empty($objects)) {
 
 	$section = 0;
 	foreach ($options as $suffix => $sec) {
-		// Option available on at least one object of the group
+		// Option disponible sur au moins un objet du groupe
 		$available = array();
 		foreach ($objects as $element => $obj) {
 			if (nsdtoolsOptionAvailable($obj, $suffix)) {
@@ -284,7 +284,7 @@ if (empty($objects)) {
 		print '<tr class="oddeven">';
 		print '<td>'.($tooltip != $tooltipkey ? $form->textwithpicto($label, $tooltip) : $label).'</td>';
 
-		// All : enabled on all, disabled on all, or mixed (a click enables on all)
+		// Toutes : activée sur tous, désactivée sur tous, ou mixte (un clic active sur tous)
 		$nbon = 0;
 		$nbpart = 0;
 		foreach ($available as $obj) {
@@ -305,7 +305,7 @@ if (empty($objects)) {
 				print '<td class="center opacitymedium" title="'.dol_escape_htmltag($langs->trans('NsdtoolsNotAvailable')).'">—</td>';
 				continue;
 			}
-			// Partly enabled (all the options : some options only) : pale switch, a click enables all
+			// Partiellement activée (toutes les options : certaines options seulement) : interrupteur pâle, un clic active toutes les options
 			$state = nsdtoolsOptionState($obj, $suffix, $alloptions);
 			$picto = ($state == 1) ? img_picto($langs->trans('Enabled'), 'switch_on') : ($state == -1 ? img_picto($langs->trans('NsdtoolsMixedOptions'), 'switch_on', 'class="opacitymedium"') : img_picto($langs->trans('Disabled'), 'switch_off'));
 			print '<td class="center"><a href="'.$url.'&action=nsdtools_set&element='.urlencode($element).'&suffix='.urlencode($suffix).'&value='.($state == 1 ? 0 : 1).'">'.$picto.'</a></td>';

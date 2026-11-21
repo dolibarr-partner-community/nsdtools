@@ -23,16 +23,16 @@
 /**
  *	\file       nsdtools/nsdtoolsindex.php
  *	\ingroup    nsdtools
- *	\brief      Home page of nsdtools top menu
+ *	\brief      Page d'accueil du menu haut de nsdtools
  */
 
-// Load Dolibarr environment
+// Charger l'environnement Dolibarr
 $res = 0;
-// Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
+// Essayer main.inc.php dans la racine web définie dans CONTEXT_DOCUMENT_ROOT (pas toujours définie)
 if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) {
 	$res = @include $_SERVER["CONTEXT_DOCUMENT_ROOT"]."/main.inc.php";
 }
-// Try main.inc.php into web root detected using web root calculated from SCRIPT_FILENAME
+// Essayer main.inc.php dans la racine web détectée à partir de SCRIPT_FILENAME
 $tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME'];
 $tmp2 = realpath(__FILE__);
 $i = strlen($tmp) - 1;
@@ -47,7 +47,7 @@ if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/main.inc.php")) {
 if (!$res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php")) {
 	$res = @include dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php";
 }
-// Try main.inc.php using relative path
+// Essayer main.inc.php avec un chemin relatif
 if (!$res && file_exists("../main.inc.php")) {
 	$res = @include "../main.inc.php";
 }
@@ -71,7 +71,7 @@ require_once DOL_DOCUMENT_ROOT.'/core/class/html.formfile.class.php';
  * @var User $user
  */
 
-// Load translation files required by the page
+// Charger les fichiers de traduction requis par la page
 $langs->loadLangs(array("nsdtools@nsdtools"));
 
 $action = GETPOST('action', 'aZ09');
@@ -79,17 +79,17 @@ $action = GETPOST('action', 'aZ09');
 $now = dol_now();
 $max = getDolGlobalInt('MAIN_SIZE_SHORTLIST_LIMIT', 5);
 
-// Security check - Protection if external user
+// Contrôle de sécurité : protection si utilisateur externe
 $socid = GETPOSTINT('socid');
 if (!empty($user->socid) && $user->socid > 0) {
 	$action = '';
 	$socid = $user->socid;
 }
 
-// Initialize a technical object to manage hooks. Note that conf->hooks_modules contains array
+// Initialiser un objet technique pour gérer les hooks. Notez que conf->hooks_modules contient un tableau
 //$hookmanager->initHooks(array($object->element.'index'));
 
-// Security check (enable the most restrictive one)
+// Contrôle de sécurité (activer le plus restrictif)
 //if ($user->socid > 0) accessforbidden();
 //if ($user->socid > 0) $socid = $user->socid;
 //if (!isModEnabled('nsdtools')) {
@@ -108,11 +108,11 @@ if (!empty($user->socid) && $user->socid > 0) {
  * Actions
  */
 
-// None
+// Aucun
 
 
 /*
- * View
+ * Vue
  */
 
 $form = new Form($db);
@@ -254,6 +254,6 @@ if (isModEnabled('nsdtools') && $user->hasRight('nsdtools', 'read')) {
 
 print '</div></div>';
 
-// End of page
+// Fin de page
 llxFooter();
 $db->close();

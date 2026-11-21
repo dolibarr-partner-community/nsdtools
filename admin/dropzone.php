@@ -19,41 +19,41 @@
 /**
  * \file    nsdtools/admin/dropzone.php
  * \ingroup nsdtools
- * \brief   Nsdtools setup page : drag and drop zone of the documents areas (native pages of Dolibarr and complementary modules).
+ * \brief   Page de configuration Nsdtools : zone de glisser-déposer des zones de documents (pages natives de Dolibarr et modules complémentaires).
  */
 
-// Load Dolibarr environment
+// Charger l'environnement Dolibarr
 $res = 0;
-// Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
+// Essayer main.inc.php dans la racine web définie dans CONTEXT_DOCUMENT_ROOT (pas toujours définie)
 if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) $res = @include $_SERVER["CONTEXT_DOCUMENT_ROOT"]."/main.inc.php";
-// Try main.inc.php into web root detected using web root calculated from SCRIPT_FILENAME
+// Essayer main.inc.php dans la racine web détectée à partir de SCRIPT_FILENAME
 $tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME']; $tmp2 = realpath(__FILE__); $i = strlen($tmp) - 1; $j = strlen($tmp2) - 1;
 while ($i > 0 && $j > 0 && isset($tmp[$i]) && isset($tmp2[$j]) && $tmp[$i] == $tmp2[$j]) { $i--; $j--; }
 if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/main.inc.php")) $res = @include substr($tmp, 0, ($i + 1))."/main.inc.php";
 if (!$res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php")) $res = @include dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php";
-// Try main.inc.php using relative path
+// Essayer main.inc.php avec un chemin relatif
 if (!$res && file_exists("../../main.inc.php")) $res = @include "../../main.inc.php";
 if (!$res && file_exists("../../../main.inc.php")) $res = @include "../../../main.inc.php";
 if (!$res) die("Include of main fails");
 
 global $langs, $user, $conf, $db;
 
-// Libraries
+// Bibliothèques
 require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
 dol_include_once('/nsdtools/lib/nsdtools.lib.php');
 
-// Translations
+// Traductions
 $langs->loadLangs(array("admin", "nsinfo@nsinfo", "nsdtools@nsdtools"));
 
-// Access control
+// Contrôle d'accès
 if (!$user->admin) accessforbidden();
 
-// Parameters
+// Paramètres
 $action = GETPOST('action', 'alpha');
 $backtopage = GETPOST('backtopage', 'alpha');
 
-// Sub-tabs : the pages of Dolibarr (native), the complementary modules (external, found on the fly)
+// Sous-onglets : les pages de Dolibarr (natives), les modules complémentaires (externes, trouvés à la volée)
 $subtabs = array(
 	'native' => array('NsdtoolsDropNative', 'fa-file-alt', '#3879B2'),
 	'custom' => array('NsdtoolsDropCustom', 'fa-puzzle-piece', '#14182B'),
@@ -67,7 +67,7 @@ $natives = nsdtoolsDropzoneNative();
 $customs = nsdtoolsCustomDatesModules();
 
 /*
- * Actions : one switch by page / module, and one switch for all of the sub-tab (the zone is on by default)
+ * Actions : un interrupteur par page / module, et un interrupteur pour tout le sous-onglet (la zone est activée par défaut)
  */
 if (in_array($action, array('dropoff', 'dropon', 'dropalloff', 'dropallon')) && hash_equals((string) currentToken(), (string) GETPOST('token', 'alphanohtml'))) {
 	$type = ($sub == 'custom' ? 'custom' : 'native');
@@ -89,7 +89,7 @@ if (in_array($action, array('dropoff', 'dropon', 'dropalloff', 'dropallon')) && 
 
 
 /*
- * View
+ * Vue
  */
 $form = new Form($db);
 

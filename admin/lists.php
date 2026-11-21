@@ -19,26 +19,26 @@
 /**
  * \file    nsdtools/admin/lists.php
  * \ingroup nsdtools
- * \brief   Nsdtools setup of the columns of the lists of Dolibarr (native) : one option by list (columns that the users move, order saved by user)
+ * \brief   Configuration Nsdtools des colonnes des listes de Dolibarr (natives) : une option par liste (colonnes que les utilisateurs déplacent, ordre enregistré par l'utilisateur)
  */
 
-// Load Dolibarr environment
+// Charger l'environnement Dolibarr
 $res = 0;
-// Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
+// Essayer main.inc.php dans la racine web définie dans CONTEXT_DOCUMENT_ROOT (pas toujours définie)
 if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) $res = @include $_SERVER["CONTEXT_DOCUMENT_ROOT"]."/main.inc.php";
-// Try main.inc.php into web root detected using web root calculated from SCRIPT_FILENAME
+// Essayer main.inc.php dans la racine web détectée à partir de SCRIPT_FILENAME
 $tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME']; $tmp2 = realpath(__FILE__); $i = strlen($tmp) - 1; $j = strlen($tmp2) - 1;
 while ($i > 0 && $j > 0 && isset($tmp[$i]) && isset($tmp2[$j]) && $tmp[$i] == $tmp2[$j]) { $i--; $j--; }
 if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/main.inc.php")) $res = @include substr($tmp, 0, ($i + 1))."/main.inc.php";
 if (!$res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php")) $res = @include dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php";
-// Try main.inc.php using relative path
+// Essayer main.inc.php avec un chemin relatif
 if (!$res && file_exists("../../main.inc.php")) $res = @include "../../main.inc.php";
 if (!$res && file_exists("../../../main.inc.php")) $res = @include "../../../main.inc.php";
 if (!$res) die("Include of main fails");
 
 global $langs, $user, $conf, $db;
 
-// Libraries
+// Bibliothèques
 require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.formother.class.php';
@@ -46,15 +46,15 @@ require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
 dol_include_once('/nsdtools/lib/nsdtools.lib.php');
 dol_include_once('/nsinfo/lib/setup.lib.php');
 
-// Translations
+// Traductions
 $langs->loadLangs(array("admin", "nsinfo@nsinfo", "nsdtools@nsdtools"));
 
-// Access control
+// Contrôle d'accès
 if (!$user->admin) accessforbidden();
 
-// Parameters
+// Paramètres
 $action = GETPOST('action', 'alpha');
-$sub = GETPOST('sub', 'aZ09') == 'custom' ? 'custom' : 'native';	// Sub-tab : native lists of Dolibarr, or lists of the complementary modules
+$sub = GETPOST('sub', 'aZ09') == 'custom' ? 'custom' : 'native';	// Sous-onglet : listes natives de Dolibarr, ou listes des modules complémentaires
 $backtopage = GETPOST('backtopage', 'alpha');
 $var = GETPOST('var', 'alpha');
 $vartxt = GETPOST('vartxt', 'alpha');
@@ -63,7 +63,7 @@ $varround = GETPOST('varround', 'alpha');
 $value = GETPOST('value', 'alpha');
 $valuetxt = GETPOST($vartxt, 'alpha');
 
-// One option by list
+// Une option par liste
 $lists = nsdtoolsLists(false);
 $arrayofparameters = array(
 	'NSDTOOLS_LISTS'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_LISTS'),
@@ -84,7 +84,7 @@ include DOL_DOCUMENT_ROOT.'/core/actions_setmoduleoptions.inc.php';
 
 nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue, $varcolor);
 
-// Lists of the complementary modules (folder custom), found on the fly : movable unless disabled here (constant NSDTOOLS_LISTCOLS_OFF_<KEY>)
+// Listes des modules complémentaires (dossier custom), trouvées à la volée : déplaçables sauf désactivation ici (constante NSDTOOLS_LISTCOLS_OFF_<KEY>)
 if (in_array($action, array('customoff', 'customon')) && GETPOST('token', 'alpha') == newToken()) {
 	$customkey = GETPOST('key', 'aZ09');
 	if (preg_match('/^CUSTOM_[A-Z0-9_]+$/', $customkey)) {
@@ -98,7 +98,7 @@ if (in_array($action, array('customoff', 'customon')) && GETPOST('token', 'alpha
 	exit;
 }
 
-// All the lists of a complementary module together
+// Toutes les listes d'un module complémentaire ensemble
 if (in_array($action, array('modoff', 'modon')) && GETPOST('token', 'alpha') == newToken()) {
 	$module = GETPOST('module', 'aZ09');
 	foreach (nsdtoolsCustomLists() as $key => $list) {
@@ -114,7 +114,7 @@ if (in_array($action, array('modoff', 'modon')) && GETPOST('token', 'alpha') == 
 	exit;
 }
 
-// Order of the columns of the user logged : back to the default order for all the lists
+// Ordre des colonnes de l'utilisateur connecté : retour à l'ordre par défaut pour toutes les listes
 if ($action == 'resetmine' && GETPOST('token', 'alpha') == newToken()) {
 	$tab = array();
 	foreach (nsdtoolsLists() as $key => $list) {
@@ -127,23 +127,23 @@ if ($action == 'resetmine' && GETPOST('token', 'alpha') == newToken()) {
 
 
 /*
- * View
+ * Vue
  */
 $form = new Form($db);
 
 $page_name = "NsdtoolsSetup";
 llxHeader('', $langs->trans($page_name));
 
-// Subheader
+// En-tête secondaire
 $linkback = '<a href="'.($backtopage ? $backtopage : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">'.$langs->trans("BackToModuleList").'</a>';
 
 print load_fiche_titre($langs->trans($page_name), $linkback, 'object_nsdtools@nsdtools');
 
-// Configuration header
+// En-tête de configuration
 $head = nsdtoolsAdminPrepareHead();
 print dol_get_fiche_head($head, 'lists', $langs->trans("Settings"), -1, "nsdtools@nsdtools");
 
-// Sub-tabs : lists of Dolibarr (native) and lists of the complementary modules (folder custom)
+// Sous-onglets : listes de Dolibarr (natives) et listes des modules complémentaires (dossier custom)
 print '<style>
 </style>';
 print '<div class="nsinfo-subtabs" role="tablist">';
@@ -155,14 +155,14 @@ print '</div>';
 if ($sub == 'native') {
 	print '<div class="opacitymedium">'.$langs->trans('NsdtoolsListsHelp').'</div><br>';
 
-	// Title of the section : the tab already says it
+	// Titre de la section : l'onglet le dit déjà
 	ob_start();
 	nsinfoSetup($arrayofparameters);
 	print preg_replace('#^\s*<table class="centpercent notopnoleftnoright table-fiche-title.*?</table>\s*#s', '', ob_get_clean(), 1);
 } else {
 	print '<div class="opacitymedium">'.$langs->trans('NsdtoolsListsCustomHelp').'</div><br>';
 
-	// Lists of the complementary modules : found on the fly (folder custom of this installation), grouped by module, one switch by module and one by list
+	// Listes des modules complémentaires : trouvées à la volée (dossier custom de cette installation), regroupées par module, un interrupteur par module et un par liste
 	$bymodule = array();
 	foreach (nsdtoolsCustomLists() as $key => $list) {
 		$bymodule[explode('/', trim($list['file'], '/'))[0]][$key] = $list;
@@ -177,7 +177,7 @@ if ($sub == 'native') {
 		}
 		$allon = ($nbon == count($modlists));
 		$picto = $allon ? img_picto($langs->trans('NsdtoolsModAllOn'), 'switch_on') : ($nbon ? img_picto($langs->trans('NsdtoolsModMixed'), 'switch_on', 'class="opacitymedium"') : img_picto($langs->trans('NsdtoolsModAllOff'), 'switch_off'));
-		// Header of the module : its name, its lists, a switch for all its lists
+		// En-tête du module : son nom, ses listes, un interrupteur pour toutes ses listes
 		print '<tr class="liste_titre"><td>'.nsinfoFaIcon('puzzle-piece', '#8e44ad', 'solid', 'paddingright').'<strong>'.dol_escape_htmltag(nsdtoolsCustomModuleName($module)).'</strong> <span class="opacitymedium small">'.dol_escape_htmltag($module).'</span></td><td>';
 		print '<a href="'.$_SERVER['PHP_SELF'].'?action='.($allon ? 'modoff' : 'modon').'&module='.urlencode($module).'&token='.newToken().'">'.$picto.'</a>';
 		print '</td><td class="opacitymedium small">'.$langs->trans('NsdtoolsListsOfModule', count($modlists)).'</td></tr>';
@@ -194,7 +194,7 @@ if ($sub == 'native') {
 
 print '<div class="tabsAction"><a class="butAction" href="'.$_SERVER['PHP_SELF'].'?sub='.$sub.'&action=resetmine&token='.newToken().'">'.img_picto('', 'refresh', 'class="pictofixedwidth"').$langs->trans('NsdtoolsListsResetMine').'</a></div>';
 
-// Page end
+// Fin de page
 print dol_get_fiche_end();
 
 llxFooter();

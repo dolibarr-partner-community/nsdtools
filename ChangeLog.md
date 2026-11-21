@@ -1,5 +1,19 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.3.12 - 19/11/2026
+- Titres de colonnes des lignes : avec l'entête de fiche épinglé par le module nsdashboard, ils restent visibles sous l'entête sur tous les tableaux, même courts (moins de 8 lignes)
+- Titres de colonnes des lignes toujours visibles : ils se placent sous l'entête de fiche épinglé en haut par le module nsdashboard (variable --nsdtools-pin-h), et une barre d'onglets en colonne verticale ne compte plus dans la hauteur à réserver en haut de la page
+- Listes aux colonnes déplaçables : la ligne des champs de recherche passe au-dessus des titres, comme dans les listes standard de Dolibarr, quand une page l'imprime sous les titres (prix spécifiques d'un client…)
+- Factures fournisseur en brouillon : quand UNE seule ligne est cochée (suppression groupée des lignes activée), une liste d'actions (« Changer le produit ») apparaît au-dessus des lignes ; le produit se choisit dans une fenêtre et seul le champ produit de la ligne change (nouvelle option « Changer le produit d'une ligne »)
+- Listes aux colonnes de largeur fixe : le contenu d'une cellule ne déborde plus sur la colonne suivante (il se termine par « … »)
+- Factures fournisseur en brouillon : quand le module nsaddeinvoicing est actif, nsdtools laisse sa place pour les actions de masse sur les lignes (cases à cocher, suppression groupée, changement de produit)
+- Listes aux colonnes redimensionnables : la liste suit la largeur de la page quand le menu de gauche est réduit ou agrandi (ou la fenêtre redimensionnée) : colonnes réduites ou agrandies en proportion quand la liste remplissait la largeur
+- Listes : la liste de choix d'un filtre de titre n'est plus coupée sur le bord gauche du cadre de la liste
+- Listes aux colonnes redimensionnables : le double clic sur la poignée ramène l'affichage dans la fenêtre sans débordement (colonnes réduites en proportion, texte coupé par « … »), même quand la page est plus large que la fenêtre
+- Listes aux colonnes déplaçables : cinq listes de plus (prix spécifiques par client, entrepôts, mouvements de stock, stocks des produits, charges sociales), activées à l'activation du module comme les autres ; réactiver le module pour créer les constantes
+- Listes : quand la page place ses onglets en colonne à gauche (onglets verticaux du module nsdashboard), la largeur du cadre de la liste ne retire plus cette colonne une seconde fois à droite : le tableau prend toute la largeur de la page
+- Commentaires du code traduits en français
+
 ## 23.3.11 - 19/11/2026
 - Documents avec lignes (propositions, commandes, factures, clients et fournisseurs) : option « Bouton pour masquer la zone des détails du document » (réglages généraux, désactivée par défaut) : un bouton « Masquer le détail » / « Afficher le détail » au-dessus de la zone (conditions, dates, tags… à gauche ; montants et marges à droite) la masque entièrement ou l'affiche de nouveau pour faire remonter les lignes ; sans l'option, pas de bouton ; choix propre à chaque utilisateur (paramètre de l'utilisateur)
 - Documents avec lignes (propositions, commandes, factures, clients et fournisseurs) : trois options pour la liste de choix des produits de la ligne « Ajout nouvelle ligne » (réglages, sous-onglet vertical « Produits » placé sous « Général », désactivées par défaut) : libellé complet des produits (plus coupé après 48 caractères) ; liste élargie (seule la partie dépliée : elle commence à la verticale du bord gauche du champ et va jusqu'à la colonne du bouton « Ajouter » de la ligne ; le champ garde sa taille) ; sélection de plusieurs produits à la fois (une case à cocher devant chaque produit et un bouton « Ajouter la sélection » qui les ajoute tous au document en cours, quantité 1 et prix du produit)

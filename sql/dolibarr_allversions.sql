@@ -1,3 +1,3 @@
 --
--- Script run when an upgrade of Dolibarr is done. Whatever is the Dolibarr version.
+-- Script exécuté lors d'une mise à jour de Dolibarr, quelle que soit la version de Dolibarr.
 --
