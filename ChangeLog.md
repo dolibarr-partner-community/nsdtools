@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 23.3.14 - 22/11/2026
+- README : durée de garantie indiquée (180 jours), reprise par la fiche publiée
+
 ## 23.3.13 - 21/11/2026
 - Application installable (module nspwadolibarr) : dans l'application, les fonctions du module sont coupées (boutons et lignes ajoutés aux fiches, pied de page, script et feuille de style) sans désactiver le module, qui reste actif dans le navigateur normal (`nsinfoIsPwaApp()` du framework NSINFO 24.0.2)
 - Listes aux colonnes redimensionnables : nouvelle option « Ne pas ajuster les listes à la largeur de la page centrale » (NSDTOOLS_LISTCOLS_NOFIT, désactivée par défaut) : les colonnes gardent la largeur de leur contenu au lieu d'être agrandies ou réduites pour tenir sur la page, la liste peut défiler horizontalement. Chaque utilisateur peut changer ce choix pour chaque liste avec un picto Font Awesome 7 placé à côté du bouton de remise en place des colonnes (choix enregistré pour lui, largeurs remises à zéro)
