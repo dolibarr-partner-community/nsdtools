@@ -119,6 +119,8 @@ class modNsdtools extends DolibarrModules
 		$this->const[] = array('NSDTOOLS_LISTCOLS_AUTOFIT', 'chaine', '1', 'Lists : double click on the right edge of a title fits all the columns to their content (titles excluded), widths saved by user', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_LISTCOLS_PIN', 'chaine', '1', 'Lists : columns fixed on the left by the users (pin icon under the handle of the titles), saved by user', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_LISTCOLS_HIDE', 'chaine', '1', 'Lists : eye icon under the handle of the titles, hides the column (as unchecking it in the selector of the fields), saved by user', 0, 'current', 0);
+		$this->const[] = array('NSDTOOLS_LISTCOLS_PHONE', 'chaine', '0', 'Lists : phone mode (screen narrower than 768 px) : lists not fitted to the width of the page and no pinned columns, by default for all users (each user can change it with the picto at the end of the title of the lists)', 0, 'current', 0);
+		$this->const[] = array('NSDTOOLS_LISTCOLS_NOFIT', 'chaine', '0', 'Lists : the lists are not fitted to the width of the central page by default (each user can change it for each list)', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_LISTSELECT_SEARCH', 'chaine', '1', 'Lists : a choice in a select of the row of filters starts the search at once', 0, 'current', 0);
 		// Une option par liste : colonnes déplacées par les utilisateurs (ordre enregistré par l'utilisateur), activée à l'activation
 		dol_include_once('/nsdtools/lib/nsdtools.lib.php');

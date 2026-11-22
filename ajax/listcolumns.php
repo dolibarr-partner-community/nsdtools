@@ -61,9 +61,31 @@ if (strpos($key, 'CUSTOM_') === 0) {
 	$lists = nsdtoolsLists(false);
 	$allowed = isset($lists[$key]) && getDolGlobalInt('NSDTOOLS_LISTCOLS_'.$key);
 }
-if (empty($user->id) || !$allowed) {
+// Jeton vérifié ici aussi : main.inc.php ne le contrôle que si MAIN_SECURITY_CSRF_WITH_TOKEN est active
+$tokenok = (GETPOST('token', 'alpha') !== '' && GETPOST('token', 'alpha') === currentToken());
+if (empty($user->id) || !$allowed || !$tokenok) {
 	http_response_code(403);
 	print json_encode(array('ok' => 0));
+	exit;
+}
+
+// Mode téléphone des listes (picto au bout du titre de la liste) : « 1 » activé, « 2 » désactivé, pour toutes les listes de l'utilisateur
+if (GETPOSTISSET('phone')) {
+	$res = dol_set_user_param($db, $conf, $user, array('NSDTOOLS_COLPHONE' => (GETPOSTINT('phone') == 1 ? '1' : '2')));
+	print json_encode(array('ok' => ($res > 0 ? 1 : 0)));
+	$db->close();
+	exit;
+}
+
+// Ajustement de la liste à la largeur de la page centrale (picto de la liste) : « 1 » = non ajustée, « 2 » = ajustée (une valeur « 0 » serait effacée
+// par dol_set_user_param et l'option par défaut reprendrait la main) ; largeurs remises à zéro en même temps
+if (GETPOSTISSET('nofit')) {
+	$res = dol_set_user_param($db, $conf, $user, array('NSDTOOLS_COLNF_'.$key => (GETPOSTINT('nofit') ? '1' : '2')));
+	if ($res > 0 && GETPOSTISSET('widths')) {
+		$res = dol_set_user_param($db, $conf, $user, array('NSDTOOLS_COLW_'.$key => ''));
+	}
+	print json_encode(array('ok' => ($res > 0 ? 1 : 0)));
+	$db->close();
 	exit;
 }
 

@@ -99,6 +99,20 @@ class ActionsNsdtools extends CommonHookActions
 	public static $blockedactions = array('validate', 'confirm_validate', 'valid', 'confirm_valid', 'clone', 'confirm_clone', 'delete', 'confirm_delete', 'ask_deleteinvoice', 'confirm_deleteinvoice');
 
 
+
+	/**
+	 * Page affichée dans l'application installable du module nspwadolibarr (fonction nsinfoIsPwaApp() du framework NSINFO)
+	 *
+	 * @return bool
+	 */
+	private function nsinfoPwaApp()
+	{
+		if (!function_exists('nsinfoIsPwaApp')) {
+			dol_include_once('/nsinfo/lib/nsinfo.lib.php');
+		}
+
+		return function_exists('nsinfoIsPwaApp') && nsinfoIsPwaApp();
+	}
 	/**
 	 * Constructeur
 	 *
@@ -1077,6 +1091,10 @@ class ActionsNsdtools extends CommonHookActions
 	 */
 	public function formAddObjectLine($parameters, &$object, &$action, $hookmanager)
 	{
+		// Application installable (nspwadolibarr) : fonctions de bureau coupées, le module reste actif dans le navigateur normal
+		if ($this->nsinfoPwaApp()) {
+			return 0;
+		}
 		$obj = $this->getManagedObject($parameters, $object);
 		if (!$obj || !$this->isDescHidden($obj, $object)) {
 			return 0;
@@ -1097,6 +1115,10 @@ class ActionsNsdtools extends CommonHookActions
 	 */
 	public function addMoreActionsButtons($parameters, &$object, &$action, $hookmanager)
 	{
+		// Application installable (nspwadolibarr) : fonctions de bureau coupées, le module reste actif dans le navigateur normal
+		if ($this->nsinfoPwaApp()) {
+			return 0;
+		}
 		global $langs;
 
 		$obj = $this->getManagedObject($parameters, $object);
@@ -1355,6 +1377,10 @@ $(document).ready(function() {
 	 */
 	public function printCommonFooter($parameters, &$object, &$action, $hookmanager)
 	{
+		// Application installable (nspwadolibarr) : fonctions de bureau coupées, le module reste actif dans le navigateur normal
+		if ($this->nsinfoPwaApp()) {
+			return 0;
+		}
 		// Pages avec le formulaire standard pour joindre un fichier : zone de dépôt de fichiers en haut de la zone des documents
 		print $this->dropzoneScript();
 
@@ -1730,16 +1756,36 @@ JS;
 		$saved = json_decode((string) ($user->conf->{'NSDTOOLS_COLS_'.$key} ?? ''), true);
 		$savedw = json_decode((string) ($user->conf->{'NSDTOOLS_COLW_'.$key} ?? ''), true);
 		$savedpin = json_decode((string) ($user->conf->{'NSDTOOLS_COLF_'.$key} ?? ''), true);
+		// Ajustement à la largeur de la page centrale : choix de l'utilisateur pour cette liste (picto de la liste), sinon option NSDTOOLS_LISTCOLS_NOFIT
+		$savednofit = (string) ($user->conf->{'NSDTOOLS_COLNF_'.$key} ?? '');
+		$nofit = ($savednofit === '1' || ($savednofit !== '2' && getDolGlobalInt('NSDTOOLS_LISTCOLS_NOFIT'))) ? 1 : 0;	// « 1 » non ajustée, « 2 » ajustée (« 0 » serait effacé par Dolibarr)
+		// Mode téléphone des listes : choix de l'utilisateur pour toutes ses listes (picto au bout du titre de la liste, « 1 » activé, « 2 » désactivé), sinon option NSDTOOLS_LISTCOLS_PHONE
+		$savedphone = (string) ($user->conf->NSDTOOLS_COLPHONE ?? '');
+		$phone = ($savedphone === '1' || ($savedphone !== '2' && getDolGlobalInt('NSDTOOLS_LISTCOLS_PHONE'))) ? 1 : 0;
+		$phoneicon = function_exists('nsinfoFaIcon') ? nsinfoFaIcon('mobile-screen-button') : '<span class="fa fa-mobile-alt"></span>';
 		// Poignée des titres : picto grip-vertical de Font Awesome 7 (socle NSINFO), sinon les six petits carrés du CSS
 		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
 		$grip = function_exists('nsinfoFaIcon') ? nsinfoFaIcon('grip-vertical') : '';
-		$cfg = array('grip' => $grip, 'key' => $key, 'order' => is_array($saved) ? $saved : array(), 'selleft' => getDolGlobalInt('NSDTOOLS_LISTCOLS_SELLEFT') ? 1 : 0, 'autofit' => (getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') && getDolGlobalInt('NSDTOOLS_LISTCOLS_AUTOFIT')) ? 1 : 0, 'pin' => getDolGlobalInt('NSDTOOLS_LISTCOLS_PIN') ? 1 : 0, 'pinned' => is_array($savedpin) ? array_values($savedpin) : array(), 'hide' => getDolGlobalInt('NSDTOOLS_LISTCOLS_HIDE', 1) ? 1 : 0, 'hidetitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnHide')), 'pintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnPin')), 'unpintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnUnpin')), 'resize' => getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') ? 1 : 0, 'widths' => (is_array($savedw) && $savedw) ? $savedw : new stdClass(), 'resizetitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnResize')), 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnGrip')), 'reset' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnReset')));
+		// Picto du choix « ajuster à la largeur de la page » (Font Awesome 7 du socle NSINFO, sinon Font Awesome de Dolibarr)
+		$fiticon = function_exists('nsinfoFaIcon') ? nsinfoFaIcon('arrows-left-right-to-line') : '<span class="fa fa-arrows-alt-h"></span>';
+		$cfg = array('grip' => $grip, 'key' => $key, 'order' => is_array($saved) ? $saved : array(), 'selleft' => getDolGlobalInt('NSDTOOLS_LISTCOLS_SELLEFT') ? 1 : 0, 'autofit' => (getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') && getDolGlobalInt('NSDTOOLS_LISTCOLS_AUTOFIT')) ? 1 : 0, 'pin' => getDolGlobalInt('NSDTOOLS_LISTCOLS_PIN') ? 1 : 0, 'pinned' => is_array($savedpin) ? array_values($savedpin) : array(), 'hide' => getDolGlobalInt('NSDTOOLS_LISTCOLS_HIDE', 1) ? 1 : 0, 'hidetitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnHide')), 'pintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnPin')), 'unpintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnUnpin')), 'resize' => getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') ? 1 : 0, 'widths' => (is_array($savedw) && $savedw) ? $savedw : new stdClass(), 'resizetitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnResize')), 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnGrip')), 'reset' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnReset')), 'nofit' => $nofit, 'nofitsaved' => $savednofit, 'fiticon' => $fiticon, 'fittitleon' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnFitOn')), 'fittitleoff' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnFitOff')), 'phone' => $phone, 'phoneicon' => $phoneicon, 'phonetitle' => dol_escape_htmltag($langs->transnoentities($phone ? 'NsdtoolsColumnPhoneOn' : 'NsdtoolsColumnPhoneOff')));
 
 		return '<style>
 .nsdtools-colgrip { display: inline-grid; grid-template-columns: repeat(2, 4px); gap: 2px; margin-right: 6px; padding: 3px 2px; vertical-align: middle; cursor: grab; touch-action: none; opacity: 0.55; }
 .nsdtools-colgrip:not(.nsdtools-colgrip-fa) i { display: block; width: 4px; height: 4px; border-radius: 1px; background: #1f3a6b; }
 .nsdtools-colgrip.nsdtools-colgrip-fa { display: inline-block; margin-right: 6px; padding: 2px; font-size: 14px; line-height: 1; color: #1f3a6b; }
 .nsdtools-colgrip:hover { opacity: 1; }
+.nsdtools-colbtns { display: inline-flex; align-items: center; gap: 0; white-space: nowrap; vertical-align: middle; }	/* picto calé dans la colonne de la croix et de la case à cocher */
+.nsdtools-colbtns > a { display: inline-flex; align-items: center; line-height: 1; }
+.nsdtools-colfit { color: #1f3a6b; opacity: 0.45; font-size: 13px; margin-right: 4px; }
+.nsdtools-colfit.nsdtools-colfit-on { color: #3879B2; opacity: 1; }
+.nsdtools-colfit:not(.nsdtools-colfit-on) { position: relative; }
+.nsdtools-colfit:not(.nsdtools-colfit-on)::after { content: ""; position: absolute; left: -1px; right: -1px; top: 50%; height: 2px; margin-top: -1px; background: currentColor; transform: rotate(-35deg); pointer-events: none; }	/* barré : liste non ajustée à la largeur de la page */
+.nsdtools-colfit:hover { opacity: 1; }
+.nsdtools-colphone { display: inline-block; margin-left: 8px; font-size: 0.85em; color: #1f3a6b; opacity: 0.45; position: relative; vertical-align: middle; }
+.nsdtools-colphone.nsdtools-colphone-on { color: #3879B2; opacity: 1; }
+.nsdtools-colphone:hover { opacity: 1; }
+.nsdtools-colphone:not(.nsdtools-colphone-on)::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; margin-top: -1px; background: currentColor; transform: rotate(-35deg); pointer-events: none; }	/* barré : mode téléphone désactivé */
 .nsdtools-colctl { display: inline-flex; flex-direction: column; align-items: center; margin-right: 6px; vertical-align: middle; }
 .nsdtools-colctl .nsdtools-colgrip { margin-right: 0; }
 .nsdtools-colpin { display: block; line-height: 1; margin-top: 2px; font-size: 11px; color: #1f3a6b; opacity: 0.45; cursor: pointer; transform: rotate(45deg); }
@@ -1781,6 +1827,15 @@ div[class*=div-table-responsive]:has(.select2-container--open), div[class*=div-t
 <script>
 jQuery(function() {
 	var cfg = '.json_encode($cfg).';
+	/* Mode téléphone des listes (écran de moins de 768 px) : liste jamais ajustée à la largeur de la page (picto ⟷ masqué), pas d’épinglage des colonnes, et rien n’est
+	   enregistré (largeurs, ajustement) : de retour sur un écran d’ordinateur, la liste retrouve son état d’avant */
+	var narrow = !!(window.matchMedia && window.matchMedia("(max-width: 767px)").matches);	/* écran de téléphone */
+	cfg.phonemode = !!(cfg.phone && narrow);
+	if (cfg.phonemode) {
+		cfg.nofit = 1;
+		cfg.pin = 0;
+		cfg.pinned = [];
+	}
 	var table = null, best = 0;
 	/* Row of the titles of the columns : the first row "liste_titre" without field of search (in the lists of some modules the row of the filters is a row "liste_titre" too, before the titles ; the column of actions is ignored, its menu of the fields has a search field) */
 	function titleRow(t) {
@@ -2009,7 +2064,10 @@ jQuery(function() {
 			var wrap = table.closest("div[class*=div-table-responsive]"), w = table[0].getBoundingClientRect().width;
 			/* A table inside a block that scrolls (own frame) : the band does not go beyond that block, else its fixed width widens the page and a second horizontal scrollbar appears under the left menu */
 			if (wrap.length && (/auto|scroll/.test(window.getComputedStyle(wrap[0]).overflowX) || wrap.hasClass("nsdtools-noscrollx"))) { w = Math.min(w, wrap[0].clientWidth); }	/* clientWidth : without the vertical scrollbar of the frame */
-			band.css({boxSizing: "border-box", width: w + "px", maxWidth: "100%"});
+			/* Liste non ajustée à la largeur de la page centrale : le bandeau suit la liste au-delà de la page (sinon il s’arrête au bord de la page) */
+			band.css({boxSizing: "border-box", width: w + "px"});
+			/* Liste plus large que la page, sans cadre qui défile : le bandeau suit la liste au-delà de la page (« important » : l’option NSDTOOLS_LISTBOX le plafonne à la largeur du cadre) */
+			if (wrap.length && !/auto|scroll/.test(window.getComputedStyle(wrap[0]).overflowX)) { band[0].style.setProperty("max-width", "none", "important"); } else { band[0].style.setProperty("max-width", "100%"); }
 		}
 	}
 	/* The height of the row of filters changes with the widths (fields that wrap or not) : the offset of the sticky titles is measured again (js/nsdtools.js.php listens to the resize of the window) */
@@ -2029,6 +2087,7 @@ jQuery(function() {
 		var sigs = signatures(), out = {};
 		titles().each(function(i) { if (!fixed(this)) { out[sigs[i]] = Math.round(this.getBoundingClientRect().width); } });
 		widths = out;
+		if (cfg.phonemode) { return; }	/* mode téléphone : largeurs non enregistrées, celles de l’ordinateur sont gardées */
 		jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, widths: JSON.stringify(out)});
 	}
 
@@ -2053,12 +2112,36 @@ jQuery(function() {
 	}
 	applySticky();
 	updateScrolled();
+	syncBand();	/* liste plus large que la page sans largeurs enregistrées : le bandeau la suit aussi */
 	jQuery(window).on("resize.nsdtoolspin load.nsdtoolspin", applySticky);
+	jQuery(window).on("resize.nsdtoolsband load.nsdtoolsband", syncBand);
 
 	/* Button to put the columns back in the order of Dolibarr (in the column of actions of the titles, else above the list) : the order saved is deleted, the list is displayed again */
 	var reset = jQuery("<a href=\"#\" class=\"nsdtools-colreset\" title=\"" + cfg.reset + "\"><span class=\"fa fa-undo\"></span></a>");
 	var actions = titles().filter(function() { return fixed(this); }).first();
 	if (actions.length) { actions.prepend(reset); } else { table.before(jQuery("<div class=\"right\"></div>").append(reset)); }
+	/* Picto au bout du titre de la liste (après le nombre) : mode téléphone des listes de l’utilisateur, pour toutes ses listes ; seulement sur un écran de téléphone */
+	var ptitle = jQuery("table.table-fiche-title .titre").first();
+	if (narrow && ptitle.length && !jQuery(".nsdtools-colphone").length) {
+		var ph = jQuery("<a href=\"#\" class=\"nsdtools-colphone" + (cfg.phone ? " nsdtools-colphone-on" : "") + "\" title=\"" + cfg.phonetitle + "\"></a>").append(cfg.phoneicon);
+		/* juste après le nombre de lignes de la liste (avant les badges ajoutés par d’autres modules, « Export »…) */
+		var pcount = ptitle.children(".totalnboflines").first();
+		if (pcount.length) { pcount.after(ph); } else { ptitle.append(ph); }
+		ph.on("click", function(ev) {
+			ev.preventDefault();
+			jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, phone: cfg.phone ? "2" : "1"}).always(function() { window.location.reload(); });
+		});
+	}
+	/* Picto à côté de la remise en place : ajuster ou non la liste à la largeur de la page centrale, choix enregistré pour l’utilisateur et cette liste */
+	if (cfg.resize && !cfg.phonemode) {
+		var fit = jQuery("<a href=\"#\" class=\"nsdtools-colfit" + (cfg.nofit ? "" : " nsdtools-colfit-on") + "\" title=\"" + (cfg.nofit ? cfg.fittitleoff : cfg.fittitleon) + "\"></a>").append(cfg.fiticon);
+		/* ↺ et ce picto sur une même ligne, au-dessus du sélecteur de champs */
+		reset.wrap("<span class=\"nsdtools-colbtns\"></span>").after(fit);
+		fit.on("click", function(ev) {
+			ev.preventDefault();
+			jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, nofit: cfg.nofit ? "0" : "1", widths: "{}"}).always(function() { window.location.reload(); });
+		});
+	}
 	reset.on("click", function(ev) {
 		ev.preventDefault();
 		jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, order: "[]", widths: "{}", pinned: "[]"}).always(function() { window.location.reload(); });
@@ -2136,6 +2219,7 @@ jQuery(function() {
 		var holder = table.closest("div[class*=div-table-responsive]"), avail = holder.length ? Math.floor(holder[0].clientWidth) - 2 : 0, free = 0, last = -1;
 		/* The block around the list can itself be wider than the window (the page grows with the list) : the width available is also limited by the window, from the left edge of the list */
 		if (holder.length) { avail = Math.min(avail, availWidth()); }
+		if (cfg.nofit) { avail = 0; }	/* liste non ajustée à la largeur de la page centrale : chaque colonne garde la largeur de son contenu, la liste peut déborder (défilement horizontal) */
 		titles().each(function(i) { if (!fixed(this)) { free += ws[i]; last = i; } });
 		if (avail > total && free > 0) {
 			var extra = avail - total, given = 0;
@@ -2177,6 +2261,7 @@ jQuery(function() {
 		if (!frozen) { return; }
 		var avail = availWidth(), cur = Math.round(table[0].getBoundingClientRect().width);
 		if (avail <= 0) { return; }
+		if (cfg.nofit) { return; }	/* liste non ajustée à la largeur de la page centrale : les largeurs choisies restent telles quelles */
 		var wasFitted = lastAvail > 0 && cur >= lastAvail - 8;
 		lastAvail = avail;
 		if (Math.abs(avail - cur) < 4 || (cur < avail && !wasFitted)) { return; }
@@ -2200,6 +2285,26 @@ jQuery(function() {
 	if (cfg.autofit) {
 		table.on("dblclick", ".nsdtools-colresize", function(ev) { ev.stopPropagation(); ev.preventDefault(); autoFit(); });
 	}
+	/* Colonne masquée par l’œil (page rechargée) : avec des largeurs enregistrées, la liste ne tient plus sur la largeur de la page (vide à droite ou débordement) :
+	   les colonnes sont ajustées automatiquement, comme par un double clic sur la poignée d’un titre */
+	var refit = false;
+	try { refit = window.sessionStorage.getItem("nsdtools_refit_" + cfg.key) === "1"; window.sessionStorage.removeItem("nsdtools_refit_" + cfg.key); } catch (e) {}
+	var scrollpos = null;
+	try { scrollpos = JSON.parse(window.sessionStorage.getItem("nsdtools_scroll_" + cfg.key) || "null"); window.sessionStorage.removeItem("nsdtools_scroll_" + cfg.key); } catch (e) {}
+	if ((refit && cfg.resize && Object.keys(widths).length) || scrollpos) {
+		window.setTimeout(function() {
+			if (refit && cfg.resize && Object.keys(widths).length) {
+				var avail = availWidth(), cur = Math.round(table[0].getBoundingClientRect().width);
+				if (avail > 0 && Math.abs(avail - cur) > 8) { autoFit(); }
+			}
+			/* Retour à la position d’avant le rechargement (page et cadre de la liste) */
+			if (scrollpos) {
+				var wb = table.closest("div[class*=div-table-responsive]")[0];
+				if (wb) { wb.scrollLeft = scrollpos.lx || 0; wb.scrollTop = scrollpos.ly || 0; }
+				window.scrollTo(scrollpos.x || 0, scrollpos.y || 0);
+			}
+		}, 300);
+	}
 	/* Eye (option NSDTOOLS_LISTCOLS_HIDE) : the column disappears as when its box is unchecked in the selector of the fields of the list (the standard picker of Dolibarr :
 	   same box, same saving by user), the page is then submitted. The box is found by the field of the sort of the title, else by its text. */
 	function fieldBox(cell) {
@@ -2221,6 +2326,13 @@ jQuery(function() {
 		if (!box) { jQuery(this).hide(); return; }
 		if (box.checked) { jQuery(box).trigger("click"); }
 		var form = jQuery(box).closest("form")[0] || table.closest("form")[0];
+		/* Après le rechargement : colonnes ajustées automatiquement si la liste ne tient plus sur la largeur de la page (voir plus haut) */
+		/* Position dans la page et dans la liste (cadre qui défile) gardée pour le rechargement */
+		var wrapbox = table.closest("div[class*=div-table-responsive]")[0];
+		try {
+			window.sessionStorage.setItem("nsdtools_refit_" + cfg.key, "1");
+			window.sessionStorage.setItem("nsdtools_scroll_" + cfg.key, JSON.stringify({x: window.scrollX, y: window.scrollY, lx: wrapbox ? wrapbox.scrollLeft : 0, ly: wrapbox ? wrapbox.scrollTop : 0}));
+		} catch (e) {}
 		if (form) { form.submit(); }
 	});
 	table.on("pointerdown", ".nsdtools-colpin", function(ev) { ev.preventDefault(); ev.stopPropagation(); });

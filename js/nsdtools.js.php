@@ -90,6 +90,13 @@ if (!getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && !getDolGlobalInt('NSDTOOLS_
    hauteur réelle de ce bloc transmise au CSS (--nsdtools-tabs-h), pour que les titres de colonnes des lignes passent dessous.
    Fil d'Ariane du module Breadcrumb maintenu en haut lui aussi, au-dessus des onglets (option NSDTOOLS_STICKYBREADCRUMB, hauteur dans --nsdtools-bc-h). */
 (function () {
+	/* Application installable (nspwadolibarr, témoin nspwa_app) : fonctions de bureau coupées et feuille de style du module désactivée,
+	   le module reste actif dans le navigateur normal */
+	if (<?php echo isModEnabled('nspwadolibarr') ? 'true' : 'false'; ?> && (/(?:^|;\s*)nspwa_app=1(?:;|$)/.test(document.cookie) || /[?&]nspwa=1(?:&|$)/.test(window.location.search))) {	/* seulement si le module nspwadolibarr est actif */
+		var off = function () { var l = document.querySelectorAll('link[href*="/nsdtools/css/"]'); for (var i = 0; i < l.length; i++) { l[i].disabled = true; } };
+		off(); document.addEventListener('DOMContentLoaded', off);
+		return;
+	}
 	var stickytabs = <?php echo getDolGlobalInt('NSDTOOLS_STICKYTABS') ? 'true' : 'false'; ?>;
 	var stickybc = <?php echo (getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && isModEnabled('breadcrumb')) ? 'true' : 'false'; ?>;
 	/* Pages où les onglets doivent rester libres : ModuleBuilder (modulebuilder/index.php a ses propres blocs d'onglets) */
