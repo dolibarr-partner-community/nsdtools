@@ -35,6 +35,7 @@ function nsdtoolsLists($withcustom = true)
 	$lists = array(
 		'PROPAL' => array('file' => '/comm/propal/list.php', 'label' => 'NSDTOOLS_LISTCOLS_PROPAL', 'picto' => 'propal'),
 		'ORDER' => array('file' => '/commande/list.php', 'label' => 'NSDTOOLS_LISTCOLS_ORDER', 'picto' => 'order'),
+		'ORDER_LINES' => array('file' => '/commande/list_det.php', 'label' => 'NSDTOOLS_LISTCOLS_ORDER_LINES', 'picto' => 'order'),
 		'SHIPPING' => array('file' => '/expedition/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SHIPPING', 'picto' => 'dolly'),
 		'INVOICE' => array('file' => '/compta/facture/list.php', 'label' => 'NSDTOOLS_LISTCOLS_INVOICE', 'picto' => 'bill'),
 		'SUPPLIER_PROPOSAL' => array('file' => '/supplier_proposal/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SUPPLIER_PROPOSAL', 'picto' => 'supplier_proposal'),
@@ -50,6 +51,8 @@ function nsdtoolsLists($withcustom = true)
 		'CONTACT' => array('file' => '/contact/list.php', 'label' => 'NSDTOOLS_LISTCOLS_CONTACT', 'picto' => 'contact'),
 		'PROJECT' => array('file' => '/projet/list.php', 'label' => 'NSDTOOLS_LISTCOLS_PROJECT', 'picto' => 'project'),
 		'TASK' => array('file' => '/projet/tasks/list.php', 'label' => 'NSDTOOLS_LISTCOLS_TASK', 'picto' => 'projecttask'),
+		'PROJECT_TASKS' => array('file' => '/projet/tasks.php', 'label' => 'NSDTOOLS_LISTCOLS_PROJECT_TASKS', 'picto' => 'projecttask'),
+		'TIMESPENT' => array('file' => '/projet/tasks/time.php', 'label' => 'NSDTOOLS_LISTCOLS_TIMESPENT', 'picto' => 'clock'),
 		'EVENT' => array('file' => '/comm/action/list.php', 'label' => 'NSDTOOLS_LISTCOLS_EVENT', 'picto' => 'action'),
 		'TICKET' => array('file' => '/ticket/list.php', 'label' => 'NSDTOOLS_LISTCOLS_TICKET', 'picto' => 'ticket'),
 		'USER' => array('file' => '/user/list.php', 'label' => 'NSDTOOLS_LISTCOLS_USER', 'picto' => 'user'),
@@ -71,6 +74,13 @@ function nsdtoolsLists($withcustom = true)
 		'STOCK' => array('file' => '/product/stock/list.php', 'label' => 'NSDTOOLS_LISTCOLS_STOCK', 'picto' => 'stock'),
 		'STOCK_MOVEMENT' => array('file' => '/product/stock/movement_list.php', 'label' => 'NSDTOOLS_LISTCOLS_STOCK_MOVEMENT', 'picto' => 'movement'),
 		'STOCK_REASSORT' => array('file' => '/product/reassort.php', 'label' => 'NSDTOOLS_LISTCOLS_STOCK_REASSORT', 'picto' => 'stock'),
+		'INVENTORY' => array('file' => '/product/inventory/list.php', 'label' => 'NSDTOOLS_LISTCOLS_INVENTORY', 'picto' => 'inventory'),
+		'SOCIAL_CHARGE_PAYMENT' => array('file' => '/compta/sociales/payments.php', 'label' => 'NSDTOOLS_LISTCOLS_SOCIAL_CHARGE_PAYMENT', 'picto' => 'payment'),
+		'VAT' => array('file' => '/compta/tva/list.php', 'label' => 'NSDTOOLS_LISTCOLS_VAT', 'picto' => 'bill'),
+		'VARIOUS_PAYMENT' => array('file' => '/compta/bank/various_payment/list.php', 'label' => 'NSDTOOLS_LISTCOLS_VARIOUS_PAYMENT', 'picto' => 'payment'),
+		'CHEQUE_RECEIPT' => array('file' => '/compta/paiement/cheque/list.php', 'label' => 'NSDTOOLS_LISTCOLS_CHEQUE_RECEIPT', 'picto' => 'payment'),
+		'EXPENSEREPORT_PAYMENT' => array('file' => '/expensereport/payment/list.php', 'label' => 'NSDTOOLS_LISTCOLS_EXPENSEREPORT_PAYMENT', 'picto' => 'payment'),
+		'KNOWLEDGE_RECORD' => array('file' => '/knowledgemanagement/knowledgerecord_list.php', 'label' => 'NSDTOOLS_LISTCOLS_KNOWLEDGE_RECORD', 'picto' => 'knowledgemanagement'),
 		'SOCIAL_CHARGE' => array('file' => '/compta/sociales/list.php', 'label' => 'NSDTOOLS_LISTCOLS_SOCIAL_CHARGE', 'picto' => 'bill'),
 	);
 	foreach ($lists as $key => $list) {
@@ -110,8 +120,23 @@ function nsdtoolsCustomListEnabled($key)
 }
 
 /**
+ * Un onglet d'un module complémentaire est-il une liste standard de Dolibarr : barre de liste (print_barre_liste) et titres de colonnes
+ * (getTitleFieldOfList ou print_liste_field_titre) dans le même fichier
+ *
+ * @param	string	$file	Chemin complet du fichier
+ * @return	bool
+ */
+function nsdtoolsIsCustomListTab($file)
+{
+	$content = (string) @file_get_contents($file);
+
+	return strpos($content, 'print_barre_liste') !== false && preg_match('/getTitleFieldOfList|print_liste_field_titre/', $content);
+}
+
+/**
  * Listes des modules complémentaires (dossier custom) : pages list.php, xxx_list.php ou xxx_listall.php à la racine du module
- * ou dans core/<element>/, qui affichent un tableau de titres Dolibarr (liste_titre) ; le parcours est fait une fois par requête
+ * ou dans core/<element>/, qui affichent un tableau de titres Dolibarr (liste_titre) ; aussi les onglets qui sont des listes standard de
+ * Dolibarr (pages tab*.php, core/tab/*.php : barre de liste et titres de colonnes, voir nsdtoolsIsCustomListTab()) ; le parcours est fait une fois par requête
  *
  * @return array<string,array{file:string,label:string,picto:string,custom:int}>	Listes par clé
  */
@@ -125,9 +150,18 @@ function nsdtoolsCustomLists()
 	$found = array();
 	$root = DOL_DOCUMENT_ROOT.'/custom';
 	$files = array_merge((array) glob($root.'/*/*list*.php'), (array) glob($root.'/*/core/*/*list*.php'));
+	$tabs = array_merge((array) glob($root.'/*/*tab*.php'), (array) glob($root.'/*/tab/*.php'), (array) glob($root.'/*/tabs/*.php'), (array) glob($root.'/*/core/*/*tab*.php'), (array) glob($root.'/*/core/tab/*.php'), (array) glob($root.'/*/core/tabs/*.php'));
+	$files = array_unique(array_merge($files, $tabs));
 	sort($files);
 	foreach ($files as $file) {
 		$rel = substr($file, strlen($root));
+		// Onglet qui est une liste standard (ex. « Suivi des modules » d'un tiers) : même traitement que les pages de liste
+		if (in_array($file, $tabs, true) && !preg_match('/(^|_|\/|[a-z])list(all|mod|copie|modcopie|fiche|om)?\.php$/i', $rel)) {
+			if (!preg_match('#/(modules|boxes|triggers|class|lib|langs|sql|admin)/#', $rel) && nsdtoolsIsCustomListTab($file)) {
+				$found[nsdtoolsCustomListKey($rel)] = array('file' => $rel, 'label' => 'NSDTOOLS_LISTCOLS_'.nsdtoolsCustomListKey($rel), 'picto' => 'generic', 'custom' => 1);
+			}
+			continue;
+		}
 		if (!preg_match('/(^|_|\/|[a-z])list(all|mod|copie|modcopie|fiche|om)?\.php$/i', $rel) || preg_match('#/(modules|boxes|triggers)/#', $rel) || strpos(basename($rel), 'class') !== false) {
 			continue;
 		}

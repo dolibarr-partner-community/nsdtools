@@ -1155,7 +1155,7 @@ class ActionsNsdtools extends CommonHookActions
 				print '<script>
 $(document).ready(function() {
 	if (window.nsdtoolsLinesDone) {
-		return;		// Already done (hook called twice)
+		return;		// Déjà fait (hook appelé deux fois)
 	}
 	window.nsdtoolsLinesDone = true;
 	var nsdtoolsinputs = '.json_encode($inputs).';
@@ -1173,8 +1173,8 @@ $(document).ready(function() {
 			}
 		});
 	});
-	// Only the modified fields are posted (the others are disabled), so that a document with many lines does not exceed
-	// max_input_vars of PHP (fields beyond the limit, then the token, would be lost)
+	// Seuls les champs modifiés sont envoyés (les autres sont désactivés), pour qu’un document avec beaucoup de lignes ne dépasse pas
+	// max_input_vars de PHP (les champs au-delà de la limite, puis le jeton, seraient perdus)
 	var nsdtoolsmaxvars = '.((int) ini_get('max_input_vars') > 0 ? (int) ini_get('max_input_vars') : 1000).';
 	var nsdtoolstoomany = '.json_encode($langs->transnoentitiesnoconv('NsdtoolsErrorTooManyFields')).';
 	var nsdtoolsSubmitLines = function() {
@@ -1191,7 +1191,7 @@ $(document).ready(function() {
 			}
 			$(this).prop("disabled", !changed);
 		});
-		// Beyond the limit of the server, the last fields would be lost without error : nothing saved, save in several times
+		// Au-delà de la limite du serveur, les derniers champs seraient perdus sans erreur : rien n’est enregistré, enregistrer en plusieurs fois
 		var nb = $(".nsdtools-input:enabled").length;
 		if (nb + 2 > nsdtoolsmaxvars) {
 			$(".nsdtools-input").prop("disabled", false);
@@ -1201,7 +1201,7 @@ $(document).ready(function() {
 		$("#nsdtools_linesform").submit();
 	};
 	$(window).on("pageshow", function() {
-		$(".nsdtools-input").prop("disabled", false);		// Back in the history of the browser : fields usable again
+		$(".nsdtools-input").prop("disabled", false);		// Retour dans l’historique du navigateur : champs de nouveau utilisables
 	});
 	$("#nsdtools_savelines_btn").on("click", function(e) {
 		e.preventDefault();
@@ -1230,7 +1230,7 @@ $(document).ready(function() {
 $(document).ready(function() {
 	var table = $("#tablelines");
 	if (!table.length || table.data("nsdtoolsdelinit")) {
-		return;		// No table of lines, or already done (hook called twice)
+		return;		// Pas de tableau de lignes, ou déjà fait (hook appelé deux fois)
 	}
 	table.data("nsdtoolsdelinit", 1);
 	var headhtml = '.json_encode($headhtml).';
@@ -1238,8 +1238,8 @@ $(document).ready(function() {
 	var nonemsg = '.json_encode($langs->transnoentitiesnoconv('NsdtoolsNoLineSelected')).';
 	var hasnum = table.find("tr.liste_titre:first .linecolnum").length > 0;
 	var num = 0;
-	// Each cell : checkbox, then a part of fixed width (bin in the header, number of the line in the lines), so that the
-	// checkboxes are aligned and the numbers are under the bin
+	// Chaque cellule : case à cocher, puis une partie de largeur fixe (corbeille dans l’en-tête, numéro de la ligne dans les lignes), pour que les
+	// cases soient alignées et les numéros sous la corbeille
 	table.find("> thead > tr, > tbody > tr, > tr").each(function() {
 		var tr = $(this);
 		var lineid = (tr.attr("id") || "").match(/^row-(\d+)$/);
@@ -1266,7 +1266,7 @@ $(document).ready(function() {
 		}
 		tr.data("nsdtoolsdone", 1);
 	});
-	// Bin shown only if a line is checked (its place is kept so that the numbers stay aligned under it)
+	// Corbeille affichée seulement si une ligne est cochée (sa place est gardée pour que les numéros restent alignés dessous)
 	var nsdtoolsShowBin = function() {
 		var nb = $("input.nsdtools-linecheck:checked").length;
 		$("#nsdtools_dellines_btn").css("visibility", nb ? "visible" : "hidden");
@@ -1285,7 +1285,7 @@ $(document).ready(function() {
 			alert(nonemsg);
 			return false;
 		}
-		if (!confirmmsg || confirm(confirmmsg.replace("%s", nb))) {		// No confirmation if disabled in the setup
+		if (!confirmmsg || confirm(confirmmsg.replace("%s", nb))) {		// Pas de confirmation si elle est désactivée dans la configuration
 			$("#nsdtools_delform").submit();
 		}
 		return false;
@@ -1313,7 +1313,7 @@ jQuery(function($) {
 	var btn = $("<input type=\"button\" class=\"button smallpaddingimp reposition\" id=\"nsdtools_prodgo\" disabled>").val('.json_encode($langs->transnoentitiesnoconv('Confirm')).');
 	bar.append(sel).append(" ").append(btn);
 	table.before(bar);
-	// Shown for ONE line checked only
+	// Affiché seulement pour UNE ligne cochée
 	var refresh = function() {
 		var boxes = $("input.nsdtools-linecheck:checked");
 		bar.toggle(boxes.length === 1);
@@ -1525,11 +1525,11 @@ jQuery(function() {
 		$langs->load('nsdtools@nsdtools');
 
 		return '<script>
-jQuery(function() { setTimeout(function() {	/* after the script of the checkboxes column (it adds a column nsdtools-colnum when the numbers are not displayed) */
+jQuery(function() { setTimeout(function() {	/* après le script de la colonne des cases (il ajoute une colonne nsdtools-colnum quand les numéros ne sont pas affichés) */
 	var row = jQuery("#tablelines tr.liste_titre_create, #tablelines tr.liste_titre_add_").filter(function() { return jQuery(this).find("#idprod, #dp_desc, #product_desc, [name=addline]").length > 0; }).first();
 	if (!row.length || row.find("input[name=rank]").length) { return; }
 	var cell = row.children("td.linecolnum, td.nsdtools-colnum").first();
-	if (!cell.length) { return; }	/* column of the numbers disabled in the setup of Dolibarr */
+	if (!cell.length) { return; }	/* colonne des numéros désactivée dans la configuration de Dolibarr */
 	var count = jQuery("#tablelines tr.drag.drop[id^=row-]").length;
 	var input = jQuery("<input type=\"number\" name=\"rank\" min=\"1\" step=\"1\" class=\"nsdtools-addrank\">").attr("placeholder", count ? count + 1 : "").attr("title", "'.dol_escape_js($langs->transnoentitiesnoconv('NsdtoolsAddLineRankTitle')).'");
 	input.css({width: "3.6em", maxWidth: "100%", textAlign: "center", padding: "2px"});
@@ -1583,7 +1583,7 @@ jQuery(function () {
 	var C = window.nsdtoolsPsel, sel = jQuery("select[name=idprod], select[name=idprodfournprice]").first();
 	if (!sel.length) { return; }
 	var field = sel.attr("name"), picked = {}, busy = false;
-	// Wide : the drop-down part starts at the left of the field and goes up to the column of the button "Add" of the row (else to the right edge of the central window)
+	// Large : la partie déroulante commence à gauche du champ et va jusqu’à la colonne du bouton « Ajouter » de la ligne (sinon jusqu’au bord droit de la page centrale)
 	function widen(drop) {
 		var box = sel.next(".select2-container")[0];
 		if (!box) { return; }
@@ -1609,7 +1609,7 @@ jQuery(function () {
 		b.find(".nsdtools-padd").text(C.t.add.replace("%s", n)).prop("disabled", n === 0);
 		b.find(".nsdtools-pclear").toggle(n > 0);
 	}
-	// Check boxes in front of the products (the value of the option is the end of the id of the line of the list)
+	// Cases à cocher devant les produits (la valeur de l’option est la fin de l’id de la ligne de la liste)
 	function mark(drop) {
 		drop.find(".select2-results__options > li.select2-results__option").each(function () {
 			var li = jQuery(this), m = /-([^-]+)$/.exec(this.id || "");
@@ -1620,7 +1620,7 @@ jQuery(function () {
 			li.prepend(cb);
 		});
 	}
-	// The standard form of the row is sent once by product (quantity 1, price of the product), then the card is loaded again
+	// Le formulaire standard de la ligne est envoyé une fois par produit (quantité 1, prix du produit), puis la fiche est rechargée
 	function addAll(ids) {
 		var form = sel.closest("form"), tok = form.find("input[name=token]").val(), url = form.attr("action") || window.location.href, i = 0, total = ids.length;
 		busy = true;
@@ -1723,6 +1723,44 @@ JS;
 	}
 
 	/**
+	 * Picto au bout du titre d'une liste à colonnage (après le nombre de lignes) : un clic désactive le colonnage de cette liste pour l'utilisateur connecté,
+	 * un autre clic le réactive (paramètre NSDTOOLS_COLOFF_<KEY>, enregistré par ajax/listcolumns.php), puis la page est rechargée
+	 *
+	 * @param	string	$key	Clé de la liste
+	 * @param	bool	$off	Colonnage désactivé par l'utilisateur
+	 * @return	string			Style et script
+	 */
+	protected function listColumnsToggleScript($key, $off)
+	{
+		global $langs;
+
+		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
+		$icon = function_exists('nsinfoFaIcon') ? nsinfoFaIcon('table-columns', '#3879B2') : '<span class="fa fa-columns"></span>';
+		$cfg = array('key' => $key, 'off' => $off ? 1 : 0, 'icon' => $icon, 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities($off ? 'NsdtoolsColumnsOffTitle' : 'NsdtoolsColumnsOnTitle')));
+
+		return '<style>
+.nsdtools-coloff { display: inline-block; margin-left: 8px; font-size: 0.85em; opacity: 0.6; position: relative; vertical-align: middle; }
+.nsdtools-coloff:hover { opacity: 1; }
+.nsdtools-coloff.nsdtools-coloff-off { opacity: 0.45; }
+.nsdtools-coloff.nsdtools-coloff-off::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; margin-top: -1px; background: #1f3a6b; transform: rotate(-35deg); pointer-events: none; }	/* barré : colonnage désactivé pour cette liste */
+</style>
+<script>
+jQuery(function() {
+	var c = '.json_encode($cfg).', t = jQuery("table.table-fiche-title .titre").first();
+	if (!t.length || jQuery(".nsdtools-coloff").length) { return; }
+	var a = jQuery("<a href=\"#\" class=\"nsdtools-coloff" + (c.off ? " nsdtools-coloff-off" : "") + "\" title=\"" + c.title + "\"></a>").append(c.icon);
+	/* juste après le nombre de lignes de la liste (avant les badges ajoutés par d’autres modules, « Export »…) */
+	var n = t.children(".totalnboflines").first();
+	if (n.length) { n.after(a); } else { t.append(a); }
+	a.on("click", function(ev) {
+		ev.preventDefault();
+		jQuery.post(c.url, {token: c.token, key: c.key, off: c.off ? "0" : "1"}).always(function() { window.location.reload(); });
+	});
+});
+</script>';
+	}
+
+	/**
 	 * Script des listes dont l'option NSDTOOLS_LISTCOLS_<KEY> est activée (voir nsdtoolsLists()) : les titres des colonnes sont
 	 * déplacés à la souris ou au doigt (appui, glisser, relâcher) ; les cellules de toutes les lignes suivent ; l'ordre est enregistré pour l'utilisateur
 	 * connecté (ajax/listcolumns.php, paramètre NSDTOOLS_COLS_<KEY>) et appliqué à chaque affichage de la liste. Les colonnes des
@@ -1750,8 +1788,21 @@ JS;
 				$key = $customkey;
 			}
 		}
+		// Onglets des modules complémentaires qui sont des listes standard de Dolibarr (ex. core/tab/tab_module.php) : seul le fichier de la page est lu
+		if ($key === '' && ($pos = strpos($self, '/custom/')) !== false && preg_match('#(^|/)(tabs?/[a-z0-9_]+|[a-z0-9_]*tab[a-z0-9_]*)\.php$#i', $self) && !empty($_SERVER['SCRIPT_FILENAME']) && nsdtoolsIsCustomListTab((string) $_SERVER['SCRIPT_FILENAME'])) {
+			$customkey = nsdtoolsCustomListKey(substr($self, $pos + 7));
+			if (nsdtoolsCustomListEnabled($customkey)) {
+				$key = $customkey;
+			}
+		}
 		if ($key === '' || empty($user->id)) {
 			return '';
+		}
+		// Picto au bout du titre de la liste : chaque utilisateur désactive ou réactive le colonnage de cette liste pour lui (paramètre NSDTOOLS_COLOFF_<KEY>)
+		$off = !empty($user->conf->{'NSDTOOLS_COLOFF_'.$key});
+		$toggle = $this->listColumnsToggleScript($key, $off);
+		if ($off) {
+			return $toggle;
 		}
 		$saved = json_decode((string) ($user->conf->{'NSDTOOLS_COLS_'.$key} ?? ''), true);
 		$savedw = json_decode((string) ($user->conf->{'NSDTOOLS_COLW_'.$key} ?? ''), true);
@@ -1790,7 +1841,7 @@ JS;
 .nsdtools-colctl .nsdtools-colgrip { margin-right: 0; }
 .nsdtools-colpin { display: block; line-height: 1; margin-top: 2px; font-size: 11px; color: #1f3a6b; opacity: 0.45; cursor: pointer; transform: rotate(45deg); }
 .nsdtools-colpin:hover { opacity: 1; }
-/* The search field of a column (drop-down list) never goes past the width of its column, whatever the width given by the page : the table does not grow with it. The text of the choices can be wider (list opened). */
+/* Le champ de recherche d’une colonne (liste déroulante) ne dépasse jamais la largeur de sa colonne, quelle que soit la largeur donnée par la page : le tableau ne grandit pas avec lui. Le texte des choix peut être plus large (liste ouverte). */
 table.nsdtools-colstable tr.liste_titre_filter > td select, table.nsdtools-colstable tr.liste_titre_filter > th select, table.nsdtools-colstable tr.liste_titre_filter .select2-container { box-sizing: border-box; width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
 table.nsdtools-colstable tr.liste_titre_filter .select2-container .select2-selection__rendered { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nsdtools-colhide { display: block; line-height: 1; margin-bottom: 2px; font-size: 11px; color: #1f3a6b; opacity: 0.45; cursor: pointer; }
@@ -1800,16 +1851,16 @@ table.nsdtools-colstable tr.liste_titre_filter .select2-container .select2-selec
 @media (pointer: coarse) { .nsdtools-colpin { font-size: 15px; padding: 3px; } }
 .nsdtools-colfix { position: sticky !important; z-index: 12 !important; }
 tr.liste_titre > .nsdtools-colfix, tr.liste_titre_filter > .nsdtools-colfix { z-index: 17 !important; }
-table.nsdtools-selleft tr.liste_titre > .maxwidthsearch, table.nsdtools-selleft tr.liste_titre_filter > .maxwidthsearch { z-index: 30 !important; }	/* above the grey cells of the other fixed columns : the list of the fields stays on top */
-table.nsdtools-selleft .maxwidthsearch .dropdown dd ul { right: auto !important; left: 0 !important; }	/* the list of the fields of the narrow column on the left opens towards the right */
-table.nsdtools-scrolled .nsdtools-colfixfirst::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 1px; background: #d7d7d7; pointer-events: none; }	/* the left border of the table scrolls away with the list : the first fixed column carries it, only once the list is scrolled (else it would double the border of the table) */
-.nsdtools-colfix { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13) !important; }	/* the line at the right edge of each fixed column : the borders of the cells are not kept by the cells that stick when the list scrolls */
+table.nsdtools-selleft tr.liste_titre > .maxwidthsearch, table.nsdtools-selleft tr.liste_titre_filter > .maxwidthsearch { z-index: 30 !important; }	/* au-dessus des cellules grises des autres colonnes fixes : la liste des champs reste au premier plan */
+table.nsdtools-selleft .maxwidthsearch .dropdown dd ul { right: auto !important; left: 0 !important; }	/* la liste des champs de la colonne étroite à gauche s’ouvre vers la droite */
+table.nsdtools-scrolled .nsdtools-colfixfirst::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 1px; background: #d7d7d7; pointer-events: none; }	/* la bordure gauche du tableau s’éloigne avec la liste : la première colonne fixe la porte, seulement une fois la liste défilée (sinon elle doublerait la bordure du tableau) */
+.nsdtools-colfix { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13) !important; }	/* le trait au bord droit de chaque colonne fixe : les bordures des cellules ne sont pas gardées par les cellules qui collent quand la liste défile */
 tr.liste_titre > .nsdtools-colfix, tr.liste_titre_filter > .nsdtools-colfix { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13), 0 2px 3px rgba(0, 0, 0, 0.08) !important; }
 .nsdtools-colfixlast, tr.liste_titre > .nsdtools-colfixlast, tr.liste_titre_filter > .nsdtools-colfixlast { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13), 2px 0 3px rgba(0, 0, 0, 0.15), 0 2px 3px rgba(0, 0, 0, 0.08) !important; }
 table.nsdtools-measure td { white-space: nowrap !important; }
-/* Columns of fixed width : the content of a cell never runs over the next column (it ends with an ellipsis) ; the rows of titles and of filters are not concerned (lists of choices) */
+/* Colonnes de largeur fixe : le contenu d’une cellule ne déborde jamais sur la colonne suivante (il se termine par des points de suspension) ; les lignes de titres et de filtres ne sont pas concernées (listes de choix) */
 table.nsdtools-fixedcols > tbody > tr:not(.liste_titre):not(.liste_titre_filter) > td:not(.maxwidthsearch) { overflow: hidden; text-overflow: ellipsis; }
-/* A list of choices (filter of a title) opens beyond the edge of the frame of the list : the frame does not cut it while it is open */
+/* Une liste de choix (filtre d’un titre) s’ouvre au-delà du bord du cadre de la liste : le cadre ne la coupe pas pendant qu’elle est ouverte */
 div[class*=div-table-responsive]:has(.select2-container--open), div[class*=div-table-responsive]:has(.select2-container--open) .nsdtools-noscrollx { overflow: visible !important; }
 .nsdtools-colresize { position: absolute; top: 0; right: -4px; bottom: 0; width: 9px; z-index: 5; cursor: col-resize; touch-action: none; }
 .nsdtools-colresize:hover, .nsdtools-colresizing .nsdtools-colresize { background: linear-gradient(to right, transparent 3px, #3879B2 3px, #3879B2 6px, transparent 6px); }
@@ -1837,7 +1888,7 @@ jQuery(function() {
 		cfg.pinned = [];
 	}
 	var table = null, best = 0;
-	/* Row of the titles of the columns : the first row "liste_titre" without field of search (in the lists of some modules the row of the filters is a row "liste_titre" too, before the titles ; the column of actions is ignored, its menu of the fields has a search field) */
+	/* Ligne des titres des colonnes : la première ligne « liste_titre » sans champ de recherche (dans les listes de certains modules, la ligne des filtres est aussi une ligne « liste_titre », avant les titres ; la colonne des actions est ignorée, son menu des champs a un champ de recherche) */
 	function titleRow(t) {
 		var rows = jQuery(t.rows).filter(".liste_titre"), found = rows.filter(function() {
 			return jQuery(this).children("th, td").length >= 3 && jQuery(this).children("th, td").not(".maxwidthsearch").find("input:not([type=hidden]):not([type=checkbox]), select, textarea").length === 0;
@@ -1848,11 +1899,19 @@ jQuery(function() {
 		var n = titleRow(this).children("th, td").length;
 		if (n >= 3 && this.rows.length > best) { table = jQuery(this); best = this.rows.length; }
 	});
+	/* Liste dont le tableau n’a pas la classe « liste » (paiements des charges sociales…) : le tableau de la zone centrale qui a une ligne de titres « liste_titre » */
+	if (!table) {
+		jQuery("#id-right table.noborder, #id-right table.tagtable").each(function() {
+			if (jQuery(this).parents("table").length || !jQuery(this.rows).filter(".liste_titre").length) { return; }
+			var n = titleRow(this).children("th, td").length;
+			if (n >= 3 && this.rows.length > best) { table = jQuery(this); best = this.rows.length; }
+		});
+	}
 	if (!table) { return; }
 	var head = titleRow(table[0]), n = head.children("th, td").length;
 	if (head.children("th, td").filter(function() { return (this.colSpan || 1) > 1; }).length) { return; }
 	table.addClass("nsdtools-colstable");
-	/* Row of the search fields above the titles, as in the standard lists of Dolibarr (the lists of some pages, like the specific prices of a customer, print it under the titles) */
+	/* Ligne des champs de recherche au-dessus des titres, comme dans les listes standard de Dolibarr (les listes de certaines pages, comme les prix spécifiques d’un client, l’affichent sous les titres) */
 	(function() {
 		var hr = head[0], rows = table[0].rows, i = Array.prototype.indexOf.call(rows, hr), next = i >= 0 ? rows[i + 1] : null;
 		if (next && next.cells.length === hr.cells.length && jQuery(next).hasClass("liste_titre") && jQuery(next).children("td, th").not(".maxwidthsearch").find("input:not([type=hidden]):not([type=checkbox]), select").length) {
@@ -1862,7 +1921,7 @@ jQuery(function() {
 	})();
 
 	function cells(row) { return Array.prototype.slice.call(row.cells); }
-	function dataRows() {	/* rows with one cell by column (the rows with colspan, totals, groups, stay as they are) */
+	function dataRows() {	/* lignes avec une cellule par colonne (les lignes avec colspan, totaux, groupes, restent telles quelles) */
 		return jQuery(table[0].rows).filter(function() {
 			return this.cells.length === n && !cells(this).some(function(c) { return c.colSpan > 1; });
 		});
@@ -1884,9 +1943,9 @@ jQuery(function() {
 	}
 
 	var pinned = cfg.pin && cfg.pinned ? cfg.pinned.slice() : [];
-	/* Natural order of the columns, as if none was fixed (saved as the order) : a column that is released goes back to its place in it */
+	/* Ordre naturel des colonnes, comme si aucune n’était fixée (enregistré comme ordre) : une colonne libérée retrouve sa place */
 	var base = [];
-	/* Puts the columns in the order given (signatures) : the fixed columns stay at their place, the others follow the order, the unknown ones after */
+	/* Met les colonnes dans l’ordre donné (signatures) : les colonnes fixes gardent leur place, les autres suivent l’ordre, les inconnues après */
 	function applyOrder(order) {
 		var sigs = signatures(), movable = [], perm = [], i;
 		titles().each(function(k) { if (!fixed(this)) { movable.push(k); } });
@@ -1905,7 +1964,7 @@ jQuery(function() {
 		mark();
 	}
 
-	/* The titles of the columns that can be moved get a handle (grid of six squares) : only the handle starts the drag, the title still sorts the list */
+	/* Les titres des colonnes déplaçables ont une poignée (grille de six carrés) : seule la poignée lance le glisser, le titre trie toujours la liste */
 	function mark() {
 		titles().each(function() {
 			if (!fixed(this) && !jQuery(this).children(".nsdtools-colctl").length) {
@@ -1917,8 +1976,8 @@ jQuery(function() {
 		refreshPins();
 	}
 
-	/* Columns fixed on the left (option NSDTOOLS_LISTCOLS_PIN) : the fixed columns form a block at the left of the list, in the order they were fixed ; a column fixed
-	   later goes at the right of the last fixed one. The cells of the block stick on the left (position sticky) when the list scrolls horizontally. */
+	/* Colonnes fixées à gauche (option NSDTOOLS_LISTCOLS_PIN) : les colonnes fixes forment un bloc à gauche de la liste, dans l’ordre où elles ont été fixées ; une colonne fixée
+	   plus tard se place à droite de la dernière fixée. Les cellules du bloc collent à gauche (position sticky) quand la liste défile horizontalement. */
 	function refreshPins() {
 		if (!cfg.pin) { return; }
 		var sigs = signatures();
@@ -1933,7 +1992,7 @@ jQuery(function() {
 		var p = m[1].split(",").map(parseFloat);
 		return {r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1};
 	}
-	function opaqueBg(el) {	/* background colour of a cell as displayed (the cell, its row, the table, the page : translucent colours blended), opaque : the cells that scroll under a fixed cell must not show through */
+	function opaqueBg(el) {	/* couleur de fond d’une cellule telle qu’affichée (la cellule, sa ligne, le tableau, la page : couleurs translucides mélangées), opaque : les cellules qui défilent sous une cellule fixe ne doivent pas transparaître */
 		var layers = [], node = el, out = {r: 255, g: 255, b: 255};
 		while (node && node.nodeType === 1) {
 			var c = parseColor(window.getComputedStyle(node).backgroundColor);
@@ -1946,11 +2005,11 @@ jQuery(function() {
 		}
 		return "rgb(" + Math.round(out.r) + "," + Math.round(out.g) + "," + Math.round(out.b) + ")";
 	}
-	function baseLeft() {	/* left edge where the fixed columns stick : the edge of the block that scrolls horizontally, else the right edge of the left menu when it stays fixed */
+	function baseLeft() {	/* bord gauche où collent les colonnes fixes : le bord du bloc qui défile horizontalement, sinon le bord droit du menu de gauche quand il reste fixe */
 		var el = table[0].parentElement;
 		while (el && el !== document.body && el !== document.documentElement) {
 			var ox = window.getComputedStyle(el).overflowX;
-			if (ox === "auto" || ox === "scroll" || (ox === "hidden" && el.classList.contains("nsdtools-noscrollx"))) { return Math.round((parseFloat(window.getComputedStyle(table[0]).borderLeftWidth) || 0) * 100) / 100; }	/* the cells start after the left border of the table : the fixed column sticks at the same place, it does not move when the list starts to scroll */
+			if (ox === "auto" || ox === "scroll" || (ox === "hidden" && el.classList.contains("nsdtools-noscrollx"))) { return Math.round((parseFloat(window.getComputedStyle(table[0]).borderLeftWidth) || 0) * 100) / 100; }	/* les cellules commencent après la bordure gauche du tableau : la colonne fixe colle au même endroit, elle ne bouge pas quand la liste commence à défiler */
 			el = el.parentElement;
 		}
 		var idl = document.getElementById("id-left");
@@ -1960,9 +2019,9 @@ jQuery(function() {
 		}
 		return 0;
 	}
-	/* Width of the block of the fixed columns (--nsdtools-fix-w) : the horizontal scrollbar of the frame starts at its right edge (see css/nsdtools.css.php) */
+	/* Largeur du bloc des colonnes fixes (--nsdtools-fix-w) : la barre de défilement horizontal du cadre commence à son bord droit (voir css/nsdtools.css.php) */
 	function setFixW(w) { document.documentElement.style.setProperty("--nsdtools-fix-w", Math.max(0, Math.round(w)) + "px"); }
-	function applySticky(onlyLeft) {	/* onlyLeft : only the offsets are computed again (width of a column being changed), the colours stay */
+	function applySticky(onlyLeft) {	/* onlyLeft : seuls les décalages sont recalculés (largeur d’une colonne en cours de changement), les couleurs restent */
 		if (!cfg.pin) { return; }
 		if (onlyLeft === true && table.find(".nsdtools-colfix").length) {
 			var lastIdx = -1, acc0 = baseLeft(), lefts = [];
@@ -1975,7 +2034,7 @@ jQuery(function() {
 		table.find(".nsdtools-colfix").each(function() { this.style.left = ""; this.style.backgroundColor = ""; }).removeClass("nsdtools-colfix nsdtools-colfixlast nsdtools-colfixfirst");
 		var sigs = signatures(), last = -1, i;
 		sigs.forEach(function(s, k) { if (pinned.indexOf(s) >= 0) { last = k; } });
-		if (cfg.selleft && last < 0 && titles().first().is(".maxwidthsearch")) { last = 0; }	/* the column of selection on the left stays visible when the list scrolls */
+		if (cfg.selleft && last < 0 && titles().first().is(".maxwidthsearch")) { last = 0; }	/* la colonne de sélection à gauche reste visible quand la liste défile */
 		if (last < 0) { setFixW(0); return; }
 		var left = [], acc = baseLeft();
 		titles().each(function(k) { if (k <= last) { left.push(acc); acc += this.getBoundingClientRect().width; } });
@@ -1995,7 +2054,7 @@ jQuery(function() {
 			}
 		});
 	}
-	function updateScrolled() {	/* list scrolled horizontally : the left border of the table is out of sight (see the CSS nsdtools-scrolled) */
+	function updateScrolled() {	/* liste défilée horizontalement : la bordure gauche du tableau est hors de vue (voir le CSS nsdtools-scrolled) */
 		var el = table[0].parentElement, sc = null;
 		while (el && el !== document.body && el !== document.documentElement) {
 			var ox = window.getComputedStyle(el).overflowX;
@@ -2005,9 +2064,9 @@ jQuery(function() {
 		table.toggleClass("nsdtools-scrolled", (sc ? sc.scrollLeft : window.pageXOffset) > 1);
 	}
 	document.addEventListener("scroll", function() { if (cfg.pin) { window.requestAnimationFrame(updateScrolled); } }, true);
-	function placePinned() {	/* the fixed columns first, in their order, then the others in their natural order */
+	function placePinned() {	/* les colonnes fixes d’abord, dans leur ordre, puis les autres dans leur ordre naturel */
 		applyOrder(pinned.concat(base.filter(function(s) { return pinned.indexOf(s) < 0; })));
-		if (frozen) { titles().each(function() { setWidth(this, parseInt(this.style.width, 10) || Math.round(this.getBoundingClientRect().width)); }); }	/* the widths of the colgroup follow the columns */
+		if (frozen) { titles().each(function() { setWidth(this, parseInt(this.style.width, 10) || Math.round(this.getBoundingClientRect().width)); }); }	/* les largeurs du colgroup suivent les colonnes */
 		refreshPins();
 		applySticky();
 	}
@@ -2024,9 +2083,9 @@ jQuery(function() {
 		jQuery.post(cfg.url, data);
 	}
 
-	/* Width of the columns (option NSDTOOLS_LISTCOLS_RESIZE) : handle at the right edge of each title, widths saved by user by signature of the column */
+	/* Largeur des colonnes (option NSDTOOLS_LISTCOLS_RESIZE) : poignée au bord droit de chaque titre, largeurs enregistrées par utilisateur et par signature de la colonne */
 	var widths = cfg.widths || {}, frozen = false;
-	/* The fixed layout reads the widths in the FIRST row of the table, which is often the row of the filters, not the titles : the widths are given by a colgroup, which takes precedence */
+	/* La mise en page fixe lit les largeurs dans la PREMIÈRE ligne du tableau, souvent la ligne des filtres et non les titres : les largeurs sont données par un colgroup, qui est prioritaire */
 	function setWidth(cell, w) {
 		var idx = titles().get().indexOf(cell), cols = table.children("colgroup.nsdtools-cols");
 		if (!cols.length) {
@@ -2038,7 +2097,7 @@ jQuery(function() {
 		if (col) { col.style.width = w + "px"; col.style.minWidth = w + "px"; }
 		cell.style.width = w + "px"; cell.style.minWidth = w + "px"; cell.style.maxWidth = w + "px";
 	}
-	function freeze() {	/* every column gets its current width, the table gets a fixed layout : one column can then change without moving the others */
+	function freeze() {	/* chaque colonne reçoit sa largeur actuelle, le tableau reçoit une mise en page fixe : une colonne peut alors changer sans déplacer les autres */
 		if (frozen) { return; }
 		frozen = true;
 		var sigs = signatures(), total = 0, ws = [];
@@ -2050,27 +2109,27 @@ jQuery(function() {
 		table.css("table-layout", "fixed").addClass("nsdtools-fixedcols");
 		setTableWidth(total);
 	}
-	function setTableWidth(w) {	/* !important : the style of the lists gives width 100% and max-width 100%, which squeezed the other columns */
+	function setTableWidth(w) {	/* !important : le style des listes donne width 100% et max-width 100%, ce qui écrasait les autres colonnes */
 		table[0].style.setProperty("width", w + "px", "important");
 		table[0].style.setProperty("min-width", w + "px", "important");
 		table[0].style.setProperty("max-width", "none", "important");
 		syncBand();
 	}
-	/* The band above the list (search fields, buttons : .liste_titre_bydiv) follows the width given to the table, else it keeps the width of the page when the columns are narrowed or widened */
+	/* Le bandeau au-dessus de la liste (champs de recherche, boutons : .liste_titre_bydiv) suit la largeur donnée au tableau, sinon il garde la largeur de la page quand les colonnes sont rétrécies ou élargies */
 	function syncBand() {
 		var band = table.closest("div[class*=div-table-responsive]").prevAll(".liste_titre_bydiv").first();
-		/* Outer width of the band (borders and padding included : border-box) = real width of the table as displayed, measured after the width is applied */
+		/* Largeur extérieure du bandeau (bordures et marges incluses : border-box) = largeur réelle du tableau affiché, mesurée après application de la largeur */
 		if (band.length) {
 			var wrap = table.closest("div[class*=div-table-responsive]"), w = table[0].getBoundingClientRect().width;
-			/* A table inside a block that scrolls (own frame) : the band does not go beyond that block, else its fixed width widens the page and a second horizontal scrollbar appears under the left menu */
-			if (wrap.length && (/auto|scroll/.test(window.getComputedStyle(wrap[0]).overflowX) || wrap.hasClass("nsdtools-noscrollx"))) { w = Math.min(w, wrap[0].clientWidth); }	/* clientWidth : without the vertical scrollbar of the frame */
+			/* Tableau dans un bloc qui défile (cadre propre) : le bandeau ne dépasse pas ce bloc, sinon sa largeur fixe élargit la page et une seconde barre de défilement horizontale apparaît sous le menu de gauche */
+			if (wrap.length && (/auto|scroll/.test(window.getComputedStyle(wrap[0]).overflowX) || wrap.hasClass("nsdtools-noscrollx"))) { w = Math.min(w, wrap[0].clientWidth); }	/* clientWidth : sans la barre de défilement verticale du cadre */
 			/* Liste non ajustée à la largeur de la page centrale : le bandeau suit la liste au-delà de la page (sinon il s’arrête au bord de la page) */
 			band.css({boxSizing: "border-box", width: w + "px"});
 			/* Liste plus large que la page, sans cadre qui défile : le bandeau suit la liste au-delà de la page (« important » : l’option NSDTOOLS_LISTBOX le plafonne à la largeur du cadre) */
 			if (wrap.length && !/auto|scroll/.test(window.getComputedStyle(wrap[0]).overflowX)) { band[0].style.setProperty("max-width", "none", "important"); } else { band[0].style.setProperty("max-width", "100%"); }
 		}
 	}
-	/* The height of the row of filters changes with the widths (fields that wrap or not) : the offset of the sticky titles is measured again (js/nsdtools.js.php listens to the resize of the window) */
+	/* La hauteur de la ligne des filtres change avec les largeurs (champs qui passent à la ligne ou non) : le décalage des titres collants est mesuré à nouveau (js/nsdtools.js.php écoute le redimensionnement de la fenêtre) */
 	function refreshStickyHeights() {
 		window.requestAnimationFrame(function() { window.dispatchEvent(new Event("resize")); });
 	}
@@ -2091,7 +2150,7 @@ jQuery(function() {
 		jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, widths: JSON.stringify(out)});
 	}
 
-	/* Column of selection (search buttons, field selector, checkbox of the lines) on the left (option NSDTOOLS_LISTCOLS_SELLEFT, lists only) : the last column of actions goes first */
+	/* Colonne de sélection (boutons de recherche, sélecteur de champs, case des lignes) à gauche (option NSDTOOLS_LISTCOLS_SELLEFT, listes seulement) : la dernière colonne d’actions passe en premier */
 	if (cfg.selleft) {
 		var actionIdx = -1;
 		titles().each(function(k) { if (jQuery(this).is(".maxwidthsearch")) { actionIdx = k; } });
@@ -2102,7 +2161,7 @@ jQuery(function() {
 	}
 	var existing = signatures();
 	if (cfg.pin) { pinned = pinned.filter(function(sg) { return existing.indexOf(sg) >= 0; }); }
-	base = cfg.order.filter(function(sg) { return existing.indexOf(sg) >= 0; });	/* the saved order, then the columns it does not know in their original order */
+	base = cfg.order.filter(function(sg) { return existing.indexOf(sg) >= 0; });	/* l’ordre enregistré, puis les colonnes qu’il ne connaît pas, dans leur ordre d’origine */
 	existing.forEach(function(sg) { if (base.indexOf(sg) < 0) { base.push(sg); } });
 	if (cfg.order.length || pinned.length) { applyOrder(pinned.concat(base.filter(function(sg) { return pinned.indexOf(sg) < 0; }))); }
 	mark();
@@ -2116,7 +2175,7 @@ jQuery(function() {
 	jQuery(window).on("resize.nsdtoolspin load.nsdtoolspin", applySticky);
 	jQuery(window).on("resize.nsdtoolsband load.nsdtoolsband", syncBand);
 
-	/* Button to put the columns back in the order of Dolibarr (in the column of actions of the titles, else above the list) : the order saved is deleted, the list is displayed again */
+	/* Bouton pour remettre les colonnes dans l’ordre de Dolibarr (dans la colonne d’actions des titres, sinon au-dessus de la liste) : l’ordre enregistré est supprimé, la liste est réaffichée */
 	var reset = jQuery("<a href=\"#\" class=\"nsdtools-colreset\" title=\"" + cfg.reset + "\"><span class=\"fa fa-undo\"></span></a>");
 	var actions = titles().filter(function() { return fixed(this); }).first();
 	if (actions.length) { actions.prepend(reset); } else { table.before(jQuery("<div class=\"right\"></div>").append(reset)); }
@@ -2157,7 +2216,7 @@ jQuery(function() {
 		return found;
 	}
 	function clearMarks() { titles().removeClass("nsdtools-coltarget-before nsdtools-coltarget-after"); }
-	/* Resize of a column : press on the handle, drag, release (the width is saved at the release) */
+	/* Redimensionnement d’une colonne : appui sur la poignée, glisser, relâcher (la largeur est enregistrée au relâchement) */
 	var rz = null;
 	table.on("pointerdown", ".nsdtools-colresize", function(ev) {
 		if (ev.button > 0) { return; }
@@ -2189,10 +2248,10 @@ jQuery(function() {
 		refreshStickyHeights();
 	});
 	table.on("click", ".nsdtools-colresize", function(ev) { ev.stopPropagation(); ev.preventDefault(); });
-	/* Double click on the edge of a title (option NSDTOOLS_LISTCOLS_AUTOFIT) : every column takes the width of its content, titles excluded (wider or narrower than before) */
+	/* Double-clic sur le bord d’un titre (option NSDTOOLS_LISTCOLS_AUTOFIT) : chaque colonne prend la largeur de son contenu, titres exclus (plus large ou plus étroite qu’avant) */
 	function autoFit() {
 		freeze();
-		var rows = dataRows().not(".liste_titre, .liste_titre_filter").get(), ws = [], total = 0;	/* the rows of titles and of filters are not measured : their fields (select, calendars) take the width of the column */
+		var rows = dataRows().not(".liste_titre, .liste_titre_filter").get(), ws = [], total = 0;	/* les lignes de titres et de filtres ne sont pas mesurées : leurs champs (listes, calendriers) prennent la largeur de la colonne */
 		table.addClass("nsdtools-measure");
 		titles().each(function(i) {
 			var w = 0;
@@ -2208,16 +2267,16 @@ jQuery(function() {
 			});
 			var capped = Math.ceil(w) + 2 > 420;
 			ws.push(Math.min(420, Math.max(40, Math.ceil(w) + 2)));	/* 420 px at most : a long text (note, description) would else make a huge column */
-			rows.forEach(function(row) {	/* a column cut at the maximum : its text ends with an ellipsis instead of running over the next column */
+			rows.forEach(function(row) {	/* colonne coupée au maximum : son texte se termine par des points de suspension au lieu de déborder sur la colonne suivante */
 				var cell = cells(row)[i];
 				if (cell) { jQuery(cell).css(capped ? {overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"} : {overflow: "", textOverflow: "", whiteSpace: ""}); }
 			});
 		});
 		table.removeClass("nsdtools-measure");
 		titles().each(function(i) { total += ws[i]; });
-		/* Narrower than the display in progress (the frame of the list, else the block around it) : the free columns share what is left, in proportion to their width, the list fills the width */
+		/* Plus étroit que l’affichage en cours (le cadre de la liste, sinon le bloc qui l’entoure) : les colonnes libres se partagent le reste, au prorata de leur largeur, la liste remplit la largeur */
 		var holder = table.closest("div[class*=div-table-responsive]"), avail = holder.length ? Math.floor(holder[0].clientWidth) - 2 : 0, free = 0, last = -1;
-		/* The block around the list can itself be wider than the window (the page grows with the list) : the width available is also limited by the window, from the left edge of the list */
+		/* Le bloc autour de la liste peut lui-même être plus large que la fenêtre (la page grandit avec la liste) : la largeur disponible est aussi limitée par la fenêtre, à partir du bord gauche de la liste */
 		if (holder.length) { avail = Math.min(avail, availWidth()); }
 		if (cfg.nofit) { avail = 0; }	/* liste non ajustée à la largeur de la page centrale : chaque colonne garde la largeur de son contenu, la liste peut déborder (défilement horizontal) */
 		titles().each(function(i) { if (!fixed(this)) { free += ws[i]; last = i; } });
@@ -2230,7 +2289,7 @@ jQuery(function() {
 			});
 			total = avail;
 		} else if (avail > 0 && total > avail && free > 0) {
-			/* Wider than the frame : the free columns are narrowed in proportion (40 px at least, the text then ends with an ellipsis) so that the list does not overflow */
+			/* Plus large que le cadre : les colonnes libres sont rétrécies au prorata (40 px au minimum, le texte se termine alors par des points de suspension) pour que la liste ne déborde pas */
 			var over = total - avail, fixedw = total - free, room = Math.max(avail - fixedw, 40 * titles().length), k = room / free, tot2 = fixedw;
 			titles().each(function(i) {
 				if (fixed(this)) { return; }
@@ -2248,12 +2307,12 @@ jQuery(function() {
 		refreshStickyHeights();
 		lastAvail = availWidth();
 	}
-	/* The width of the page area changes (left menu reduced or enlarged, window resized) : a list whose widths are fixed follows it. Fitted to the width (or wider than it) : the free columns are
-	   scaled to the new width, in proportion ; else the widths chosen are left as they are */
+	/* La largeur de la zone de page change (menu de gauche réduit ou agrandi, fenêtre redimensionnée) : une liste dont les largeurs sont fixées la suit. Ajustée à la largeur (ou plus large qu’elle) : les colonnes libres sont
+	   mises à l’échelle de la nouvelle largeur, au prorata ; sinon les largeurs choisies sont laissées telles quelles */
 	function availWidth() {
 		var holder = table.closest("div[class*=div-table-responsive]");
 		if (!holder.length) { return 0; }
-		/* 56 px : what the page keeps on the right of the list (margin of the card and of the frame) ; fixed, a measure of it would change with the width of the list itself */
+		/* 56 px : ce que la page garde à droite de la liste (marge de la fiche et du cadre) ; fixe, une mesure serait modifiée par la largeur de la liste elle-même */
 		return Math.floor(document.documentElement.clientWidth - holder[0].getBoundingClientRect().left - 56);
 	}
 	var lastAvail = 0, refitTimer = null;
@@ -2305,8 +2364,8 @@ jQuery(function() {
 			}
 		}, 300);
 	}
-	/* Eye (option NSDTOOLS_LISTCOLS_HIDE) : the column disappears as when its box is unchecked in the selector of the fields of the list (the standard picker of Dolibarr :
-	   same box, same saving by user), the page is then submitted. The box is found by the field of the sort of the title, else by its text. */
+	/* Œil (option NSDTOOLS_LISTCOLS_HIDE) : la colonne disparaît comme lorsque sa case est décochée dans le sélecteur des champs de la liste (le sélecteur standard de Dolibarr :
+	   même case, même enregistrement par utilisateur), la page est ensuite envoyée. La case est trouvée par le champ du tri du titre, sinon par son texte. */
 	function fieldBox(cell) {
 		var boxes = jQuery("div[class^=multiselectcheckbox] input[type=checkbox]"), link = jQuery(cell).find("a[href*=\"sortfield=\"]").first().attr("href") || "", m = /[?&]sortfield=([^&]+)/.exec(link), found = null;
 		if (m) {
@@ -2379,8 +2438,8 @@ jQuery(function() {
 		sigs.splice(d.after ? to + 1 : to, 0, moved);
 		if (pinned.indexOf(moved) >= 0) {
 			applyOrder(sigs);
-			pinned = signatures().filter(function(sg) { return pinned.indexOf(sg) >= 0; });	/* the fixed columns keep their block, in the order of the drop */
-		} else {	/* a free column : its place is changed in the natural order (dropped on a fixed column : first of the free ones) */
+			pinned = signatures().filter(function(sg) { return pinned.indexOf(sg) >= 0; });	/* les colonnes fixes gardent leur bloc, dans l’ordre du dépôt */
+		} else {	/* colonne libre : sa place change dans l’ordre naturel (déposée sur une colonne fixe : première des libres) */
 			base.splice(base.indexOf(moved), 1);
 			var at = pinned.indexOf(targetsig) >= 0 ? 0 : base.indexOf(targetsig) + (d.after ? 1 : 0);
 			if (pinned.indexOf(targetsig) >= 0) { base.some(function(sg, k) { if (pinned.indexOf(sg) < 0) { at = k; return true; } return false; }); }
@@ -2389,11 +2448,11 @@ jQuery(function() {
 		placePinned();
 		save(base);
 	});
-	document.addEventListener("click", function(ev) {	/* the drag of a title must not sort the list */
+	document.addEventListener("click", function(ev) {	/* le glisser d’un titre ne doit pas trier la liste */
 		if (suppress) { ev.stopPropagation(); ev.preventDefault(); }
 	}, true);
 });
-</script>';
+</script>'.$toggle;
 	}
 
 	/**
@@ -2444,8 +2503,8 @@ jQuery(function($) {
 	var picker = $("<input type=\"file\" multiple style=\"display: none;\">");
 	zone.find(".nsdtools-droptext").text(texts.text);
 	zone.append(picker);
-	// Just under the table of the information of the page (number and total size of the linked files), else just above the title
-	// "Fichiers et documents joints" (list of the files), else at the top of the form to attach a file
+	// Juste sous le tableau des informations de la page (nombre et taille totale des fichiers liés), sinon juste au-dessus du titre
+	// « Fichiers et documents joints » (liste des fichiers), sinon en haut du formulaire pour joindre un fichier
 	var info = $("td, th").filter(function() { return $.trim($(this).text()) === texts.size; }).first().closest("table");
 	if (!info.length) { info = $("table.tableforfield").filter(function() { return (this.compareDocumentPosition(form[0]) & 4) > 0; }).last(); }
 	var title = $(".table-list-of-attached-files").first();
@@ -2780,7 +2839,7 @@ jQuery(function() {
 jQuery(function() {
 	if (typeof nsinfoRangePicker === "undefined") { return; }
 	var lang = '.json_encode(str_replace('_', '-', $langs->defaultlang)).', labels = '.json_encode($labels).';
-	/* Cell of the filter row under the title of the column "Date de création" (same position as its title) */
+	/* Cellule de la ligne des filtres sous le titre de la colonne « Date de création » (même position que son titre) */
 	var title = jQuery("tr.liste_titre").has("th a[href*=\"sortfield=p.datec\"], td a[href*=\"sortfield=p.datec\"]").first().children().filter(function() { return jQuery(this).find("a[href*=\"sortfield=p.datec\"]").length > 0; }).first();
 	var filterRow = jQuery("tr.liste_titre_filter").first();
 	if (!title.length || !filterRow.length) { return; }
@@ -2859,9 +2918,9 @@ jQuery(function() {
 			return "<span class=\\"fa fa-calendar-alt\\"></span> " + (s ? new Date(s + "T00:00:00").toLocaleDateString(lang) : "\\u2026") + " &rarr; " + (e ? new Date(e + "T00:00:00").toLocaleDateString(lang) : "\\u2026");
 		}
 		var samecell = endcell && (endcell[0] === cell[0] || (cell.closest("tr").length > 0 && endcell.closest("tr")[0] === cell.closest("tr")[0]));
-		if (samecell) {	/* both dates in the same cell with other fields : only the nodes from the first date to the last one are hidden */
+		if (samecell) {	/* les deux dates dans la même cellule avec d’autres champs : seuls les nœuds allant de la première date à la dernière sont masqués */
 			var nodes = cell.contents();
-			function holder(id) {	/* node of the cell that holds the field (the field itself or one of its parents) */
+			function holder(id) {	/* nœud de la cellule qui contient le champ (le champ lui-même ou un de ses parents) */
 				var t = jQuery("#" + id);
 				while (t.length && t.parent()[0] !== cell[0]) { t = t.parent(); }
 				return t[0];
@@ -2870,8 +2929,8 @@ jQuery(function() {
 			if (first < 0 || last < first) { nodes.wrapAll("<span style=\\"display: none;\\"></span>").parent().before(chip.html(text())); } else {
 				var lead = "";
 				var j = first - 1;
-				while (j >= 0 && (nodes[j].nodeType === 8 || nodes[j].nodeName === "SCRIPT")) { j--; }	/* the script of the date picker is before the field */
-				if (j >= 0 && nodes[j].nodeType === 3 && /:\\s*$/.test(nodes[j].nodeValue)) { first = j; lead = labels.period + ": "; }	/* label of the first date : replaced by one label */
+				while (j >= 0 && (nodes[j].nodeType === 8 || nodes[j].nodeName === "SCRIPT")) { j--; }	/* le script du sélecteur de date est avant le champ */
+				if (j >= 0 && nodes[j].nodeType === 3 && /:\\s*$/.test(nodes[j].nodeValue)) { first = j; lead = labels.period + ": "; }	/* libellé de la première date : remplacé par un seul libellé */
 				var wrap = nodes.slice(first, last + 1).wrapAll("<span style=\\"display: none;\\"></span>").parent();
 				wrap.before(chip.html(text()));
 				if (lead) { chip.before(document.createTextNode(lead)); }
@@ -2879,7 +2938,7 @@ jQuery(function() {
 		} else {
 			cell.children().hide();
 		}
-		if (endcell && !samecell) {	/* dates in two rows : one row is enough */
+		if (endcell && !samecell) {	/* dates sur deux lignes : une ligne suffit */
 			endcell.closest("tr").hide();
 			var label = cell.closest("tr").children("td").first(), target = label.find(".fieldrequired, .fieldrequired a").last();
 			(target.length ? target : label).first().text(labels.period);
@@ -2897,26 +2956,26 @@ jQuery(function() {
 			}});
 		});
 	}
-	/* View of a card : the pencil of each date is replaced by the calendar (a chip in place of the date). The form of the pencil is read once
-	   (page parsed without running its scripts) to know the field and the other values ; it is posted as soon as a day is chosen. */
+	/* Vue d’une fiche : le crayon de chaque date est remplacé par le calendrier (une puce à la place de la date). Le formulaire du crayon est lu une fois
+	   (page analysée sans exécuter ses scripts) pour connaître le champ et les autres valeurs ; il est envoyé dès qu’un jour est choisi. */
 	function viewDates(days, auto) {
-		/* the pencil is in the cell of the label, often inside a small table : the value is in the next cell of the first level that has one */
+		/* le crayon est dans la cellule du libellé, souvent dans un petit tableau : la valeur est dans la cellule suivante du premier niveau qui en a une */
 		function valueCell(pencil) {
 			var td = pencil.closest("td");
 			while (td.length && !td.next("td").length) { td = td.parent().closest("td"); }
 			return td.next("td");
 		}
 		var pencils = jQuery("a.editfielda[href*=\\"action=edit\\"]").filter(function() {
-			if (/[?&]action=editline/.test(this.href) || jQuery(this).closest("#tablelines").length) { return false; }	/* pencil of a line of the table : not a date of the card (it would load the whole card once per line) */
-			if (this.href.indexOf("attribute=digiloc_doc_") >= 0) { return false; }	/* rental period : one line with its own calendar (module digilocplus) */
-			var text = jQuery.trim(valueCell(jQuery(this)).text());	/* a date, or nothing yet (the form tells if the field is a date) */
+			if (/[?&]action=editline/.test(this.href) || jQuery(this).closest("#tablelines").length) { return false; }	/* crayon d’une ligne du tableau : pas une date de la fiche (il chargerait toute la fiche une fois par ligne) */
+			if (this.href.indexOf("attribute=digiloc_doc_") >= 0) { return false; }	/* période de location : une ligne avec son propre calendrier (module digilocplus) */
+			var text = jQuery.trim(valueCell(jQuery(this)).text());	/* une date, ou rien encore (le formulaire indique si le champ est une date) */
 			return text === "" || /\\d{2}\\/\\d{2}\\/\\d{4}/.test(text);
 		});
 		pencils.each(function() {
 			var pencil = jQuery(this), valuecell = valueCell(pencil), href = this.href;
 			jQuery.get(href).done(function(html) {
 				var doc = new DOMParser().parseFromString(html, "text/html"), found = null;
-				if (auto) {	/* page of a complementary module : the first date of the form */
+				if (auto) {	/* page d’un module complémentaire : la première date du formulaire */
 					jQuery(doc).find("input[name$=\\"day\\"], select[name$=\\"day\\"]").each(function() {
 						var base = this.name.replace(/day$/, "");
 						if (base && base.indexOf("search_") !== 0 && jQuery(doc).find("[name=\\"" + base + "month\\"]").length && jQuery(doc).find("[name=\\"" + base + "year\\"]").length) { found = {id: base, form: jQuery(this).closest("form")}; return false; }
@@ -2937,7 +2996,7 @@ jQuery(function() {
 				var chip = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip\\"></a>").html(text());
 				pencil.hide();
 				valuecell.empty().append(chip);
-				/* posts the form of the pencil with the values to change */
+				/* envoie le formulaire du crayon avec les valeurs à modifier */
 				function send(set) {
 					var params = form.serializeArray(), seen = {};
 					jQuery.each(params, function(k, p) { if (set.hasOwnProperty(p.name)) { p.value = set[p.name]; seen[p.name] = 1; } });
@@ -2956,7 +3015,7 @@ jQuery(function() {
 						send(set);
 					}});
 				});
-				/* a date with hours : the clock of the hours (not for the period of the rentals, whose hours are fixed) */
+				/* une date avec heures : l’horloge des heures (pas pour la période des locations, dont les heures sont fixes) */
 				if (form.find("[name=\\"" + id + "hour\\"]").length && !/^options_digiloc_/.test(id) && typeof nsinfoTimePicker !== "undefined") {
 					function time() { var h = val("hour"), mi = val("min"); return (h === "" || h === "-1") ? "" : pad(+h) + ":" + pad(+(mi === "" || mi === "-1" ? 0 : mi)); }
 					var clock = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip marginleftonly\\"></a>").html("<span class=\\"fa fa-clock\\"></span> " + (time() || "--:--"));
@@ -2975,8 +3034,8 @@ jQuery(function() {
 		});
 	}
 	if (card) {
-		// Cards : pairs of fields start / end of a period (salaries)
-		if (carddates.auto) {	/* page of a complementary module : all the dates of the page, found on the fly */
+		// Fiches : couples de champs début / fin d’une période (salaires)
+		if (carddates.auto) {	/* page d’un module complémentaire : toutes les dates de la page, trouvées à la volée */
 			carddates.days = [];
 			jQuery("input[id$=\\"day\\"], select[id$=\\"day\\"]").each(function() {
 				var base = this.id.replace(/day$/, "");
@@ -2986,7 +3045,7 @@ jQuery(function() {
 		var inform = false;
 		jQuery.each(carddates.days, function(k, id) { if (jQuery("#" + id + "day").length) { inform = true; } });
 		if (!inform && (carddates.days.length || carddates.auto)) { viewDates(carddates.days, !!carddates.auto); }
-		if (carddates.popup) {	/* popups of confirmation : the dates of the popup (the content stays in the div dialog-confirm) */
+		if (carddates.popup) {	/* popups de confirmation : les dates du popup (le contenu reste dans le div dialog-confirm) */
 			jQuery("[id^=\\"dialog-confirm\\"]").find("input[id$=\\"day\\"], select[id$=\\"day\\"]").each(function() {
 				var base = this.id.replace(/day$/, "");
 				if (base && base.indexOf("search_") !== 0 && jQuery("#" + base + "month").length && jQuery("#" + base + "year").length && jQuery.inArray(base, carddates.days) < 0) { carddates.days.push(base); }
@@ -2997,14 +3056,14 @@ jQuery(function() {
 			if (!start.length || !end.length) { return; }
 			build(pair[0], pair[1], start.closest("td, div.divsearchfield"), start.closest("form"), end.closest("td, div.divsearchfield"));
 		});
-		// Cards : fields of one date (payment date, value date of the salaries) : one day chosen with the calendar
+		// Fiches : champs d’une seule date (date de paiement, date de valeur des salaires) : un jour choisi avec le calendrier
 		jQuery.each(carddates.days, function(k, id) {
 			var field = jQuery("#" + id + "day");
 			if (!field.length) { return; }
-			/* only the field of the date is replaced (the hours, the clock, the other fields of the cell stay) */
+			/* seul le champ de la date est remplacé (les heures, l’horloge, les autres champs de la cellule restent) */
 			var input = jQuery("#" + id), box = input.closest("div.divfordateinput");
 			var widgets = box.length ? box : (input.is("input") ? input : jQuery("#" + id + "day, #" + id + "month, #" + id + "year").filter("select"));
-			if (!widgets.length || widgets.first().data("nsdtoolsrange") || field.closest("td, div.divsearchfield").data("nsdtoolsrange")) { return; }	/* already in a calendar of range */
+			if (!widgets.length || widgets.first().data("nsdtoolsrange") || field.closest("td, div.divsearchfield").data("nsdtoolsrange")) { return; }	/* déjà dans un calendrier de période */
 			widgets.first().data("nsdtoolsrange", 1);
 			var chip = jQuery("<a href=\\"#\\" class=\\"nsinfo-period-chip\\"></a>");
 			function text() {
@@ -3013,11 +3072,11 @@ jQuery(function() {
 			}
 			widgets.hide();
 			widgets.first().before(chip.html(text()));
-			jQuery("#" + id + "ButtonNow").on("click", function() { setTimeout(function() { chip.html(text()); }, 50); });	/* link "Now" of Dolibarr */
+			jQuery("#" + id + "ButtonNow").on("click", function() { setTimeout(function() { chip.html(text()); }, 50); });	/* lien « Maintenant » de Dolibarr */
 			chip.on("click", function(ev) {
 				ev.preventDefault();
 				nsinfoRangePicker(chip[0], {single: true, start: read(id), workdays: [1, 2, 3, 4, 5, 6, 7], lang: lang, labels: labels, onChange: function(d) {
-					jQuery("#" + id).trigger("focus");	/* the pages keep the old date on focus (to move the end date with the start date) */
+					jQuery("#" + id).trigger("focus");	/* les pages gardent l’ancienne date au focus (pour déplacer la date de fin avec la date de début) */
 					write(id, d);
 					jQuery("#" + id).trigger("change");
 					chip.html(text());

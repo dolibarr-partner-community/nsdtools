@@ -69,6 +69,14 @@ if (empty($user->id) || !$allowed || !$tokenok) {
 	exit;
 }
 
+// Colonnage de cette liste désactivé (« 1 ») ou réactivé (paramètre supprimé) par l'utilisateur (picto au bout du titre de la liste)
+if (GETPOSTISSET('off')) {
+	$res = dol_set_user_param($db, $conf, $user, array('NSDTOOLS_COLOFF_'.$key => (GETPOSTINT('off') ? '1' : '')));
+	print json_encode(array('ok' => ($res > 0 ? 1 : 0)));
+	$db->close();
+	exit;
+}
+
 // Mode téléphone des listes (picto au bout du titre de la liste) : « 1 » activé, « 2 » désactivé, pour toutes les listes de l'utilisateur
 if (GETPOSTISSET('phone')) {
 	$res = dol_set_user_param($db, $conf, $user, array('NSDTOOLS_COLPHONE' => (GETPOSTINT('phone') == 1 ? '1' : '2')));
