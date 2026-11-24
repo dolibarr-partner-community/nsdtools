@@ -320,6 +320,37 @@ function nsdtoolsMigrateButtonOptions($db)
 }
 
 /**
+ * Picto Font Awesome 7 coloré (charte NS INFO) d'un objet ou d'un groupe de l'administration, à partir du nom de picto Dolibarr
+ *
+ * @param	string	$picto		Nom du picto Dolibarr (propal, order, bill, company, supplier…)
+ * @param	string	$moreclass	Classes CSS ajoutées
+ * @return	string				HTML du picto (picto Dolibarr si aucune correspondance)
+ */
+function nsdtoolsAdminObjectIcon($picto, $moreclass = 'pictofixedwidth')
+{
+	$map = array(
+		'company' => array('building', '#3879B2'),
+		'supplier' => array('truck', '#5A2D82'),
+		'propal' => array('file-signature', '#3879B2'),
+		'order' => array('file-invoice', '#22A7D8'),
+		'dolly' => array('dolly', '#E67E22'),
+		'bill' => array('file-invoice-dollar', '#2E9E5B'),
+		'supplier_proposal' => array('file-signature', '#5A2D82'),
+		'supplier_order' => array('cart-arrow-down', '#22A7D8'),
+		'dollyrevert' => array('dolly', '#E67E22'),
+		'supplier_invoice' => array('file-invoice-dollar', '#2E9E5B'),
+		'refresh' => array('arrow-rotate-left', '#3879B2'),
+	);
+	if (!function_exists('nsinfoFaIcon')) {
+		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
+	}
+	if (isset($map[$picto]) && function_exists('nsinfoFaIcon')) {
+		return nsinfoFaIcon($map[$picto][0], $map[$picto][1], 'solid', $moreclass);
+	}
+	return img_picto('', $picto, 'class="'.$moreclass.'"');
+}
+
+/**
  * Prépare l'en-tête des pages d'administration
  *
  * @return array

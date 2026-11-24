@@ -1,5 +1,10 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 24.0.0 - 24/11/2026
+- Numéro de module propre : 136510 (au lieu du 500000 du gabarit ModuleBuilder, partagé par plusieurs modules) ; désactiver puis réactiver le module après la mise à jour
+- Administration : pictos en Font Awesome 7 colorés (charte NS INFO) aussi dans la matrice des documents (sous-onglets Clients / Fournisseurs et titres des colonnes par document) et sur le bouton de remise à zéro des colonnes des listes, au lieu des pictos gris de Dolibarr
+- Commentaires du code traduits en français
+
 ## 23.3.15 - 23/11/2026
 - Listes aux colonnes déplaçables et redimensionnables : les onglets des modules externes qui sont des listes standard de Dolibarr (ex. « Suivi des modules » d'un tiers, core/tab/*.php) sont aussi pris en charge (poignées, ajustement à la largeur de la page), activables / désactivables dans la configuration comme les autres listes des modules externes
 - Listes aux colonnes déplaçables : listes des lignes de commandes (commande/list_det.php), des inventaires (product/inventory/list.php), des tâches d'un projet (projet/tasks.php), des paiements de charges fiscales/sociales (compta/sociales/payments.php), des articles de la base de connaissance (knowledgemanagement/knowledgerecord_list.php), des paiements de notes de frais (expensereport/payment/list.php), des bordereaux de remises de chèques (compta/paiement/cheque/list.php), des opérations diverses (compta/bank/various_payment/list.php), des déclarations de TVA (compta/tva/list.php) ; une liste dont le tableau n'a pas la classe « liste » est aussi prise en charge (tableau de la page avec une ligne de titres) et du temps consommé d'un projet ou d'une tâche (projet/tasks/time.php), activées à l'activation du module comme les autres (constantes créées ici)

@@ -42,7 +42,7 @@ class modNsdtools extends DolibarrModules
 	{
 		global $langs, $conf;
 		$this->db = $db;
-		$this->numero = 500000; // TODO Consulter https://wiki.dolibarr.org/index.php/List_of_modules_id pour réserver un numéro d'identifiant à votre module
+		$this->numero = 136510;
 		$this->rights_class = 'nsdtools';
 		$this->family = "NS INFO";
 		$this->module_position = '90';

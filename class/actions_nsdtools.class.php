@@ -38,7 +38,7 @@ require_once DOL_DOCUMENT_ROOT.'/core/class/commonhookactions.class.php';
 dol_include_once('/nsdtools/lib/nsdtools.lib.php');
 
 /**
- * Class ActionsNsdtools
+ * Classe ActionsNsdtools
  */
 class ActionsNsdtools extends CommonHookActions
 {
@@ -2466,10 +2466,10 @@ jQuery(function() {
 		global $langs;
 
 		if (!nsdtoolsDropzoneOnPage()) {
-			return '<!-- nsdtools drop zone : disabled for this page in the setup -->';
+			return '<!-- nsdtools zone de glisser-déposer : désactivée pour cette page dans la configuration -->';
 		}
 		if (!getDolGlobalString('MAIN_UPLOAD_DOC')) {
-			return '<!-- nsdtools drop zone : upload of documents disabled (MAIN_UPLOAD_DOC) -->';
+			return '<!-- nsdtools zone de glisser-déposer : envoi de documents désactivé (MAIN_UPLOAD_DOC) -->';
 		}
 		$langs->load('nsdtools@nsdtools');
 		$langs->load('other');

@@ -192,7 +192,7 @@ if ($sub == 'native') {
 	print '</table><br>';
 }
 
-print '<div class="tabsAction"><a class="butAction" href="'.$_SERVER['PHP_SELF'].'?sub='.$sub.'&action=resetmine&token='.newToken().'">'.img_picto('', 'refresh', 'class="pictofixedwidth"').$langs->trans('NsdtoolsListsResetMine').'</a></div>';
+print '<div class="tabsAction"><a class="butAction" href="'.$_SERVER['PHP_SELF'].'?sub='.$sub.'&action=resetmine&token='.newToken().'">'.nsdtoolsAdminObjectIcon('refresh').$langs->trans('NsdtoolsListsResetMine').'</a></div>';
 
 // Fin de page
 print dol_get_fiche_end();

@@ -228,11 +228,9 @@ if (empty($objects)) {
 	if (!isset($subtabs[$sub])) {
 		$sub = key($subtabs);
 	}
-	print '<style>
-</style>';
 	print '<div class="nsinfo-subtabs" role="tablist">';
 	foreach ($subtabs as $group => $groupinfo) {
-		print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$group.'" class="nsinfo-subtab'.($sub == $group ? ' active' : '').'" role="tab">'.img_picto('', $groupinfo[1], 'class="pictofixedwidth"').$langs->trans($groupinfo[0]).'</a>';
+		print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$group.'" class="nsinfo-subtab'.($sub == $group ? ' active' : '').'" role="tab">'.nsdtoolsAdminObjectIcon($groupinfo[1]).$langs->trans($groupinfo[0]).'</a>';
 	}
 	print '</div>';
 
@@ -257,7 +255,7 @@ if (empty($objects)) {
 	print '<th>'.$langs->trans('Parameter').'</th>';
 	print '<th class="center">'.$langs->trans('NsdtoolsAll').'</th>';
 	foreach ($objects as $obj) {
-		print '<th class="center">'.img_picto('', $obj['picto'], 'class="pictofixedwidth"').$langs->trans($obj['label']).'</th>';
+		print '<th class="center">'.nsdtoolsAdminObjectIcon($obj['picto']).$langs->trans($obj['label']).'</th>';
 	}
 	print '</tr>';
 
