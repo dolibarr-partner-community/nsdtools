@@ -11,7 +11,7 @@
 
 ### Version
 
-- Version : 24.0.2
+- Version : 24.0.3
 - Durée de garantie : 180 jours
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 19.0.0 - 24.0.x

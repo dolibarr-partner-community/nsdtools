@@ -52,7 +52,7 @@ dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
 $action = GETPOST('action', 'aZ09');
 $namemodule = preg_replace('/[^a-z0-9_]/', '', strtolower(GETPOST('namemodule', 'alpha')));
 if ($namemodule === '' || !is_dir(dol_buildpath('/'.$namemodule, 0))) {
-	$namemodule = 'nsinfo';
+	$namemodule = 'nsdtools';
 }
 // En-tête du module qui affiche l'onglet (même principe que changelog_module.php)
 if ($namemodule == 'factory') {

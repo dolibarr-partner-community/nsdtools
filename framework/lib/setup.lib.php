@@ -1582,7 +1582,7 @@ function nsdtoolsfw_nsinfo_check_access($permission, object $object = null, bool
 
 
     if (empty($moduleNameLowerCase)) {
-        $moduleNameLowerCase = 'nsinfo';
+        $moduleNameLowerCase = 'nsdtools';
     }
 
     if (!$user->admin) {
