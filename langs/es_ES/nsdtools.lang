@@ -13,17 +13,17 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-# Generic
+# Général
 #
 
-# Module label 'ModuleNsdtoolsName'
+# Libellé du module 'ModuleNsdtoolsName'
 ModuleNsdtoolsName=Herramientas para Dolibarr
-# Module description 'ModuleNsdtoolsDesc'
+# Description du module 'ModuleNsdtoolsDesc'
 ModuleNsdtoolsDesc=Herramientas para Dolibarr
 NsdtoolsDescription=Herramientas para Dolibarr
 
 #
-# Admin page
+# Page d'administration
 #
 NsdtoolsSetup=Herramientas para Dolibarr - Configuración
 Settings=Configuración
@@ -32,7 +32,7 @@ NsdtoolsAbout=Herramientas para Dolibarr - Acerca de
 NsdtoolsArea=Herramientas para Dolibarr
 NsdtoolsErrorNsinfoRequired=El framework NSINFO es obligatorio: el módulo "NS INFO" (nsinfo) debe estar instalado y activado antes de activar el módulo "Herramientas para Dolibarr".
 
-# Objects (tabs of the setup)
+# Objets (onglets de la configuration)
 NsdtoolsTabCustomer=Clientes
 NsdtoolsTabDocuments=Documentos
 NsdtoolsTabSupplier=Proveedores
@@ -47,7 +47,7 @@ NsdtoolsObjFactureRec=Plantillas de facturas
 NsdtoolsObjReception=Recepciones
 NsdtoolsObjInvoiceSupplierRec=Plantillas de facturas
 
-# General options (tab Settings)
+# Options générales (onglet Réglages)
 NSDTOOLS_GENERAL=Opciones generales (todos los objetos)
 NSDTOOLS_LISTSOPT=Listas (títulos fijos, desplazamiento)
 NSDTOOLS_DATES=Introducción de fechas (calendario NSINFO)
@@ -136,7 +136,7 @@ NsdtoolsRangeDays=día(s)
 NsdtoolsRangeFrom=Desde
 NsdtoolsRangeTo=hasta
 
-# Buttons of the cards (tab Settings, common to all the objects)
+# Boutons des fiches (onglet Réglages, communs à tous les objets)
 NSDTOOLS_BUTTONS=Botones de las fichas (comunes a todos los objetos)
 NSDTOOLS_HIDEDESC_LABEL=Etiqueta del botón "Activar la modificación masiva"
 NSDTOOLS_HIDEDESC_LABEL_Tooltip=Texto mostrado en el botón. Vacío: "Activar la modificación masiva" (traducido al idioma del usuario).
@@ -151,7 +151,7 @@ NSDTOOLS_SAVELINES_LABEL_Tooltip=Un solo botón guarda de una vez todos los camp
 NSDTOOLS_SAVELINES_COLOR=Color del botón "Guardar las líneas"
 NSDTOOLS_SAVELINES_COLOR_Tooltip=Color de fondo del botón (el texto se muestra en negro o en blanco según el color elegido). "Valor predeterminado": color estándar de los botones del tema.
 
-# Tabs Customers / Suppliers : table of the options by document
+# Onglets Clients / Fournisseurs : tableau des options par document
 NsdtoolsMatrixHelp=Una fila por opción, una columna por documento. Haga clic en un interruptor para cambiar la opción de un documento, o en la columna "Todos" para cambiarla en todos los documentos (interruptor pálido: opción activada en parte de los documentos). "—": opción no aplicable a este documento.
 NsdtoolsMatrixSection1=Botón "Activar la modificación masiva"
 NsdtoolsMatrixSection2=Campos de las líneas modificables cuando las descripciones están ocultas (borrador)
@@ -162,7 +162,7 @@ NsdtoolsMixed=Activada en parte de los documentos (haga clic para activarla en t
 NsdtoolsNotAvailable=Opción no aplicable a este documento (o función no utilizada: unidades de productos, módulo Márgenes)
 NsdtoolsNoObjectEnabled=Ningún módulo de estos documentos está activado.
 
-# Options of an object (tab of the object, %s = name of the object)
+# Options d'un objet (onglet de l'objet, %s = nom de l'objet)
 NsdtoolsSet_HIDEDESC=Mostrar el botón "Activar la modificación masiva"
 NsdtoolsSet_HIDEDESC_Tooltip=Añade en la ficha de un documento en estado borrador (o devuelto a modificación) un botón que oculta, solo para este documento, las descripciones de las líneas de productos / servicios: siguen visibles en la información emergente del producto, como cuando la opción "Mostrar las descripciones de productos en las líneas de artículos" de la configuración de productos está desactivada. El botón se muestra sea cual sea el valor de esta opción; también da acceso a la modificación de las líneas. Mientras las descripciones estén ocultas, los botones Validar, Clonar y Eliminar están desactivados. Los documentos PDF no se modifican.
 NsdtoolsSet_EDITLINES=Activar la modificación de las líneas
@@ -188,7 +188,7 @@ NsdtoolsSet_SAVELINES_NORMAL="Guardar las líneas" vuelve a "Visualización norm
 NsdtoolsSet_SAVELINES_NORMAL_Tooltip=Tras un guardado correcto de las líneas, el documento vuelve a la visualización normal (descripciones de las líneas mostradas, campos no modificables). En caso contrario, permanece en modo de entrada.
 
 #
-# Cards of the objects
+# Fiches des objets
 #
 NsdtoolsHideLinesDesc=Activar la modificación masiva
 NsdtoolsHideLinesDescTooltip=Modificar de una vez las líneas de este documento: los campos elegidos en la configuración (precio, cantidad, IVA, descuento…) pasan a ser modificables y se guardan juntos con el botón "Guardar las líneas". Las descripciones de las líneas están ocultas (visibles en la información emergente del producto). Los documentos PDF no se modifican.

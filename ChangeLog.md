@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 24.0.1 - 28/11/2026
+- Commentaires des fichiers de langue et du script des listes traduits en français ; dépôt GitHub déplacé vers dolibarr-partner-community/nsdtools
+
 ## 24.0.0 - 24/11/2026
 - Numéro de module propre : 136510 (au lieu du 500000 du gabarit ModuleBuilder, partagé par plusieurs modules) ; désactiver puis réactiver le module après la mise à jour
 - Administration : pictos en Font Awesome 7 colorés (charte NS INFO) aussi dans la matrice des documents (sous-onglets Clients / Fournisseurs et titres des colonnes par document) et sur le bouton de remise à zéro des colonnes des listes, au lieu des pictos gris de Dolibarr

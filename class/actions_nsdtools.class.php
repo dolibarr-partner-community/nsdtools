@@ -2266,7 +2266,7 @@ jQuery(function() {
 				w = Math.max(w, cw + (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0));
 			});
 			var capped = Math.ceil(w) + 2 > 420;
-			ws.push(Math.min(420, Math.max(40, Math.ceil(w) + 2)));	/* 420 px at most : a long text (note, description) would else make a huge column */
+			ws.push(Math.min(420, Math.max(40, Math.ceil(w) + 2)));	/* 420 px au maximum : un texte long (note, description) ferait sinon une colonne énorme */
 			rows.forEach(function(row) {	/* colonne coupée au maximum : son texte se termine par des points de suspension au lieu de déborder sur la colonne suivante */
 				var cell = cells(row)[i];
 				if (cell) { jQuery(cell).css(capped ? {overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"} : {overflow: "", textOverflow: "", whiteSpace: ""}); }

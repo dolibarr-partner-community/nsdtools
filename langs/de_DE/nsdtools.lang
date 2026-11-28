@@ -13,17 +13,17 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-# Generic
+# Général
 #
 
-# Module label 'ModuleNsdtoolsName'
+# Libellé du module 'ModuleNsdtoolsName'
 ModuleNsdtoolsName=Werkzeuge für Dolibarr
-# Module description 'ModuleNsdtoolsDesc'
+# Description du module 'ModuleNsdtoolsDesc'
 ModuleNsdtoolsDesc=Werkzeuge für Dolibarr
 NsdtoolsDescription=Werkzeuge für Dolibarr
 
 #
-# Admin page
+# Page d'administration
 #
 NsdtoolsSetup=Werkzeuge für Dolibarr - Einstellungen
 Settings=Einstellungen
@@ -32,7 +32,7 @@ NsdtoolsAbout=Werkzeuge für Dolibarr - Über
 NsdtoolsArea=Werkzeuge für Dolibarr
 NsdtoolsErrorNsinfoRequired=Das NSINFO-Framework ist erforderlich: Das Modul "NS INFO" (nsinfo) muss installiert und aktiviert sein, bevor das Modul "Werkzeuge für Dolibarr" aktiviert wird.
 
-# Objects (tabs of the setup)
+# Objets (onglets de la configuration)
 NsdtoolsTabCustomer=Kunden
 NsdtoolsTabDocuments=Dokumente
 NsdtoolsTabSupplier=Lieferanten
@@ -47,7 +47,7 @@ NsdtoolsObjFactureRec=Rechnungsvorlagen
 NsdtoolsObjReception=Wareneingänge
 NsdtoolsObjInvoiceSupplierRec=Rechnungsvorlagen
 
-# General options (tab Settings)
+# Options générales (onglet Réglages)
 NSDTOOLS_GENERAL=Allgemeine Optionen (alle Objekte)
 NSDTOOLS_LISTSOPT=Listen (fixierte Überschriften, Scrollen)
 NSDTOOLS_DATES=Datumseingabe (NSINFO-Kalender)
@@ -136,7 +136,7 @@ NsdtoolsRangeDays=Tag(e)
 NsdtoolsRangeFrom=Von
 NsdtoolsRangeTo=bis
 
-# Buttons of the cards (tab Settings, common to all the objects)
+# Boutons des fiches (onglet Réglages, communs à tous les objets)
 NSDTOOLS_BUTTONS=Schaltflächen der Karteikarten (gemeinsam für alle Objekte)
 NSDTOOLS_HIDEDESC_LABEL=Beschriftung der Schaltfläche "Massenbearbeitung aktivieren"
 NSDTOOLS_HIDEDESC_LABEL_Tooltip=Auf der Schaltfläche angezeigter Text. Leer: "Massenbearbeitung aktivieren" (in die Sprache des Benutzers übersetzt).
@@ -151,7 +151,7 @@ NSDTOOLS_SAVELINES_LABEL_Tooltip=Eine Schaltfläche speichert auf einmal alle ge
 NSDTOOLS_SAVELINES_COLOR=Farbe der Schaltfläche "Zeilen speichern"
 NSDTOOLS_SAVELINES_COLOR_Tooltip=Hintergrundfarbe der Schaltfläche (der Text wird je nach gewählter Farbe in Schwarz oder Weiß angezeigt). "Standardwert": Standardfarbe der Schaltflächen des Designs.
 
-# Tabs Customers / Suppliers : table of the options by document
+# Onglets Clients / Fournisseurs : tableau des options par document
 NsdtoolsMatrixHelp=Eine Zeile pro Option, eine Spalte pro Dokument. Auf einen Schalter klicken, um die Option eines Dokuments zu ändern, oder in der Spalte "Alle", um sie für alle Dokumente zu ändern (blasser Schalter: Option bei einigen Dokumenten aktiviert). "—": Option für dieses Dokument nicht anwendbar.
 NsdtoolsMatrixSection1=Schaltfläche "Massenbearbeitung aktivieren"
 NsdtoolsMatrixSection2=Bei ausgeblendeten Beschreibungen änderbare Zeilenfelder (Entwurf)
@@ -162,7 +162,7 @@ NsdtoolsMixed=Auf einigen Dokumenten aktiviert (klicken, um überall zu aktivier
 NsdtoolsNotAvailable=Option für dieses Dokument nicht anwendbar (oder Funktion nicht genutzt: Einheiten der Produkte, Modul Margen)
 NsdtoolsNoObjectEnabled=Kein Modul dieser Dokumente ist aktiviert.
 
-# Options of an object (tab of the object, %s = name of the object)
+# Options d'un objet (onglet de l'objet, %s = nom de l'objet)
 NsdtoolsSet_HIDEDESC=Schaltfläche "Massenbearbeitung aktivieren" anzeigen
 NsdtoolsSet_HIDEDESC_Tooltip=Fügt auf der Karte eines Dokuments im Entwurfsstatus (oder zurück in den Entwurf gesetzt) eine Schaltfläche hinzu, die nur für dieses Dokument die Beschreibungen der Produkt- / Dienstleistungszeilen ausblendet: Sie bleiben im Tooltip des Produkts sichtbar, so wie wenn die Option "Produktbeschreibungen in Positionszeilen anzeigen" in den Produkteinstellungen deaktiviert ist. Die Schaltfläche wird unabhängig vom Wert dieser Option angezeigt; sie ermöglicht außerdem die Bearbeitung der Zeilen. Solange die Beschreibungen ausgeblendet sind, sind die Schaltflächen Validieren, Klonen und Löschen deaktiviert. PDF-Dokumente werden nicht verändert.
 NsdtoolsSet_EDITLINES=Bearbeitung der Zeilen aktivieren
@@ -188,7 +188,7 @@ NsdtoolsSet_SAVELINES_NORMAL="Zeilen speichern" kehrt zu "Normale Anzeige" zurü
 NsdtoolsSet_SAVELINES_NORMAL_Tooltip=Nach erfolgreichem Speichern der Zeilen kehrt das Dokument zur normalen Anzeige zurück (Zeilenbeschreibungen angezeigt, Felder nicht änderbar). Andernfalls bleibt es im Eingabemodus.
 
 #
-# Cards of the objects
+# Fiches des objets
 #
 NsdtoolsHideLinesDesc=Massenbearbeitung aktivieren
 NsdtoolsHideLinesDescTooltip=Die Zeilen dieses Dokuments auf einmal ändern: Die in den Einstellungen gewählten Felder (Preis, Menge, USt., Rabatt …) werden bearbeitbar und gemeinsam über die Schaltfläche "Zeilen speichern" gespeichert. Die Zeilenbeschreibungen sind ausgeblendet (sichtbar im Tooltip des Produkts). PDF-Dokumente werden nicht verändert.

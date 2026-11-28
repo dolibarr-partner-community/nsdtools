@@ -13,17 +13,17 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-# Generic
+# Général
 #
 
-# Module label 'ModuleNsdtoolsName'
+# Libellé du module 'ModuleNsdtoolsName'
 ModuleNsdtoolsName=Tools for Dolibarr
-# Module description 'ModuleNsdtoolsDesc'
+# Description du module 'ModuleNsdtoolsDesc'
 ModuleNsdtoolsDesc=Tools for Dolibarr
 NsdtoolsDescription=Tools for Dolibarr
 
 #
-# Admin page
+# Page d'administration
 #
 NsdtoolsSetup=Tools for Dolibarr - Setup
 Settings=Settings
@@ -32,7 +32,7 @@ NsdtoolsAbout=Tools for Dolibarr - About
 NsdtoolsArea=Tools for Dolibarr
 NsdtoolsErrorNsinfoRequired=The NSINFO framework is required: the module "NS INFO" (nsinfo) must be installed and enabled before enabling the module "Tools for Dolibarr".
 
-# Objects (tabs of the setup)
+# Objets (onglets de la configuration)
 NsdtoolsTabCustomer=Customers
 NsdtoolsTabDocuments=Documents
 NsdtoolsTabSupplier=Suppliers
@@ -47,7 +47,7 @@ NsdtoolsObjFactureRec=Invoice templates
 NsdtoolsObjReception=Receptions
 NsdtoolsObjInvoiceSupplierRec=Invoice templates
 
-# General options (tab Settings)
+# Options générales (onglet Réglages)
 NSDTOOLS_GENERAL=General options (all the objects)
 NSDTOOLS_LISTSOPT=Lists (frozen titles, scrolling)
 NSDTOOLS_DATES=Date entry (NSINFO calendar)
@@ -136,7 +136,7 @@ NsdtoolsRangeDays=day(s)
 NsdtoolsRangeFrom=From
 NsdtoolsRangeTo=to
 
-# Buttons of the cards (tab Settings, common to all the objects)
+# Boutons des fiches (onglet Réglages, communs à tous les objets)
 NSDTOOLS_BUTTONS=Buttons of the cards (common to all the objects)
 NSDTOOLS_HIDEDESC_LABEL=Label of the button "Enable bulk editing"
 NSDTOOLS_HIDEDESC_LABEL_Tooltip=Text shown on the button. Empty: "Enable bulk editing" (translated in the language of the user).
@@ -151,7 +151,7 @@ NSDTOOLS_SAVELINES_LABEL_Tooltip=One button saves at once all the modified field
 NSDTOOLS_SAVELINES_COLOR=Color of the button "Save the lines"
 NSDTOOLS_SAVELINES_COLOR_Tooltip=Background color of the button (the text is shown in black or white according to the chosen color). "Default value": standard color of the buttons of the theme.
 
-# Tabs Customers / Suppliers : table of the options by document
+# Onglets Clients / Fournisseurs : tableau des options par document
 NsdtoolsMatrixHelp=One row by option, one column by document. Click a switch to change the option of one document, or in the column "All" to change it on all the documents (pale switch: option enabled on some of the documents). "—": option not applicable to this document.
 NsdtoolsMatrixSection1=Button "Enable bulk editing"
 NsdtoolsMatrixSection2=Fields of the lines modifiable when the descriptions are hidden (draft)
@@ -162,7 +162,7 @@ NsdtoolsMixed=Enabled on some of the documents (click to enable everywhere)
 NsdtoolsNotAvailable=Option not applicable to this document (or feature not used: units of products, Margins module)
 NsdtoolsNoObjectEnabled=No module of these documents is enabled.
 
-# Options of an object (tab of the object, %s = name of the object)
+# Options d'un objet (onglet de l'objet, %s = nom de l'objet)
 NsdtoolsSet_HIDEDESC=Show the button "Enable bulk editing"
 NsdtoolsSet_HIDEDESC_Tooltip=Adds on the card of a draft document (or a document back to draft) a button that hides, for this document only, the descriptions of the product / service lines: they remain visible in the tooltip of the product, as when the option "Display product descriptions in lines of items" of the products setup is disabled. The button is shown whatever the value of this option; it also gives access to the input of the lines. While the descriptions are hidden, the buttons Validate, Clone and Delete are disabled. PDF documents are not changed.
 NsdtoolsSet_EDITLINES=Enable the input of the lines
@@ -188,7 +188,7 @@ NsdtoolsSet_SAVELINES_NORMAL="Save the lines" goes back to "Normal display"
 NsdtoolsSet_SAVELINES_NORMAL_Tooltip=After a successful save of the lines, the document goes back to the normal display (descriptions of the lines shown, fields not modifiable). Otherwise, it stays in input mode.
 
 #
-# Cards of the objects
+# Fiches des objets
 #
 NsdtoolsHideLinesDesc=Enable bulk editing
 NsdtoolsHideLinesDescTooltip=Modify the lines of this document in one go: the fields chosen in the setup (price, quantity, VAT, discount…) become modifiable and are saved together by the button "Save the lines". The descriptions of the lines are hidden (visible in the tooltip of the product). PDF documents are not changed.

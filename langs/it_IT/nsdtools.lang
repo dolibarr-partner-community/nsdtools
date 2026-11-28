@@ -13,17 +13,17 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-# Generic
+# Général
 #
 
-# Module label 'ModuleNsdtoolsName'
+# Libellé du module 'ModuleNsdtoolsName'
 ModuleNsdtoolsName=Strumenti per Dolibarr
-# Module description 'ModuleNsdtoolsDesc'
+# Description du module 'ModuleNsdtoolsDesc'
 ModuleNsdtoolsDesc=Strumenti per Dolibarr
 NsdtoolsDescription=Strumenti per Dolibarr
 
 #
-# Admin page
+# Page d'administration
 #
 NsdtoolsSetup=Strumenti per Dolibarr - Impostazioni
 Settings=Impostazioni
@@ -32,7 +32,7 @@ NsdtoolsAbout=Strumenti per Dolibarr - Informazioni
 NsdtoolsArea=Strumenti per Dolibarr
 NsdtoolsErrorNsinfoRequired=Il framework NSINFO è obbligatorio: il modulo "NS INFO" (nsinfo) deve essere installato e attivato prima di attivare il modulo "Strumenti per Dolibarr".
 
-# Objects (tabs of the setup)
+# Objets (onglets de la configuration)
 NsdtoolsTabCustomer=Clienti
 NsdtoolsTabDocuments=Documenti
 NsdtoolsTabSupplier=Fornitori
@@ -47,7 +47,7 @@ NsdtoolsObjFactureRec=Modelli di fattura
 NsdtoolsObjReception=Ricezioni
 NsdtoolsObjInvoiceSupplierRec=Modelli di fattura
 
-# General options (tab Settings)
+# Options générales (onglet Réglages)
 NSDTOOLS_GENERAL=Opzioni generali (tutti gli oggetti)
 NSDTOOLS_LISTSOPT=Elenchi (intestazioni fisse, scorrimento)
 NSDTOOLS_DATES=Inserimento date (calendario NSINFO)
@@ -136,7 +136,7 @@ NsdtoolsRangeDays=giorno/i
 NsdtoolsRangeFrom=Dal
 NsdtoolsRangeTo=al
 
-# Buttons of the cards (tab Settings, common to all the objects)
+# Boutons des fiches (onglet Réglages, communs à tous les objets)
 NSDTOOLS_BUTTONS=Pulsanti delle schede (comuni a tutti gli oggetti)
 NSDTOOLS_HIDEDESC_LABEL=Etichetta del pulsante "Attiva modifica multipla"
 NSDTOOLS_HIDEDESC_LABEL_Tooltip=Testo mostrato sul pulsante. Vuoto: "Attiva modifica multipla" (tradotto nella lingua dell'utente).
@@ -151,7 +151,7 @@ NSDTOOLS_SAVELINES_LABEL_Tooltip=Un solo pulsante salva in una volta tutti i cam
 NSDTOOLS_SAVELINES_COLOR=Colore del pulsante "Salva le righe"
 NSDTOOLS_SAVELINES_COLOR_Tooltip=Colore di sfondo del pulsante (il testo è mostrato in nero o in bianco a seconda del colore scelto). "Valore predefinito": colore standard dei pulsanti del tema.
 
-# Tabs Customers / Suppliers : table of the options by document
+# Onglets Clients / Fournisseurs : tableau des options par document
 NsdtoolsMatrixHelp=Una riga per opzione, una colonna per documento. Fare clic su un interruttore per modificare l'opzione di un documento, oppure nella colonna "Tutti" per modificarla su tutti i documenti (interruttore pallido: opzione attiva su alcuni documenti). "—": opzione non applicabile a questo documento.
 NsdtoolsMatrixSection1=Pulsante "Attiva modifica multipla"
 NsdtoolsMatrixSection2=Campi delle righe modificabili quando le descrizioni sono nascoste (bozza)
@@ -162,7 +162,7 @@ NsdtoolsMixed=Attiva su alcuni documenti (clic per attivarla ovunque)
 NsdtoolsNotAvailable=Opzione non applicabile a questo documento (o funzione non usata: unità dei prodotti, modulo Margini)
 NsdtoolsNoObjectEnabled=Nessun modulo di questi documenti è attivato.
 
-# Options of an object (tab of the object, %s = name of the object)
+# Options d'un objet (onglet de l'objet, %s = nom de l'objet)
 NsdtoolsSet_HIDEDESC=Mostra il pulsante "Attiva modifica multipla"
 NsdtoolsSet_HIDEDESC_Tooltip=Aggiunge sulla scheda di un documento in stato bozza (o riportato in bozza) un pulsante che nasconde, solo per questo documento, le descrizioni delle righe di prodotti / servizi: restano visibili nel tooltip del prodotto, come quando l'opzione "Mostra le descrizioni dei prodotti nelle righe degli articoli" delle impostazioni dei prodotti è disattivata. Il pulsante è mostrato qualunque sia il valore di questa opzione; dà anche accesso alla modifica delle righe. Finché le descrizioni sono nascoste, i pulsanti Convalida, Clona ed Elimina sono disattivati. I documenti PDF non vengono modificati.
 NsdtoolsSet_EDITLINES=Attiva la modifica delle righe
@@ -188,7 +188,7 @@ NsdtoolsSet_SAVELINES_NORMAL="Salva le righe" torna a "Visualizzazione normale"
 NsdtoolsSet_SAVELINES_NORMAL_Tooltip=Dopo un salvataggio riuscito delle righe, il documento torna alla visualizzazione normale (descrizioni delle righe mostrate, campi non modificabili). Altrimenti resta in modalità inserimento.
 
 #
-# Cards of the objects
+# Fiches des objets
 #
 NsdtoolsHideLinesDesc=Attiva la modifica multipla
 NsdtoolsHideLinesDescTooltip=Modificare in una sola volta le righe di questo documento: i campi scelti nelle impostazioni (prezzo, quantità, IVA, sconto…) diventano modificabili e vengono salvati insieme con il pulsante "Salva le righe". Le descrizioni delle righe sono nascoste (visibili nel tooltip del prodotto). I documenti PDF non vengono modificati.
