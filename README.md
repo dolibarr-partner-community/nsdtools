@@ -11,18 +11,17 @@
 
 ### Version
 
-- Version : 24.0.1
+- Version : 24.0.2
 - Durée de garantie : 180 jours
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 19.0.0 - 24.0.x
-- NSINFO Framework : 24.0.8
+- NSINFO Framework : 24.0.8 (intégré au module)
 
 ## Liens
 
 - Support & Assistance : [Forum dolibarr.fr](https://dolibarr.fr) / Par mail à contact@ns-info.fr
 - Support déclaration : [Ticket](https://support.ns-info.fr/)
 - Documentation : [Wiki](https://www.ns-info.fr/)
-- Nsinfo Framework : [Télécharger Nsinfo](https://www.dolistore.com/product.php?id=713)
 - D'autres modules développés par NSINFO disponibles sur [Dolistore.com](https://www.dolistore.com/index.php?controller=search&orderby=position&orderway=desc&tag=&website=marketplace&search_query=NSINFO)
 
 ## Fonctionnalités
@@ -106,8 +105,7 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 
 ## Installation
 
-**Prérequis : le framework NSINFO (module « NS INFO ») doit être installé et activé, version 24.0.8 ou supérieure.**
-Sans lui, l'activation du module est refusée avec un message d'erreur.
+Le framework NSINFO est intégré au module (dossier `framework/`) : le module « NS INFO » n'est pas nécessaire. Il peut rester installé à côté, sans conflit.
 
 ### Méthode :
 

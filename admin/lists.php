@@ -44,10 +44,10 @@ require_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.formother.class.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
 dol_include_once('/nsdtools/lib/nsdtools.lib.php');
-dol_include_once('/nsinfo/lib/setup.lib.php');
+dol_include_once('/nsdtools/framework/lib/setup.lib.php');
 
 // Traductions
-$langs->loadLangs(array("admin", "nsinfo@nsinfo", "nsdtools@nsdtools"));
+$langs->loadLangs(array("admin", "nsdtoolsfw@nsdtools", "nsdtools@nsdtools"));
 
 // Contrôle d'accès
 if (!$user->admin) accessforbidden();
@@ -82,7 +82,7 @@ $defaultvalue = '';
 
 include DOL_DOCUMENT_ROOT.'/core/actions_setmoduleoptions.inc.php';
 
-nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue, $varcolor);
+nsdtoolsfw_nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue, $varcolor);
 
 // Listes des modules complémentaires (dossier custom), trouvées à la volée : déplaçables sauf désactivation ici (constante NSDTOOLS_LISTCOLS_OFF_<KEY>)
 if (in_array($action, array('customoff', 'customon')) && GETPOST('token', 'alpha') == newToken()) {
@@ -148,7 +148,7 @@ print '<style>
 </style>';
 print '<div class="nsinfo-subtabs" role="tablist">';
 foreach (array('native' => array('NsdtoolsSubNative', 'fa-columns', '#2e9e6b'), 'custom' => array('NsdtoolsSubCustom', 'fa-puzzle-piece', '#8e44ad')) as $subkey => $subtab) {
-	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$subkey.'" class="nsinfo-subtab'.($sub == $subkey ? ' active' : '').'" role="tab">'.nsinfoFaIcon(preg_replace('/^fa-/', '', $subtab[1]), $subtab[2], 'solid', 'paddingright').$langs->trans($subtab[0]).'</a>';
+	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$subkey.'" class="nsinfo-subtab'.($sub == $subkey ? ' active' : '').'" role="tab">'.nsdtoolsfw_nsinfoFaIcon(preg_replace('/^fa-/', '', $subtab[1]), $subtab[2], 'solid', 'paddingright').$langs->trans($subtab[0]).'</a>';
 }
 print '</div>';
 
@@ -157,7 +157,7 @@ if ($sub == 'native') {
 
 	// Titre de la section : l'onglet le dit déjà
 	ob_start();
-	nsinfoSetup($arrayofparameters);
+	nsdtoolsfw_nsinfoSetup($arrayofparameters);
 	print preg_replace('#^\s*<table class="centpercent notopnoleftnoright table-fiche-title.*?</table>\s*#s', '', ob_get_clean(), 1);
 } else {
 	print '<div class="opacitymedium">'.$langs->trans('NsdtoolsListsCustomHelp').'</div><br>';
@@ -178,7 +178,7 @@ if ($sub == 'native') {
 		$allon = ($nbon == count($modlists));
 		$picto = $allon ? img_picto($langs->trans('NsdtoolsModAllOn'), 'switch_on') : ($nbon ? img_picto($langs->trans('NsdtoolsModMixed'), 'switch_on', 'class="opacitymedium"') : img_picto($langs->trans('NsdtoolsModAllOff'), 'switch_off'));
 		// En-tête du module : son nom, ses listes, un interrupteur pour toutes ses listes
-		print '<tr class="liste_titre"><td>'.nsinfoFaIcon('puzzle-piece', '#8e44ad', 'solid', 'paddingright').'<strong>'.dol_escape_htmltag(nsdtoolsCustomModuleName($module)).'</strong> <span class="opacitymedium small">'.dol_escape_htmltag($module).'</span></td><td>';
+		print '<tr class="liste_titre"><td>'.nsdtoolsfw_nsinfoFaIcon('puzzle-piece', '#8e44ad', 'solid', 'paddingright').'<strong>'.dol_escape_htmltag(nsdtoolsCustomModuleName($module)).'</strong> <span class="opacitymedium small">'.dol_escape_htmltag($module).'</span></td><td>';
 		print '<a href="'.$_SERVER['PHP_SELF'].'?action='.($allon ? 'modoff' : 'modon').'&module='.urlencode($module).'&token='.newToken().'">'.$picto.'</a>';
 		print '</td><td class="opacitymedium small">'.$langs->trans('NsdtoolsListsOfModule', count($modlists)).'</td></tr>';
 		foreach ($modlists as $key => $list) {

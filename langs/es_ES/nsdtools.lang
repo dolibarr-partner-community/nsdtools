@@ -30,7 +30,6 @@ Settings=Configuración
 About=Acerca de
 NsdtoolsAbout=Herramientas para Dolibarr - Acerca de
 NsdtoolsArea=Herramientas para Dolibarr
-NsdtoolsErrorNsinfoRequired=El framework NSINFO es obligatorio: el módulo "NS INFO" (nsinfo) debe estar instalado y activado antes de activar el módulo "Herramientas para Dolibarr".
 
 # Objets (onglets de la configuration)
 NsdtoolsTabCustomer=Clientes

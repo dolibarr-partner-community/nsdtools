@@ -37,7 +37,7 @@ require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
 dol_include_once('/nsdtools/lib/nsdtools.lib.php');
 
-$langs->loadLangs(array("admin", "nsinfo@nsinfo", "nsdtools@nsdtools"));
+$langs->loadLangs(array("admin", "nsdtoolsfw@nsdtools", "nsdtools@nsdtools"));
 
 if (!$user->admin) {
 	accessforbidden();

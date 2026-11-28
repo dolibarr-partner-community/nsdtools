@@ -43,10 +43,10 @@ require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.formother.class.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
 dol_include_once('/nsdtools/lib/nsdtools.lib.php');
-dol_include_once('/nsinfo/lib/setup.lib.php');
+dol_include_once('/nsdtools/framework/lib/setup.lib.php');
 
 // Traductions
-$langs->loadLangs(array("admin", "nsinfo@nsinfo", "nsdtools@nsdtools"));
+$langs->loadLangs(array("admin", "nsdtoolsfw@nsdtools", "nsdtools@nsdtools"));
 
 // Contrôle d'accès
 if (!$user->admin) accessforbidden();
@@ -99,7 +99,7 @@ $defaultvalue = isset($arrayofparameters[$var]['default']) ? $arrayofparameters[
 
 include DOL_DOCUMENT_ROOT.'/core/actions_setmoduleoptions.inc.php';
 
-nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue, $varcolor, '', '', '', $arrayofparameters);
+nsdtoolsfw_nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue, $varcolor, '', '', '', $arrayofparameters);
 
 // Dates des pages des modules complémentaires (dossier custom), trouvées à la volée : calendrier et horloge sauf désactivation ici (constante NSDTOOLS_DATES_OFF_<KEY>)
 if (in_array($action, array('datesoff', 'dateson', 'datesalloff', 'datesallon')) && GETPOST('token', 'alpha') == newToken()) {
@@ -134,7 +134,7 @@ print dol_get_fiche_head($head, 'dates', $langs->trans("NsdtoolsSectionDates"), 
 
 print '<div class="nsinfo-subtabs" role="tablist">';
 foreach ($subtabs as $key => $subtab) {
-	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$key.'" class="nsinfo-subtab'.($sub == $key ? ' active' : '').'" role="tab">'.nsinfoFaIcon(preg_replace('/^fa-/', '', $subtab[1]), $subtab[2], 'solid', 'paddingright').$langs->trans($subtab[0]).'</a>';
+	print '<a href="'.$_SERVER['PHP_SELF'].'?sub='.$key.'" class="nsinfo-subtab'.($sub == $key ? ' active' : '').'" role="tab">'.nsdtoolsfw_nsinfoFaIcon(preg_replace('/^fa-/', '', $subtab[1]), $subtab[2], 'solid', 'paddingright').$langs->trans($subtab[0]).'</a>';
 }
 print '</div>';
 
@@ -149,7 +149,7 @@ if ($sub == 'custom') {
 	print '<div class="opacitymedium">'.$langs->trans('NsdtoolsDatesCustomHelp').'</div><br>';
 	print '<table class="tablens noborder" width="100%">';
 	print '<tr class="nstabletitle"><td>'.$langs->trans('Parameter').'</td><td>'.$langs->trans('Value').'</td><td> </td></tr>';
-	print '<tr class="liste_titre"><td>'.nsinfoFaIcon('puzzle-piece', '#8e44ad', 'solid', 'paddingright').'<strong>'.$langs->trans('NsdtoolsDatesCustomTitle').'</strong></td><td>';
+	print '<tr class="liste_titre"><td>'.nsdtoolsfw_nsinfoFaIcon('puzzle-piece', '#8e44ad', 'solid', 'paddingright').'<strong>'.$langs->trans('NsdtoolsDatesCustomTitle').'</strong></td><td>';
 	print '<a href="'.$_SERVER['PHP_SELF'].'?action='.($allon ? 'datesalloff' : 'datesallon').'&token='.newToken().'">'.img_picto($langs->trans($allon ? 'NsdtoolsModAllOn' : 'NsdtoolsModAllOff'), $allon ? 'switch_on' : 'switch_off').'</a>';
 	print '</td><td class="opacitymedium small">'.count($modules).'</td></tr>';
 	foreach ($modules as $datesmodule) {
@@ -162,7 +162,7 @@ if ($sub == 'custom') {
 } else {
 	// Le sous-onglet donne déjà le titre du tableau
 	ob_start();
-	nsinfoSetup($arrayofparameters);
+	nsdtoolsfw_nsinfoSetup($arrayofparameters);
 	print preg_replace('#^\s*<table class="centpercent notopnoleftnoright table-fiche-title.*?</table>\s*#s', '', ob_get_clean(), 1);
 }
 

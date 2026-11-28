@@ -101,17 +101,17 @@ class ActionsNsdtools extends CommonHookActions
 
 
 	/**
-	 * Page affichée dans l'application installable du module nspwadolibarr (fonction nsinfoIsPwaApp() du framework NSINFO)
+	 * Page affichée dans l'application installable du module nspwadolibarr (fonction nsdtoolsfw_nsinfoIsPwaApp() du framework NSINFO)
 	 *
 	 * @return bool
 	 */
 	private function nsinfoPwaApp()
 	{
-		if (!function_exists('nsinfoIsPwaApp')) {
-			dol_include_once('/nsinfo/lib/nsinfo.lib.php');
+		if (!function_exists('nsdtoolsfw_nsinfoIsPwaApp')) {
+			dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
 		}
 
-		return function_exists('nsinfoIsPwaApp') && nsinfoIsPwaApp();
+		return function_exists('nsdtoolsfw_nsinfoIsPwaApp') && nsdtoolsfw_nsinfoIsPwaApp();
 	}
 	/**
 	 * Constructeur
@@ -1680,14 +1680,14 @@ JS;
 			return '';
 		}
 		$langs->load('nsdtools@nsdtools');
-		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
+		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
 		$cfg = array(
 			'hidden' => empty($user->conf->NSDTOOLS_HIDEZONE) ? 0 : 1,
 			'url' => dol_buildpath('/nsdtools/ajax/hidezone.php', 1),
 			'tok' => newToken(),
 			't' => array('hide' => $langs->transnoentitiesnoconv('NsdtoolsZoneHide'), 'show' => $langs->transnoentitiesnoconv('NsdtoolsZoneShow')),
-			'iconHide' => function_exists('nsinfoFaIcon') ? nsinfoFaIcon('angles-up', '#5A2D82') : '',
-			'iconShow' => function_exists('nsinfoFaIcon') ? nsinfoFaIcon('angles-down', '#5A2D82') : '',
+			'iconHide' => function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('angles-up', '#5A2D82') : '',
+			'iconShow' => function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('angles-down', '#5A2D82') : '',
 		);
 		$nonce = getNonce();
 		$css = <<<'CSS'
@@ -1734,8 +1734,8 @@ JS;
 	{
 		global $langs;
 
-		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
-		$icon = function_exists('nsinfoFaIcon') ? nsinfoFaIcon('table-columns', '#3879B2') : '<span class="fa fa-columns"></span>';
+		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		$icon = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('table-columns', '#3879B2') : '<span class="fa fa-columns"></span>';
 		$cfg = array('key' => $key, 'off' => $off ? 1 : 0, 'icon' => $icon, 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities($off ? 'NsdtoolsColumnsOffTitle' : 'NsdtoolsColumnsOnTitle')));
 
 		return '<style>
@@ -1813,12 +1813,12 @@ jQuery(function() {
 		// Mode téléphone des listes : choix de l'utilisateur pour toutes ses listes (picto au bout du titre de la liste, « 1 » activé, « 2 » désactivé), sinon option NSDTOOLS_LISTCOLS_PHONE
 		$savedphone = (string) ($user->conf->NSDTOOLS_COLPHONE ?? '');
 		$phone = ($savedphone === '1' || ($savedphone !== '2' && getDolGlobalInt('NSDTOOLS_LISTCOLS_PHONE'))) ? 1 : 0;
-		$phoneicon = function_exists('nsinfoFaIcon') ? nsinfoFaIcon('mobile-screen-button') : '<span class="fa fa-mobile-alt"></span>';
+		$phoneicon = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('mobile-screen-button') : '<span class="fa fa-mobile-alt"></span>';
 		// Poignée des titres : picto grip-vertical de Font Awesome 7 (socle NSINFO), sinon les six petits carrés du CSS
-		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
-		$grip = function_exists('nsinfoFaIcon') ? nsinfoFaIcon('grip-vertical') : '';
+		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		$grip = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('grip-vertical') : '';
 		// Picto du choix « ajuster à la largeur de la page » (Font Awesome 7 du socle NSINFO, sinon Font Awesome de Dolibarr)
-		$fiticon = function_exists('nsinfoFaIcon') ? nsinfoFaIcon('arrows-left-right-to-line') : '<span class="fa fa-arrows-alt-h"></span>';
+		$fiticon = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('arrows-left-right-to-line') : '<span class="fa fa-arrows-alt-h"></span>';
 		$cfg = array('grip' => $grip, 'key' => $key, 'order' => is_array($saved) ? $saved : array(), 'selleft' => getDolGlobalInt('NSDTOOLS_LISTCOLS_SELLEFT') ? 1 : 0, 'autofit' => (getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') && getDolGlobalInt('NSDTOOLS_LISTCOLS_AUTOFIT')) ? 1 : 0, 'pin' => getDolGlobalInt('NSDTOOLS_LISTCOLS_PIN') ? 1 : 0, 'pinned' => is_array($savedpin) ? array_values($savedpin) : array(), 'hide' => getDolGlobalInt('NSDTOOLS_LISTCOLS_HIDE', 1) ? 1 : 0, 'hidetitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnHide')), 'pintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnPin')), 'unpintitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnUnpin')), 'resize' => getDolGlobalInt('NSDTOOLS_LISTCOLS_RESIZE') ? 1 : 0, 'widths' => (is_array($savedw) && $savedw) ? $savedw : new stdClass(), 'resizetitle' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnResize')), 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnGrip')), 'reset' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnReset')), 'nofit' => $nofit, 'nofitsaved' => $savednofit, 'fiticon' => $fiticon, 'fittitleon' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnFitOn')), 'fittitleoff' => dol_escape_htmltag($langs->transnoentities('NsdtoolsColumnFitOff')), 'phone' => $phone, 'phoneicon' => $phoneicon, 'phonetitle' => dol_escape_htmltag($langs->transnoentities($phone ? 'NsdtoolsColumnPhoneOn' : 'NsdtoolsColumnPhoneOff')));
 
 		return '<style>
@@ -2568,13 +2568,13 @@ jQuery(function($) {
 	{
 		global $langs;
 
-		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
-		if (!function_exists('nsinfoTimePickerLoad') || !is_file(dol_buildpath('/nsinfo/js/modules/timePicker.js', 0))) {
+		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		if (!function_exists('nsdtoolsfw_nsinfoTimePickerLoad') || !is_file(dol_buildpath('/nsdtools/framework/js/modules/timePicker.js', 0))) {
 			return '';
 		}
 		$langs->load('nsdtools@nsdtools');
 		$labels = array('ok' => $langs->transnoentities('NsdtoolsClockOk'), 'cancel' => $langs->transnoentities('NsdtoolsClockCancel'), 'now' => $langs->transnoentities('NsdtoolsClockNow'), 'clear' => $langs->transnoentities('NsdtoolsClockClear'));
-		$version = trim((string) @file_get_contents(dol_buildpath('/nsinfo/VERSION', 0)));
+		$version = trim((string) @file_get_contents(dol_buildpath('/nsdtools/framework/VERSION', 0)));
 
 		return '<script>
 jQuery(function() {
@@ -2621,7 +2621,7 @@ jQuery(function() {
 			}});
 		});
 	}
-	jQuery.getScript('.json_encode(dol_buildpath('/nsinfo/js/modules/timePicker.js', 1).'?v='.urlencode($version)).').done(function() {
+	jQuery.getScript('.json_encode(dol_buildpath('/nsdtools/framework/js/modules/timePicker.js', 1).'?v='.urlencode($version)).').done(function() {
 		jQuery.each(pairs, function(k, pair) { build(pair[0], pair[1]); });
 	});
 });
@@ -2827,15 +2827,15 @@ jQuery(function() {
 		if (!getDolGlobalInt('NSDTOOLS_PRODDATEC') || strpos((string) (isset($_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] : ''), '/product/list.php') === false) {
 			return '';
 		}
-		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
-		if (!function_exists('nsinfoRangePickerLoad')) {
+		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		if (!function_exists('nsdtoolsfw_nsinfoRangePickerLoad')) {
 			return '';
 		}
 		$langs->load('nsdtools@nsdtools');
 		$labels = array('today' => $langs->transnoentities('NsdtoolsRangeToday'), 'clear' => $langs->transnoentities('NsdtoolsRangeClear'), 'days' => $langs->transnoentities('NsdtoolsRangeDays'), 'from' => $langs->transnoentities('NsdtoolsRangeFrom'), 'to' => $langs->transnoentities('NsdtoolsRangeTo'), 'pick' => $langs->transnoentities('NsdtoolsRangePick'));
 		$range = $this->productDateRange();
 
-		return nsinfoRangePickerLoad().'<script'.(function_exists('getNonce') ? ' nonce="'.getNonce().'"' : '').'>
+		return nsdtoolsfw_nsinfoRangePickerLoad().'<script'.(function_exists('getNonce') ? ' nonce="'.getNonce().'"' : '').'>
 jQuery(function() {
 	if (typeof nsinfoRangePicker === "undefined") { return; }
 	var lang = '.json_encode(str_replace('_', '-', $langs->defaultlang)).', labels = '.json_encode($labels).';
@@ -2881,17 +2881,17 @@ jQuery(function() {
 	{
 		global $langs;
 
-		dol_include_once('/nsinfo/lib/nsinfo.lib.php');
-		if (!function_exists('nsinfoRangePickerLoad')) {
+		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		if (!function_exists('nsdtoolsfw_nsinfoRangePickerLoad')) {
 			return '';
 		}
 		$langs->load('nsdtools@nsdtools');
 		$labels = array('today' => $langs->transnoentities('NsdtoolsRangeToday'), 'clear' => $langs->transnoentities('NsdtoolsRangeClear'), 'days' => $langs->transnoentities('NsdtoolsRangeDays'), 'from' => $langs->transnoentities('NsdtoolsRangeFrom'), 'to' => $langs->transnoentities('NsdtoolsRangeTo'), 'pick' => $langs->transnoentities('NsdtoolsRangePick'), 'period' => $langs->transnoentities('NsdtoolsRangePeriod'), 'pickday' => $langs->transnoentities('NsdtoolsRangePickDay'));
 
-		$clockloader = (getDolGlobalInt('NSDTOOLS_TIMECLOCK') && function_exists('nsinfoTimePickerLoad') && is_file(dol_buildpath('/nsinfo/js/modules/timePicker.js', 0))) ? nsinfoTimePickerLoad() : '';
+		$clockloader = (getDolGlobalInt('NSDTOOLS_TIMECLOCK') && function_exists('nsdtoolsfw_nsinfoTimePickerLoad') && is_file(dol_buildpath('/nsdtools/framework/js/modules/timePicker.js', 0))) ? nsdtoolsfw_nsinfoTimePickerLoad() : '';
 		$clocklabels = array('ok' => $langs->transnoentities('NsdtoolsClockOk'), 'cancel' => $langs->transnoentities('NsdtoolsClockCancel'), 'now' => $langs->transnoentities('NsdtoolsClockNow'), 'clear' => $langs->transnoentities('NsdtoolsClockClear'));
 
-		return nsinfoRangePickerLoad().$clockloader.'<script>
+		return nsdtoolsfw_nsinfoRangePickerLoad().$clockloader.'<script>
 jQuery(function() {
 	if (typeof nsinfoRangePicker === "undefined") { return; }
 	var lang = '.json_encode(str_replace('_', '-', $langs->defaultlang)).', labels = '.json_encode($labels).', clockLabels = '.json_encode($clocklabels).';

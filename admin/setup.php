@@ -43,10 +43,10 @@ require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.formother.class.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
 dol_include_once('/nsdtools/lib/nsdtools.lib.php');
-dol_include_once('/nsinfo/lib/setup.lib.php');
+dol_include_once('/nsdtools/framework/lib/setup.lib.php');
 
 // Traductions
-$langs->loadLangs(array("admin", "nsinfo@nsinfo", "nsdtools@nsdtools"));
+$langs->loadLangs(array("admin", "nsdtoolsfw@nsdtools", "nsdtools@nsdtools"));
 
 // Contrôle d'accès
 if (!$user->admin) accessforbidden();
@@ -134,7 +134,7 @@ if ($action == 'reset' && in_array($var, array('NSDTOOLS_HIDEDESC_LABEL', 'NSDTO
 
 include DOL_DOCUMENT_ROOT.'/core/actions_setmoduleoptions.inc.php';
 
-nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue, $varcolor);
+nsdtoolsfw_nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue, $varcolor);
 
 // Libellés / couleurs des boutons non définis (valeurs par défaut) : affiche les valeurs réellement utilisées (libellé traduit, couleur des
 // boutons d'action du thème) au lieu d'un champ vide et d'une couleur noire (affichage seulement, rien d'enregistré)
@@ -170,7 +170,7 @@ print dol_get_fiche_head($head, 'settings', $langs->trans("Settings"), -1, "nsdt
 
 // Un onglet vertical par section d'options (les sections sont les titres du tableau ci-dessus), chacun avec son icône colorée ; l'onglet choisi est conservé
 ob_start();
-nsinfoSetup($arrayofparameters);
+nsdtoolsfw_nsinfoSetup($arrayofparameters);
 $html = ob_get_clean();
 $sections = array(
 	array('NsdtoolsSectionButtons', 'fa-palette', '#e67e22'),
@@ -189,9 +189,9 @@ if (count($parts) == count($sections)) {
 	// Onglets verticaux (socle NSINFO), le dernier ouvert est conservé
 	$vhead = array();
 	foreach ($sections as $i => $section) {
-		$vhead[] = array('#section'.$i, nsinfoFaIcon(preg_replace('/^fa-/', '', $section[1]), $section[2], 'solid', 'paddingright pictofixedwidth').dol_escape_htmltag($langs->trans($section[0])), 'section'.$i);
+		$vhead[] = array('#section'.$i, nsdtoolsfw_nsinfoFaIcon(preg_replace('/^fa-/', '', $section[1]), $section[2], 'solid', 'paddingright pictofixedwidth').dol_escape_htmltag($langs->trans($section[0])), 'section'.$i);
 	}
-	nsinfoVerticalTabsStart($vhead, '');
+	nsdtoolsfw_nsinfoVerticalTabsStart($vhead, '');
 	foreach ($parts as $i => $part) {
 		// L'onglet donne déjà le titre de la section
 		$part = preg_replace('#^\s*<table class="centpercent notopnoleftnoright table-fiche-title.*?</table>\s*#s', '', $part, 1);
@@ -213,7 +213,7 @@ jQuery(function() {
 	show(start);
 });
 </script>';
-	nsinfoVerticalTabsEnd();
+	nsdtoolsfw_nsinfoVerticalTabsEnd();
 } else {
 	print $html;
 }

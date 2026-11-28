@@ -63,13 +63,13 @@ class modNsdtools extends DolibarrModules
 		$this->module_parts = array(
 			'triggers' => 0,
 			'hooks' => array('main', 'productservicelist', 'propalcard', 'ordercard', 'expeditioncard', 'invoicecard', 'invoicereccard', 'supplier_proposalcard', 'ordersuppliercard', 'receptioncard', 'invoicesuppliercard', 'supplierinvoicereccard', 'pdfgeneration', 'mainloginpage'),
-			'css' => array('/nsdtools/css/nsdtools.css.php'),
+			'css' => array('/nsdtools/css/nsdtools.css.php', '/nsdtools/framework/css/nsinfo.css.php', '/nsdtools/framework/css/nsfa.css.php'),	// framework NSINFO embarqué (commande « framework »)
 			'js' => array('/nsdtools/js/nsdtools.js.php'),
 		);
 		$this->dirs = array("/nsdtools/temp");
 		$this->config_page_url = array("setup.php@nsdtools");
 		$this->hidden = false;
-		$this->depends = array('modNsinfo');	// Socle NSINFO (vérifié dans init() : activation refusée si non activé)
+		$this->depends = array();	// Framework NSINFO embarqué dans framework/ : le module nsinfo n'est plus nécessaire
 		$this->requiredby = array();
 		$this->conflictwith = array();
 		$this->langfiles = array("nsdtools@nsdtools");
@@ -156,14 +156,6 @@ class modNsdtools extends DolibarrModules
 	public function init($options = '')
 	{
 		global $langs;
-
-		// Le socle NSINFO (module nsinfo) doit être installé et activé
-		if (!isModEnabled('nsinfo')) {
-			$langs->load('nsdtools@nsdtools');
-			$this->error = $langs->trans('NsdtoolsErrorNsinfoRequired');
-			dol_syslog(get_class($this).'::init '.$this->error, LOG_ERR);
-			return 0;
-		}
 
 		$result = $this->_load_tables('/nsdtools/sql/');
 		if ($result < 0) {
