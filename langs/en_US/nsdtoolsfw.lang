@@ -1,0 +1,184 @@
+# Copie générée par framework.py depuis nsinfo 24.0.8 : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+# Copyright (C) 2022-2024 Nicolas SILOBRE <contact@ns-info.fr>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#
+# Générique
+#
+
+# Libellé du module 'ModuleNsinfoName'
+ModuleNsinfoName = NSINFO - Framework
+# Description du module 'ModuleNsinfoDesc'
+ModuleNsinfoDesc = Framework of functions for NSINFO modules and development
+NsinfoArea = NS INFO area
+
+NSINFOAboutDesc1=This module was developed by <b><a href ="https://www.ns-info.fr/" target="_blank">NSINFO SARL</a></b>
+NSINFOAboutDesc2=<br>Modules documentation <b><a href="https://www.ns-info.fr/documentation/" target="_blank">Wiki</a></b><br>Shop <b><a href="https://store.ns-info.fr" target="_blank" style="color: #5A2D82;">store.ns-info.fr</a></b>
+NSINFOAboutDesc3=<br>For any commercial or technical question or feedback,
+NSINFOAboutDesc4=<br>Contact us at <b><a href="mailto:contact@ns-info.fr">contact@ns-info.fr</a></b> or
+NSINFOAboutDesc45=<b>our support</b>
+
+NSINFOAboutDescDolistore=Find all our modules on the
+
+NSINFOChangeLog=ChangeLog
+
+#
+# Page d'administration
+#
+NsinfoSetup = Nsinfo module setup
+
+NsinfoSetupPage = NSINFO - Framework
+
+NSINFO_VERSIONMODULE=Show the module version (if possible)
+NSINFO_LASTVERSION=Disable the search for the modules version
+
+#
+# Page À propos
+#
+About = About
+NsinfoAbout = About Nsinfo
+NsinfoAboutPage = Nsinfo about page
+
+#
+# Page d'exemple
+#
+MyPageName = My page name
+
+#
+# Widget d'exemple
+#
+MyWidget = My widget
+MyWidgetDescription = My widget description
+
+SetDefault=Default value
+
+NSINFO_CSSSTATUS=Force the CSS for the objects status
+NSINFO_MENUMINIMIZED_SUBMENU=Collapsed menu: show the entries of the drop-down menus (refresh the page with Ctrl+F5 after a change)
+
+NSINFO_MinimizeMenu=Collapse the menu
+NSINFO_MaximizeMenu=Expand the menu
+NSINFO_DropZoneLabel=Drop your files here or click to choose them
+NSINFO_DropZoneSending=Uploading…
+
+NsinfoTradTab = Automatic translation
+NsinfoTradIntro = Choose a translation API: a "Translate" button appears next to each field to translate. The source language is the language of the user; the translated text fills the field (to save with Update).
+NsinfoTradProvider = Translation API
+NsinfoTradNone = (none)
+NsinfoTradKey = API key
+NsinfoTradKeyDeepl = Authentication key of the DeepL API (DeepL API Free or Pro account, Account page)
+NsinfoTradKeyGoogle = API key of a Google Cloud project where the Cloud Translation API is enabled (billing must be enabled on the project)
+NsinfoTradKeyAzure = Key of the Translator resource (Azure Portal > Keys and Endpoint)
+NsinfoTradKeyLibre = API key: required on libretranslate.com, optional on a self-hosted instance (depends on its setup)
+NsinfoTradPlan = Plan
+NsinfoTradRegion = Region
+NsinfoTradRegionAzure = Region of the resource (e.g. francecentral): required for a regional or multi-service resource, not needed for a global Translator resource
+NsinfoTradEndpoint = Service URL
+NsinfoTradEndpointAzure = Endpoint (the global Microsoft service by default)
+NsinfoTradEndpointLibre = URL of the instance, without /translate (https://libretranslate.com or your server)
+NsinfoTradEndpointLingva = URL of the Lingva instance, without /api (a public instance can be unavailable: prefer your own)
+NsinfoTradEmail = Email (optional)
+NsinfoTradEmailMymemory = Sent in the "de" parameter: raises the daily limit of MyMemory
+NsinfoTradConditions = Terms of use
+NsinfoTradDoc = API documentation
+NsinfoTradTest = Test (French to English)
+NsinfoTradNotConfigured = Translation API not set up: choose one and fill in its settings (Setup > Automatic translation)
+NsinfoTradBadLanguages = Source and target languages are the same or not supported
+NsinfoTradUserLangUnknown = The language of the user is not one of the 5 languages of the module (English, French, German, Italian, Spanish)
+NsinfoTradNotText = This field is not a text
+NsinfoTradNoSource = Nothing to translate: the field is empty in the source language (%s)
+NsinfoTradButton = Translate from my language (%s)
+NsinfoTradShort = Translate
+NsinfoTradDone = Text translated: save it with Update
+NsinfoTradCondDeepl = <ul><li><b>Free</b> plan: 500,000 characters per month at no cost; once the quota is reached, translation is refused until the next month. <b>Pro</b> plan: billed on usage.</li><li>The service uses the host <code>api-free.deepl.com</code> (Free) or <code>api.deepl.com</code> (Pro): the plan chosen must match the key.</li><li>HTML tags are kept.</li><li>An API key is obtained in the DeepL API account (check the exact form of a Free key in your account).</li></ul>
+NsinfoTradCondGoogle = <ul><li>Cloud Translation Basic (v2): 500,000 characters per month free, then about $20 per million characters (check Google's pricing page).</li><li>A Google Cloud project with billing enabled is required, even for the free quota.</li><li>Authentication by API key; the Cloud Translation API must be enabled in the project.</li><li>HTML tags are kept.</li></ul>
+NsinfoTradCondAzure = <ul><li><b>F0</b> free tier: 2 million characters per month; beyond that, pay-as-you-go (about $10 per million, third-party source to check).</li><li>An Azure subscription and a <i>Translator</i> resource are required; key and region come from the Azure Portal.</li><li>Document translation is not included in the free tier (not used here).</li><li>HTML tags are kept.</li></ul>
+NsinfoTradCondLibretranslate = <ul><li>Hosted service <code>libretranslate.com</code>: paid API key (about $9 per month, 80 requests per minute) for production use.</li><li><b>Free if you host it yourself</b> (Docker or pip): enter the URL of your server; the key is optional depending on its setup.</li><li>Third-party public instances exist but can change or require a key.</li><li>HTML tags are kept.</li></ul>
+NsinfoTradCondMymemory = <ul><li>Free, no key: about 5,000 characters per day anonymously, about 50,000 with an email address (the unit, characters or words, is to check on the MyMemory limits page).</li><li>500 bytes maximum per request: the module cuts the text automatically.</li><li>Plain text only: HTML tags are removed before translation.</li><li>Translation memory plus machine translation: quality varies.</li></ul>
+NsinfoTradCondLingva = <ul><li>Free, no key or account.</li><li>Open front end querying Google Translate without an official API: operation is not guaranteed.</li><li>Public instances (for example lingva.ml) are run by volunteers and can be unavailable or limited: prefer your own instance.</li><li>Plain text only: HTML tags are removed before translation.</li></ul>
+NsinfoTradLinkSignup = Create an account / get an API key
+NsinfoTradLinkKeys = Manage my API keys
+NsinfoTradLinkEnable = Enable the Cloud Translation API (Google Cloud project)
+NsinfoTradLinkCreate = Create a Translator resource (Azure Portal)
+NsinfoTradLinkPricing = Pricing and free tier
+NsinfoTradLinkSelfHost = Install LibreTranslate on your own server (free)
+NsinfoTradLinkLimits = MyMemory usage limits
+NsinfoTradLinkInstances = List of Lingva instances and installation
+NsinfoTradPosition = Position of the translation picto
+NsinfoTradPosRight = On the right of the field
+NsinfoTradPosTop = Inside the field, top right
+NsinfoTradPosBottom = Inside the field, bottom right
+NsinfoTradPositionHelp = The picto appears beside the fields only when an API is set up:
+NsinfoTradScope = Scope of the settings
+NsinfoTradScopeGlobal = Common to all the modules (Dolibarr)
+NsinfoTradScopeModule = Specific to the module %s
+NsinfoTradScopeHelp = Common: the same API for all the NS INFO modules. Specific: this module has its own API, keys and position (the other modules keep the common settings).
+NsinfoTradColor = Color of the picto
+NsinfoTradColorReset = Back to the default green
+NsinfoTradFields = Fields with the picto
+NsinfoTradFieldsHelp = The picto appears only on the ticked fields (none by default).
+NsinfoTradSubApi = API and display
+NsinfoDropTitle = Insert HTML: drag and drop a file here
+NsinfoDropHelp = .html, .htm or .txt file, or a text dragged from an editor: its content replaces the HTML code below.
+NsinfoDropButton = Choose an HTML file
+NsinfoDropConfirm = The current HTML code will be replaced. Continue?
+NsinfoDropDone = HTML code replaced: save it
+NsinfoHtmlImport = Import HTML code
+NsinfoHtmlImportHelp = The HTML file (.html, .htm or .txt) replaces the HTML code.
+NsinfoHtmlImportDrop = Drop the HTML file here or click to choose it
+NsinfoHtmlImportEmpty = Empty, too big (1 MB at most) or unreadable file
+NsinfoHtmlImportDone = HTML code replaced by the file
+NsinfoResetDefault = Reset to default
+NsinfoResetDefaultConfirm = Reset these settings to their default value?
+NsinfoDefaultsDiffer = %s setting(s) differ from the default value.
+NsinfoResetAllDefaults = Reset all to default
+NsinfoCfgTab = Settings backup
+NsinfoCfgIntro = Save the settings of this module in a JSON file to transfer them to another Dolibarr, then import this file on the other installation.
+NsinfoCfgExport = Export
+NsinfoCfgImport = Import
+NsinfoCfgNone = No setting saved for this module.
+NsinfoCfgSecret = Sensitive setting (password, key, token): not exported unless the box below is ticked
+NsinfoCfgWithSecrets = Also include passwords, keys and tokens (the file must be protected)
+NsinfoCfgDrop = Drop the JSON file here or click to choose it
+NsinfoCfgOrPaste = Or paste the content of the file
+NsinfoCfgInvalid = Invalid file: it is not a settings backup of a NS INFO module.
+NsinfoCfgOtherModule = This file is the backup of the module "%s" and not of "%s".
+NsinfoCfgImported = %s setting(s) imported.
+NsinfoCfgSkipped = %s setting(s) ignored (outside the module).
+NsinfoCfgReset = %s setting(s) reset to zero (not in the file).
+NsinfoCfgImportHelp = Only the settings whose name starts with %s are imported; the ones already present are replaced and the ones that are not in the file are reset to zero.
+NsinfoCfgCount = %s setting(s) saved in this module, including %s sensitive (password, key, token).
+NsinfoCfgShowDetail = Show the detail of the settings (to choose the ones to export)
+NsinfoTradScopeForced = Scope imposed by this module (cannot be changed).
+
+# Onglet « Modules NS INFO »
+NsinfoModsTab = NS INFO modules
+NsinfoModsHelp = %s NS INFO modules installed, %s enabled. Reloading a module = disabling then enabling it again (menus, permissions, constants and hooks refreshed, settings kept): do it after each update.
+NsinfoModsReloadAll = Reload enabled modules
+NsinfoModsReloadAllConfirm = Disable then enable again the %s enabled NS INFO modules?
+NsinfoModsEnableAll = Enable disabled modules
+NsinfoModsEnableAllConfirm = Enable the %s disabled NS INFO modules?
+NsinfoModsReload = Reload
+NsinfoModsReloadOne = Disable then enable this module again
+NsinfoModsDisableConfirm = Disable module %s?
+NsinfoModsDone = %s module(s) processed
+NsinfoModsErrors = Errors:
+NsinfoModsOn = Enabled modules
+NsinfoModsOff = Disabled modules
+NsinfoModsNsinfoRequired = The NSINFO - Framework module cannot be disabled from this page (NS INFO modules depend on it)
+NsinfoModsNotReenabled = module left disabled after the reload: enable it manually
+NsinfoModsDateInstall = Installation
+NsinfoModsDateUpdate = Update
+NsinfoModsDateReload = Reactivation
+NsinfoModsDir = Folder

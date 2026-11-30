@@ -1,0 +1,183 @@
+# Copie générée par framework.py depuis nsinfo 24.0.8 : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+# Copyright (C) 2026 Nicolas SILOBRE <contact@ns-info.fr>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+#
+# Allgemein
+#
+
+# Libellé du module 'ModuleNsinfoName'
+ModuleNsinfoName = NSINFO - Framework
+# Description du module 'ModuleNsinfoDesc'
+ModuleNsinfoDesc = Funktions-Framework für die NSINFO-Module und -Entwicklung
+NsinfoArea = NS INFO Bereich
+
+NSINFOAboutDesc1=Dieses Modul wurde von <b><a href ="https://www.ns-info.fr/" target="_blank">NSINFO SARL</a></b> entwickelt
+NSINFOAboutDesc2=<br>Dokumentation der Module <b><a href="https://www.ns-info.fr/documentation/" target="_blank">Wiki</a></b><br>Shop <b><a href="https://store.ns-info.fr" target="_blank" style="color: #5A2D82;">store.ns-info.fr</a></b>
+NSINFOAboutDesc3=<br>Für kaufmännische oder technische Fragen oder Rückmeldungen,
+NSINFOAboutDesc4=<br>kontaktieren Sie uns unter <b><a href="mailto:contact@ns-info.fr">contact@ns-info.fr</a></b> oder
+NSINFOAboutDesc45=<b>unseren Support</b>
+
+NSINFOAboutDescDolistore=Alle unsere Module finden Sie im
+
+NSINFOChangeLog=ChangeLog
+
+#
+# Verwaltungsseite
+#
+NsinfoSetup = Konfiguration des Moduls Nsinfo
+
+NsinfoSetupPage = NSINFO - Framework
+
+NSINFO_VERSIONMODULE=Modulversion anzeigen (falls möglich)
+NSINFO_LASTVERSION=Suche nach der Version der Module deaktivieren
+
+#
+# Seite Über
+#
+About = Über
+NsinfoAbout = Über Nsinfo
+NsinfoAboutPage = Seite Über Nsinfo
+
+#
+# Beispielseite
+#
+MyPageName = Name meiner Seite
+
+#
+# Beispiel-Widget
+#
+MyWidget = Mein Widget
+MyWidgetDescription = Beschreibung meines Widgets
+
+SetDefault=Standardwert
+
+NSINFO_CSSSTATUS=CSS für den Status der Objekte erzwingen
+NSINFO_MENUMINIMIZED_SUBMENU=Eingeklapptes Menü: Einträge der Aufklappmenüs anzeigen (Seite nach einer Änderung mit Strg+F5 neu laden)
+
+NSINFO_MinimizeMenu=Menü einklappen
+NSINFO_MaximizeMenu=Menü ausklappen
+NSINFO_DropZoneLabel=Dateien hier ablegen oder klicken, um sie auszuwählen
+NSINFO_DropZoneSending=Wird hochgeladen…
+
+NsinfoTradTab = Automatische Übersetzung
+NsinfoTradIntro = Wählen Sie eine Übersetzungs-API: Neben jedem zu übersetzenden Feld erscheint eine Schaltfläche „Übersetzen“. Die Ausgangssprache ist die Sprache des Benutzers; der übersetzte Text füllt das Feld (mit Aktualisieren speichern).
+NsinfoTradProvider = Übersetzungs-API
+NsinfoTradNone = (keine)
+NsinfoTradKey = API-Schlüssel
+NsinfoTradKeyDeepl = Authentifizierungsschlüssel der DeepL-API (DeepL-API-Free- oder Pro-Konto, Seite Konto)
+NsinfoTradKeyGoogle = API-Schlüssel eines Google-Cloud-Projekts, in dem die Cloud Translation API aktiviert ist (die Abrechnung des Projekts muss aktiviert sein)
+NsinfoTradKeyAzure = Schlüssel der Translator-Ressource (Azure Portal > Schlüssel und Endpunkt)
+NsinfoTradKeyLibre = API-Schlüssel: bei libretranslate.com erforderlich, bei einer selbst gehosteten Instanz optional (je nach Konfiguration)
+NsinfoTradPlan = Tarif
+NsinfoTradRegion = Region
+NsinfoTradRegionAzure = Region der Ressource (z. B. francecentral): für eine regionale oder Multi-Service-Ressource erforderlich, für eine globale Translator-Ressource nicht nötig
+NsinfoTradEndpoint = URL des Dienstes
+NsinfoTradEndpointAzure = Endpunkt (standardmäßig der globale Microsoft-Dienst)
+NsinfoTradEndpointLibre = URL der Instanz, ohne /translate (https://libretranslate.com oder Ihr Server)
+NsinfoTradEndpointLingva = URL der Lingva-Instanz, ohne /api (eine öffentliche Instanz kann nicht verfügbar sein: bevorzugen Sie Ihre eigene)
+NsinfoTradEmail = E-Mail (optional)
+NsinfoTradEmailMymemory = Im Parameter „de“ übergeben: erhöht das Tageslimit von MyMemory
+NsinfoTradConditions = Nutzungsbedingungen
+NsinfoTradDoc = API-Dokumentation
+NsinfoTradTest = Testen (Französisch nach Englisch)
+NsinfoTradNotConfigured = Übersetzungs-API nicht eingerichtet: Wählen Sie eine aus und füllen Sie ihre Einstellungen aus (Einstellungen > Automatische Übersetzung)
+NsinfoTradBadLanguages = Ausgangs- und Zielsprache sind identisch oder werden nicht unterstützt
+NsinfoTradUserLangUnknown = Die Sprache des Benutzers ist keine der 5 Sprachen des Moduls (Englisch, Französisch, Deutsch, Italienisch, Spanisch)
+NsinfoTradNotText = Dieses Feld ist kein Text
+NsinfoTradNoSource = Nichts zu übersetzen: Das Feld ist in der Ausgangssprache leer (%s)
+NsinfoTradButton = Aus meiner Sprache übersetzen (%s)
+NsinfoTradShort = Übersetzen
+NsinfoTradDone = Text übersetzt: mit Aktualisieren speichern
+NsinfoTradCondDeepl = <ul><li>Tarif <b>Free</b>: 500.000 Zeichen pro Monat kostenlos; ist das Kontingent erreicht, wird die Übersetzung bis zum nächsten Monat abgelehnt. Tarif <b>Pro</b>: nutzungsabhängig abgerechnet.</li><li>Der Dienst verwendet den Host <code>api-free.deepl.com</code> (Free) oder <code>api.deepl.com</code> (Pro): Der gewählte Tarif muss zum Schlüssel passen.</li><li>HTML-Tags bleiben erhalten.</li><li>Ein API-Schlüssel wird im DeepL-API-Konto erstellt (die genaue Form eines Free-Schlüssels bitte in Ihrem Konto prüfen).</li></ul>
+NsinfoTradCondGoogle = <ul><li>Cloud Translation Basic (v2): 500.000 Zeichen pro Monat kostenlos, danach etwa 20 $ pro Million Zeichen (Preis auf der Preisseite von Google prüfen).</li><li>Ein Google-Cloud-Projekt mit aktivierter Abrechnung ist erforderlich, auch für das kostenlose Kontingent.</li><li>Authentifizierung per API-Schlüssel; die Cloud Translation API muss im Projekt aktiviert sein.</li><li>HTML-Tags bleiben erhalten.</li></ul>
+NsinfoTradCondAzure = <ul><li>Kostenlose Stufe <b>F0</b>: 2 Millionen Zeichen pro Monat; darüber hinaus nutzungsabhängige Abrechnung (etwa 10 $ pro Million, Drittquelle, bitte prüfen).</li><li>Ein Azure-Abonnement und eine <i>Translator</i>-Ressource sind erforderlich; Schlüssel und Region stellt das Azure Portal bereit.</li><li>Die Dokumentübersetzung ist in der kostenlosen Stufe nicht enthalten (hier nicht verwendet).</li><li>HTML-Tags bleiben erhalten.</li></ul>
+NsinfoTradCondLibretranslate = <ul><li>Gehosteter Dienst <code>libretranslate.com</code>: kostenpflichtiger API-Schlüssel (etwa 9 $ pro Monat, 80 Anfragen pro Minute) für den Produktiveinsatz.</li><li><b>Kostenlos, wenn Sie ihn selbst hosten</b> (Docker oder pip): Geben Sie die URL Ihres Servers an; der Schlüssel ist je nach Konfiguration optional.</li><li>Öffentliche Instanzen von Dritten existieren, können sich aber ändern oder einen Schlüssel verlangen.</li><li>HTML-Tags bleiben erhalten.</li></ul>
+NsinfoTradCondMymemory = <ul><li>Kostenlos, ohne Schlüssel: etwa 5.000 Zeichen pro Tag anonym, etwa 50.000 mit einer E-Mail-Adresse (die Einheit, Zeichen oder Wörter, bitte auf der Limit-Seite von MyMemory prüfen).</li><li>Höchstens 500 Bytes pro Anfrage: Das Modul teilt den Text automatisch auf.</li><li>Nur reiner Text: HTML-Tags werden vor der Übersetzung entfernt.</li><li>Übersetzungsspeicher plus maschinelle Übersetzung: Die Qualität schwankt.</li></ul>
+NsinfoTradCondLingva = <ul><li>Kostenlos, ohne Schlüssel oder Konto.</li><li>Freie Oberfläche, die Google Translate ohne offizielle API abfragt: Der Betrieb ist nicht garantiert.</li><li>Öffentliche Instanzen (z. B. lingva.ml) werden von Freiwilligen betrieben und können nicht verfügbar oder eingeschränkt sein: Bevorzugen Sie Ihre eigene Instanz.</li><li>Nur reiner Text: HTML-Tags werden vor der Übersetzung entfernt.</li></ul>
+NsinfoTradLinkSignup = Konto erstellen / API-Schlüssel erhalten
+NsinfoTradLinkKeys = Meine API-Schlüssel verwalten
+NsinfoTradLinkEnable = Cloud Translation API aktivieren (Google-Cloud-Projekt)
+NsinfoTradLinkCreate = Translator-Ressource erstellen (Azure Portal)
+NsinfoTradLinkPricing = Preise und kostenlose Stufe
+NsinfoTradLinkSelfHost = LibreTranslate auf dem eigenen Server installieren (kostenlos)
+NsinfoTradLinkLimits = Nutzungslimits von MyMemory
+NsinfoTradLinkInstances = Liste der Lingva-Instanzen und Installation
+NsinfoTradPosition = Position des Übersetzungssymbols
+NsinfoTradPosRight = Rechts neben dem Feld
+NsinfoTradPosTop = Im Feld, oben rechts
+NsinfoTradPosBottom = Im Feld, unten rechts
+NsinfoTradPositionHelp = Das Symbol erscheint neben den Feldern nur, wenn eine API eingerichtet ist:
+NsinfoTradScope = Geltungsbereich der Einstellungen
+NsinfoTradScopeGlobal = Gemeinsam für alle Module (Dolibarr)
+NsinfoTradScopeModule = Spezifisch für das Modul %s
+NsinfoTradScopeHelp = Gemeinsam: dieselbe API für alle NS-INFO-Module. Spezifisch: Dieses Modul hat eigene API, Schlüssel und Position (die anderen Module behalten die gemeinsamen Einstellungen).
+NsinfoTradColor = Farbe des Symbols
+NsinfoTradColorReset = Standardgrün wiederherstellen
+NsinfoTradFields = Felder mit dem Symbol
+NsinfoTradFieldsHelp = Das Symbol erscheint nur bei den angekreuzten Feldern (standardmäßig keines).
+NsinfoTradSubApi = API und Anzeige
+NsinfoDropTitle = HTML einfügen: Datei hierher ziehen
+NsinfoDropHelp = Datei .html, .htm oder .txt oder ein aus einem Editor gezogener Text: Ihr Inhalt ersetzt den HTML-Code unten.
+NsinfoDropButton = HTML-Datei auswählen
+NsinfoDropConfirm = Der aktuelle HTML-Code wird ersetzt. Fortfahren?
+NsinfoDropDone = HTML-Code ersetzt: bitte speichern
+NsinfoHtmlImport = HTML-Code importieren
+NsinfoHtmlImportHelp = Die HTML-Datei (.html, .htm oder .txt) ersetzt den HTML-Code.
+NsinfoHtmlImportDrop = HTML-Datei hier ablegen oder zum Auswählen klicken
+NsinfoHtmlImportEmpty = Datei leer, zu groß (höchstens 1 MB) oder nicht lesbar
+NsinfoHtmlImportDone = HTML-Code durch die Datei ersetzt
+NsinfoResetDefault = Auf Standard zurücksetzen
+NsinfoResetDefaultConfirm = Diese Einstellungen auf den Standardwert zurücksetzen?
+NsinfoDefaultsDiffer = %s Einstellung(en) weichen vom Standardwert ab.
+NsinfoResetAllDefaults = Alle auf Standard zurücksetzen
+NsinfoCfgTab = Sicherung der Einstellungen
+NsinfoCfgIntro = Speichern Sie die Einstellungen dieses Moduls in einer JSON-Datei, um sie auf ein anderes Dolibarr zu übertragen, und importieren Sie diese Datei dann auf der anderen Installation.
+NsinfoCfgExport = Exportieren
+NsinfoCfgImport = Importieren
+NsinfoCfgNone = Keine Einstellung für dieses Modul gespeichert.
+NsinfoCfgSecret = Sensible Einstellung (Passwort, Schlüssel, Token): wird nur exportiert, wenn das Kästchen unten angekreuzt ist
+NsinfoCfgWithSecrets = Auch Passwörter, Schlüssel und Token einbeziehen (die Datei muss geschützt werden)
+NsinfoCfgDrop = JSON-Datei hier ablegen oder zum Auswählen klicken
+NsinfoCfgOrPaste = Oder den Inhalt der Datei einfügen
+NsinfoCfgInvalid = Ungültige Datei: Es handelt sich nicht um eine Einstellungssicherung eines NS INFO-Moduls.
+NsinfoCfgOtherModule = Diese Datei ist die Sicherung des Moduls „%s“ und nicht von „%s“.
+NsinfoCfgImported = %s Einstellung(en) importiert.
+NsinfoCfgSkipped = %s Einstellung(en) ignoriert (außerhalb des Moduls).
+NsinfoCfgImportHelp = Nur Einstellungen, deren Name mit %s beginnt, werden importiert; bereits vorhandene werden ersetzt.
+NsinfoCfgCount = %s Einstellung(en) in diesem Modul gespeichert, davon %s sensibel (Passwort, Schlüssel, Token).
+NsinfoCfgShowDetail = Details der Einstellungen anzeigen (zur Auswahl der zu exportierenden)
+NsinfoTradScopeForced = Von diesem Modul vorgegebener Geltungsbereich (nicht änderbar).
+
+# Onglet « Modules NS INFO »
+NsinfoModsTab = NS INFO-Module
+NsinfoModsHelp = %s NS INFO-Module installiert, davon %s aktiviert. Ein Modul neu laden = deaktivieren und wieder aktivieren (Menüs, Berechtigungen, Konstanten und Hooks aktualisiert, Einstellungen bleiben erhalten): nach jedem Update ausführen.
+NsinfoModsReloadAll = Aktive Module neu laden
+NsinfoModsReloadAllConfirm = Die %s aktivierten NS INFO-Module deaktivieren und wieder aktivieren?
+NsinfoModsEnableAll = Deaktivierte Module aktivieren
+NsinfoModsEnableAllConfirm = Die %s deaktivierten NS INFO-Module aktivieren?
+NsinfoModsReload = Neu laden
+NsinfoModsReloadOne = Dieses Modul deaktivieren und wieder aktivieren
+NsinfoModsDisableConfirm = Modul %s deaktivieren?
+NsinfoModsDone = %s Modul(e) verarbeitet
+NsinfoModsErrors = Fehler:
+NsinfoModsOn = Aktivierte Module
+NsinfoModsOff = Deaktivierte Module
+NsinfoModsNsinfoRequired = Das Modul NSINFO - Framework kann auf dieser Seite nicht deaktiviert werden (die NS INFO-Module hängen davon ab)
+NsinfoModsNotReenabled = Modul nach dem Neuladen deaktiviert geblieben: manuell aktivieren
+NsinfoModsDateInstall = Installation
+NsinfoModsDateUpdate = Aktualisierung
+NsinfoModsDateReload = Reaktivierung
+NsinfoModsDir = Ordner

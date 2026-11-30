@@ -18,7 +18,7 @@
 /**
  * \file    nsdtools/css/nsdtools.css.php
  * \ingroup nsdtools
- * \brief   Styles of the module Nsdtools (loaded on all pages)
+ * \brief   Styles du module Nsdtools (chargés sur toutes les pages)
  */
 
 if (!defined('NOREQUIRESOC')) {
@@ -40,13 +40,13 @@ if (!defined('NOREQUIREAJAX')) {
 	define('NOREQUIREAJAX', '1');
 }
 
-// Load Dolibarr environment
+// Charger l'environnement Dolibarr
 $res = 0;
-// Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
+// Essayer main.inc.php dans la racine web définie dans CONTEXT_DOCUMENT_ROOT (pas toujours définie)
 if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) {
 	$res = @include $_SERVER["CONTEXT_DOCUMENT_ROOT"]."/main.inc.php";
 }
-// Try main.inc.php into web root detected using web root calculated from SCRIPT_FILENAME
+// Essayer main.inc.php dans la racine web détectée à partir de SCRIPT_FILENAME
 $tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME'];
 $tmp2 = realpath(__FILE__);
 $i = strlen($tmp) - 1;
@@ -61,7 +61,7 @@ if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/main.inc.php")) {
 if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/../main.inc.php")) {
 	$res = @include substr($tmp, 0, ($i + 1))."/../main.inc.php";
 }
-// Try main.inc.php using relative path
+// Essayer main.inc.php avec un chemin relatif
 if (!$res && file_exists("../../main.inc.php")) {
 	$res = @include "../../main.inc.php";
 }
@@ -72,9 +72,9 @@ if (!$res) {
 	die("Include of main fails");
 }
 
-// Define css type
+// Définir le type css
 top_httphead('text/css');
-// Important: Following code is to avoid page request by browser and PHP CPU at each Dolibarr page access.
+// Important : le code suivant évite une requête du navigateur et une charge du CPU PHP à chaque accès à une page Dolibarr.
 if (empty($dolibarr_nocache)) {
 	header('Cache-Control: max-age=10800, public, must-revalidate');
 } else {
@@ -83,7 +83,7 @@ if (empty($dolibarr_nocache)) {
 
 ?>
 
-/* Object picto (img/object_nsdtools.png is a large image): size it like the standard pictos */
+/* Objet picto (img/object_nsdtools.png est une grande image) : la dimensionner comme les pictos standard */
 img[src$="/nsdtools/img/object_nsdtools.png"] {
 	width: 16px;
 	height: 16px;
@@ -97,17 +97,17 @@ div.photoref img[src$="/nsdtools/img/object_nsdtools.png"] {
 	width: 48px;
 	height: 48px;
 }
-/* Breadcrumb module: the picto is output without spacing class, add the space between the logo and the ref */
+/* Module Fil d'Ariane : le picto est affiché sans classe d'espacement, ajouter l'espace entre le logo et la réf */
 .breadCrumb img[src$="/nsdtools/img/object_nsdtools.png"] {
 	margin-right: 4px;
 }
-/* Box of the module on the modules page (Setup > Modules): keep the size given by Dolibarr */
+/* Boîte du module sur la page des modules (Configuration > Modules) : garder la taille donnée par Dolibarr */
 .info-box-icon img[src$="/nsdtools/img/object_nsdtools.png"] {
 	width: auto;
 	height: auto;
 }
 
-/* Column of the line numbers with the checkboxes (deletion of several lines) : checkboxes of the lines aligned with the "check all" one */
+/* Colonne des numéros de ligne avec les cases à cocher (suppression de plusieurs lignes) : cases des lignes alignées sur celle de « tout cocher » */
 #tablelines .nsdtools-colnum {
 	text-align: left !important;
 	white-space: nowrap;
@@ -117,7 +117,7 @@ div.photoref img[src$="/nsdtools/img/object_nsdtools.png"] {
 	margin: 0 6px 0 0;
 	vertical-align: middle;
 }
-/* Part after the checkbox (bin in the header, number of the line) : same width, so that the numbers are under the bin */
+/* Partie après la case à cocher (corbeille dans l'en-tête, numéro de la ligne) : même largeur, pour que les numéros soient sous la corbeille */
 #tablelines .nsdtools-colnum .nsdtools-col2 {
 	display: inline-block;
 	min-width: 20px;
@@ -126,7 +126,7 @@ div.photoref img[src$="/nsdtools/img/object_nsdtools.png"] {
 }
 
 <?php if (getDolGlobalInt('NSDTOOLS_STICKYBUTTONS')) { ?>
-/* Action buttons of all the cards of Dolibarr kept at the bottom of the screen while scrolling (general option of the module) */
+/* Boutons d'action de toutes les fiches de Dolibarr maintenus en bas de l'écran pendant le défilement (option générale du module) */
 div.tabsAction {
 	position: sticky;
 	bottom: 0;
@@ -140,46 +140,191 @@ div.tabsAction {
 <?php } ?>
 
 <?php if (getDolGlobalInt('NSDTOOLS_STICKYHEADER')) { ?>
-/* Row of column titles of the table of lines of all the cards kept at the top of the screen while scrolling (general option of the module) */
-/* The block around the table scrolls horizontally (overflow) : sticky works only if this block does not scroll */
+/* Ligne des titres de colonnes du tableau des lignes de toutes les fiches maintenue en haut de l'écran pendant le défilement (option générale du module) */
+/* Le bloc autour du tableau défile horizontalement (débordement) : le collant ne fonctionne que si ce bloc ne défile pas */
 div.div-table-responsive-no-min:has(> #tablelines), div.div-table-responsive:has(> #tablelines) {
 	overflow: visible;
 }
-/* Under the top menu of the theme, itself sticky (height 50px) unless THEME_STICKY_TOPMENU is disabled ; under it in the stacking order */
-#tablelines tr.liste_titre:first-child > th, #tablelines tr.liste_titre:first-child > td {
+/* Sous le menu haut du thème, lui-même collant (hauteur 50px) sauf si THEME_STICKY_TOPMENU est désactivé ; dessous dans l'ordre d'empilement */
+/* Seulement sur un tableau assez long (8 lignes ou plus) : sur un tableau court, les titres collants sont retenus par la fin du tableau, laissent une bande vide à leur place et recouvrent les dernières lignes */
+#tablelines:has(tr:nth-child(n+8)) tr.liste_titre:first-child > th, #tablelines:has(tr:nth-child(n+8)) tr.liste_titre:first-child > td,
+/* Avec l'en-tête de la fiche épinglé en haut par le module Nsdashboard (classe nsd-bpinned), les titres sont conservés sur tout tableau : ils restent visibles sous l'en-tête */
+html.nsd-bpinned #tablelines tr.liste_titre:first-child > th, html.nsd-bpinned #tablelines tr.liste_titre:first-child > td {
 	position: sticky;
-	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky tabs (js/nsdtools.js.php) */
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px) + var(--nsdtools-pin-h, 0px));	/* + hauteur du fil d'Ariane et des onglets collants (js/nsdtools.js.php) */
 	z-index: 15;
-	background-color: var(--colorbacktitle1, #f0f0f0);
+	/* Opaque : couleur de titre du thème (peut être translucide, par ex. en mode sombre ou Saturne) sur la couleur du corps, sinon les lignes qui défilent sous les titres transparaissent */
+	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
+	opacity: 1 !important;	/* le thème donne aux titres une opacité de 0.8 : les lignes qui défilent dessous transparaîtraient */
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
 }
 <?php } ?>
 
 <?php if (getDolGlobalInt('NSDTOOLS_STICKYTABS')) { ?>
-/* First block of tabs of the cards kept at the top of the screen, under the top menu of the theme (general option of the module ;
-   class added by js/nsdtools.js.php) */
+/* Premier bloc d'onglets des fiches maintenu en haut de l'écran, sous le menu haut du thème (option générale du module ;
+   classe ajoutée par js/nsdtools.js.php) */
+/* !important : le module Upbuttons (option « onglets collants ») fixe son propre haut (style en ligne) et son z-index sur le même bloc */
 div.tabs.nsdtools-stickytabs {
-	position: sticky;
-	top: <?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px;
-	z-index: 16;
+	position: sticky !important;
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px)) !important;	/* + hauteur du fil d'Ariane collant (js/nsdtools.js.php) */
+	z-index: 16 !important;
 	margin-top: 0;
 	padding-top: 10px;
 	background-color: var(--colorbackbody, #fff);
 }
 <?php } ?>
 
-<?php if (getDolGlobalInt('NSDTOOLS_STICKYLISTHEADER')) { ?>
-/* Lists of objects : row of column titles kept at the top of the screen while scrolling (general option of the module). The row of
-   search fields, printed before the titles, is not sticky : it goes away with the scroll. The block around the table scrolls
-   horizontally (overflow, with a rule of the theme more specific) : sticky works only if this block does not scroll. */
-div.div-table-responsive:has(> table.liste), div.div-table-responsive-no-min:has(> table.liste) {
-	overflow: visible !important;
+<?php if (getDolGlobalInt('NSDTOOLS_STICKYBREADCRUMB') && isModEnabled('breadcrumb')) { ?>
+/* Fil d'Ariane du module Breadcrumb (affiché en haut de la page) maintenu en haut de l'écran pendant le défilement (option générale du
+   module), sous le menu haut du thème et au-dessus des onglets et des titres de colonnes collants (classe ajoutée par js/nsdtools.js.php) */
+:root:has(div.breadCrumbHolder) {
+	--nsdtools-bc-h: 33px;	/* hauteur du fil d'Ariane (21px + marges + bordures) tant que js/nsdtools.js.php ne la mesure pas : les onglets et les titres de colonnes ne passent jamais dessous */
 }
-table.liste tr.liste_titre > th, table.liste tr.liste_titre > td {
+div.breadCrumbHolder {
 	position: sticky;
-	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-tabs-h, 0px));	/* + height of the sticky tabs (js/nsdtools.js.php) */
-	z-index: 15;
-	background-color: var(--colorbacktitle1, #f0f0f0);
-	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
+	top: <?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px;
+	z-index: 17;
+	background-color: var(--colorbackbody, #fff);
+}
+div.breadCrumbHolder.md {
+	margin-top: -12px;	/* remplace la position relative du thème md (top: -12px), inutilisable avec la position collante */
 }
 <?php } ?>
+
+<?php if (getDolGlobalInt('NSDTOOLS_STICKYLISTHEADER')) { ?>
+/* Listes d'objets : ligne des titres de colonnes maintenue en haut de l'écran pendant le défilement (option générale du module). La ligne des
+   champs de recherche, affichée avant les titres, n'est pas collante : elle disparaît avec le défilement. Le bloc autour du tableau défile
+   horizontalement (débordement, avec une règle du thème plus spécifique) : le collant ne fonctionne que si ce bloc ne défile pas. */
+/* (le tableau peut être dans un bloc à l'intérieur du bloc qui défile : div.div-table-responsive > div.div-table-responsive-inside > table) */
+div.div-table-responsive:has(table.liste), div.div-table-responsive-no-min:has(table.liste), div.div-table-responsive-inside:has(> table.liste) {
+	overflow: visible !important;
+	max-height: none !important;	/* le thème Saturne limite le bloc (.bodyforlist .div-table-responsive : 100vh - 220px) : avec un débordement visible, le tableau sortirait de lui et la page, colonne du menu de gauche comprise, serait plus courte que son contenu */
+}
+/* Seulement sur un tableau assez long (8 lignes ou plus), voir ci-dessus */
+table.liste:has(tr:nth-child(n+8)) tr.liste_titre > th, table.liste:has(tr:nth-child(n+8)) tr.liste_titre > td {
+	position: sticky;
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px) + var(--nsdtools-pin-h, 0px) + var(--nsdtools-filter-h, 0px));	/* + hauteur du fil d'Ariane collant, des onglets et de la ligne des filtres (js/nsdtools.js.php) */
+	z-index: 15;
+	/* Opaque : couleur de titre du thème (peut être translucide, par ex. en mode sombre ou Saturne) sur la couleur du corps, sinon les lignes qui défilent sous les titres transparaissent */
+	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
+	opacity: 1 !important;	/* le thème donne aux titres une opacité de 0.8 : les lignes qui défilent dessous transparaîtraient */
+	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
+}
+/* Les lignes elles-mêmes n'ont pas de fond : ce sont les cellules qui portent la couleur (opaque), pour que l'espace laissé par les cellules collantes n'apparaisse pas comme une bande grise */
+table.liste:has(tr:nth-child(n+8)) tr.liste_titre, table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter {
+	background: transparent !important;
+}
+/* La ligne des champs de recherche colle aussi, juste au-dessus des titres : pas de bande vide entre les deux lorsque la page défile */
+table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter > td, table.liste:has(tr:nth-child(n+8)) tr.liste_titre_filter > th {
+	position: sticky;
+	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px) + var(--nsdtools-pin-h, 0px));
+	z-index: 15;
+	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
+	opacity: 1 !important;
+}
+<?php } ?>
+
+<?php if (getDolGlobalInt('NSDTOOLS_LISTBOX')) { ?>
+/* Listes dans leur propre cadre (option générale du module, classe sur le corps et hauteur dans --nsdtools-box-h donnée par js/nsdtools.js.php) : le bloc autour de la liste
+   défile tout seul dans les deux sens, donc ses barres de défilement sont celles de la page centrale (celle du bas ne passe plus sous le menu de gauche). Les titres et les
+   colonnes fixes collent aux bords du cadre, et non à ceux de la fenêtre. Plus spécifique que les règles de l'option « titres des listes toujours visibles » (débordement visible). */
+/* Pas les blocs d'une fiche (fichiers et événements en bas, fichecenter) ni le tableau de génération des documents (formdoc) : ce sont des colonnes de la fiche, pas une liste qui remplit la fenêtre */
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *), body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *) {
+	overflow: auto !important;
+	max-height: var(--nsdtools-box-h, 70vh) !important;
+	width: var(--nsdtools-box-w, auto) !important;	/* la largeur restante de la fenêtre (js/nsdtools.js.php) : la page ne s'élargit pas avec la liste */
+	max-width: var(--nsdtools-box-w, none) !important;
+}
+/* La barre de défilement verticale du cadre commence à la ligne des titres, et non au-dessus de la ligne des champs de recherche (cette ligne reste en haut du cadre, elle ne fait pas partie de ce qui défile) :
+   le bouton « haut » est aussi haut que cette ligne (--nsdtools-filter-h) et que la ligne des titres (--nsdtools-title-h) plus sa flèche ; la barre horizontale commence au bord droit des colonnes fixes (--nsdtools-fix-w), dessinée en bas, donc la flèche et la piste commencent sous les titres. Navigateurs de la famille Chrome
+   (la barre de défilement est dessinée par le module à cet endroit : largeur, couleurs, flèches). */
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar {
+	width: 14px;
+	height: 14px;
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button {
+	display: block;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	background-position: center;
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:vertical:start:decrement, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:vertical:start:decrement {
+	height: calc(var(--nsdtools-filter-h, 0px) + var(--nsdtools-title-h, 0px) + 14px);
+	width: 14px;
+	background-position: center bottom;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M3 10l4-6 4 6z' fill='%238a8a8a'/%3E%3C/svg%3E");
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:vertical:end:increment, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:vertical:end:increment {
+	height: 14px;
+	width: 14px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M3 4l4 6 4-6z' fill='%238a8a8a'/%3E%3C/svg%3E");
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:horizontal:start:decrement, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:horizontal:start:decrement {
+	height: 14px;
+	width: calc(var(--nsdtools-fix-w, 0px) + 14px);
+	background-position: right center;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M10 3l-6 4 6 4z' fill='%238a8a8a'/%3E%3C/svg%3E");
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:horizontal:end:increment, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-button:single-button:horizontal:end:increment {
+	height: 14px;
+	width: 14px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath d='M4 3l6 4-6 4z' fill='%238a8a8a'/%3E%3C/svg%3E");
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-track, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-track {
+	background: transparent;
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-thumb, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-thumb {
+	background: #b4b4b4;
+	border-radius: 7px;
+	border: 3px solid transparent;
+	background-clip: content-box;
+}
+body.nsdtools-listbox div.div-table-responsive:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-thumb:hover, body.nsdtools-listbox div.div-table-responsive-no-min:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *)::-webkit-scrollbar-thumb:hover {
+	background: #8a8a8a;
+	background-clip: content-box;
+}
+body.nsdtools-listbox table.liste select.select2-hidden-accessible {	/* le select masqué d'un filtre (cellule en direction rtl, classe onrightofpage) était placé à des dizaines de milliers de pixels à droite : le cadre défilait bien au-delà de la dernière colonne */
+	left: 0 !important;
+	right: auto !important;
+}
+/* Pas de défilement horizontal nécessaire (classe posée par js/nsdtools.js.php) : pas de barre de défilement horizontale */
+body.nsdtools-listbox div.div-table-responsive.nsdtools-noscrollx:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *), body.nsdtools-listbox div.div-table-responsive-no-min.nsdtools-noscrollx:has(table.liste):not(:has(table.formdoc)):not(.fichecenter *) {
+	overflow-x: hidden !important;
+}
+/* Une liste de choix (filtre d'un titre) s'ouvre au-delà du bord du cadre : le cadre ne la coupe pas pendant qu'elle est ouverte */
+body.nsdtools-listbox div.div-table-responsive.nsdtools-noscrollx:has(.select2-container--open):has(table.liste):not(:has(table.formdoc)):not(.fichecenter *):not(.nsdtools-x), body.nsdtools-listbox div.div-table-responsive-no-min.nsdtools-noscrollx:has(.select2-container--open):has(table.liste):not(:has(table.formdoc)):not(.fichecenter *):not(.nsdtools-x) {
+	overflow: visible !important;
+}
+body.nsdtools-listbox div.liste_titre_bydiv {	/* la bande au-dessus de la liste (recherche, boutons) reste dans le cadre, quelle que soit la largeur que lui donne le script des colonnes */
+	max-width: calc(var(--nsdtools-box-w, 100%) - var(--nsdtools-sb-w, 0px)) !important;
+	box-sizing: border-box;
+}
+body.nsdtools-listbox div.div-table-responsive-inside:has(> table.liste) {
+	overflow: visible !important;
+	max-height: none !important;
+}
+body.nsdtools-listbox table.liste tr.liste_titre > th, body.nsdtools-listbox table.liste tr.liste_titre > td {
+	position: sticky;
+	top: var(--nsdtools-filter-h, 0px) !important;
+	z-index: 15;
+	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
+	opacity: 1 !important;
+	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
+}
+body.nsdtools-listbox table.liste tr.liste_titre_filter > td, body.nsdtools-listbox table.liste tr.liste_titre_filter > th {
+	position: sticky;
+	top: 0 !important;
+	z-index: 15;
+	background: linear-gradient(var(--colorbacktitle1, #f0f0f0), var(--colorbacktitle1, #f0f0f0)), var(--colorbackbody, #fff) !important;
+	opacity: 1 !important;
+}
+body.nsdtools-listbox table.liste tr.liste_titre, body.nsdtools-listbox table.liste tr.liste_titre_filter {
+	background: transparent !important;
+}
+<?php } ?>
+
+/* La liste des choix d'un champ de recherche (select2) ouverte dans une cellule de la ligne de filtres passe au-dessus des titres des colonnes (cellules collantes de la ligne suivante) */
+table.liste tr.liste_titre_filter > td:has(.select2-container--open),
+table.liste tr.liste_titre_filter > th:has(.select2-container--open) {
+	z-index: 60 !important;
+}

@@ -2,8 +2,8 @@
 
 ## Informations
 
-- Numéro du module : 500000
-- Dernière mise à jour : 09/10/2026
+- Numéro du module : 136510
+- Dernière mise à jour : 28/11/2026
 - Éditeur : [NSINFO](https://www.ns-info.fr)
 - Thème : Eldy Menu
 - Licence : GPLv3
@@ -11,16 +11,17 @@
 
 ### Version
 
-- Version : 23.1.0
-- PHP : 7.1 - 7.4.33
-- Compatibilité : Dolibarr 19.0.0 - 22.0.x
-- NSINFO Framework : 23.4.0
+- Version : 24.0.3
+- Durée de garantie : 180 jours
+- PHP : 7.4 - 8.3
+- Compatibilité : Dolibarr 19.0.0 - 24.0.x
+- NSINFO Framework : 24.0.8 (intégré au module)
 
 ## Liens
 
 - Support & Assistance : [Forum dolibarr.fr](https://dolibarr.fr) / Par mail à contact@ns-info.fr
+- Support déclaration : [Ticket](https://support.ns-info.fr/)
 - Documentation : [Wiki](https://www.ns-info.fr/)
-- Nsinfo Framework : [Télécharger Nsinfo](https://www.dolistore.com/product.php?id=713)
 - D'autres modules développés par NSINFO disponibles sur [Dolistore.com](https://www.dolistore.com/index.php?controller=search&orderby=position&orderway=desc&tag=&website=marketplace&search_query=NSINFO)
 
 ## Fonctionnalités
@@ -29,40 +30,61 @@ Nsdtools : Outils pour Dolibarr, sans aucune modification du Core.
 
 Objets gérés : propositions commerciales, commandes clients, expéditions, factures clients, modèles de factures clients, demandes de prix fournisseurs, commandes fournisseurs, réceptions, factures fournisseurs et modèles de factures fournisseurs. Les réglages des objets sont regroupés sous un onglet « Clients » et un onglet « Fournisseurs », présentés en tableau : une ligne par option, une colonne par document (affichée seulement si le module Dolibarr du document est activé), et une colonne « Tous » pour modifier une option sur tous les documents à la fois ; les libellés et couleurs des boutons sont communs à tous les objets (onglet « Réglages »).
 
+### Dépôt de fichiers par glisser-déposer
+
+Juste sous le tableau des informations (nombre et taille totale des fichiers liés) de chaque fiche de Dolibarr et des modules complémentaires, une zone permet de déposer des fichiers (ou de cliquer pour les choisir) : ils sont envoyés avec le formulaire standard de la page (mêmes droits et contrôles), avec une barre de progression. L'onglet « Dépôt de fichiers » des réglages propose un sous-onglet Natif (une ligne par page Documents de Dolibarr) et un sous-onglet Externe (un interrupteur par module complémentaire) ; la zone est activée par défaut.
+
 ### Masquer les descriptions des lignes
 
-- Bouton « Masquer les descriptions des lignes » (icône œil barré) sur la fiche d'un document au statut **brouillon** (ou repassé en modification) ; bouton « Affichage normal » (icône œil ouvert) pour revenir à l'affichage habituel, affiché tant que les descriptions sont masquées (quel que soit le statut du document).
+- Bouton « Activer la modification en masse » (icône crayon), qui masque les descriptions des lignes, sur la fiche d'un document au statut **brouillon** (ou repassé en modification) ; bouton « Affichage normal » (icône œil ouvert) pour revenir à l'affichage habituel, affiché tant que les descriptions sont masquées (quel que soit le statut du document).
 - Le choix ne concerne **que le document en cours** : les descriptions des lignes de produits / services ne sont plus affichées sous le produit mais dans son info-bulle, comme lorsque l'option « Afficher les descriptions de produits dans les lignes d'articles » des réglages des produits est désactivée.
-- Le bouton n'apparaît que si cette option des produits est activée ; il demande le droit de créer / modifier le document.
+- Le bouton est affiché quel que soit le réglage de cette option des produits (il donne aussi accès à la modification des lignes) ; il demande le droit de créer / modifier le document.
 - Tant que les descriptions sont masquées, le formulaire d'ajout de lignes n'est pas affiché et les boutons « Valider », « Cloner » et « Supprimer » sont désactivés (actions également refusées par le serveur).
 - Les documents PDF ne sont pas modifiés.
 - Activable par objet dans l'onglet de l'objet (activé par défaut pour les propositions commerciales, avec la quantité modifiable, à l'activation du module).
 
 ### Modification groupée des lignes
 
-- Quand les descriptions sont masquées sur un document au statut brouillon, les champs des lignes choisis dans l'onglet de l'objet deviennent des champs de saisie : libellé de la ligne (sous le produit ; propositions, commandes et factures clients, demandes de prix), taux de TVA, prix unitaire HT, prix unitaire TTC, quantité, unité (si les unités sont utilisées), remise (%), prix d'achat (documents clients, module Marges, droit de modifier les marges).
+- Quand les descriptions sont masquées sur un document au statut brouillon, les champs des lignes choisis dans l'onglet de l'objet deviennent des champs de saisie : libellé de la ligne (sous le produit ; tous les documents sauf expéditions et réceptions), réf. produit fournisseur (documents fournisseurs), taux de TVA, prix unitaire HT, prix unitaire TTC, quantité, unité (si les unités sont utilisées), remise (%), prix d'achat (documents clients, module Marges, droit de modifier les marges).
 - Un seul bouton « Enregistrer les lignes » (icône disquette ; ou la touche Entrée dans un champ) enregistre en une fois toutes les lignes modifiées ; les autres valeurs des lignes sont conservées et le document PDF est régénéré comme lors de la modification d'une ligne.
 - Option par objet : après l'enregistrement, retour automatique à l'« Affichage normal ».
 - Contrôles : valeurs numériques, remise entre 0 et 100, prix minimum de vente du produit (documents clients). Tout ou rien : en cas d'erreur, rien n'est enregistré et les lignes en erreur sont indiquées.
 - Si le prix HT et le prix TTC d'une même ligne sont modifiés, le prix HT est pris en compte. Une quantité à 0 passe la ligne en option sur les propositions et demandes de prix (comme dans Dolibarr) ; elle est refusée sur les commandes fournisseurs (Dolibarr l'enregistrerait à 1).
 - Lignes non concernées : remises, lignes en option, titres / sous-totaux et autres lignes spéciales ; factures de situation non concernées.
 - Non disponible sur les expéditions et réceptions (quantités par entrepôt et par lot).
+- Interrupteur « Activer la modification des lignes » par document (onglets Clients / Fournisseurs), activé par défaut : désactivé, aucun champ n'est modifiable sur ce document.
+- Ligne « Toutes les options du document », en tête du tableau : active ou désactive en un clic toutes les options d'un document (colonne « Tous » : tous les documents).
 - Documents fournisseurs : liste des TVA d'achat, taxes locales calculées avec le fournisseur comme vendeur ; pas de prix d'achat ni de contrôle du prix minimum.
+- Commandes et factures fournisseurs : Dolibarr ne gère pas le libellé de la ligne ; il est enregistré par le module et affiché sur la fiche et dans le PDF à la place du libellé du produit (module à désactiver / réactiver après la mise à jour pour l'impression PDF).
+
+### Calendrier de plage dans les listes
+
+- Option générale (onglet « Réglages »), activée par défaut à l'activation du module : dans les listes de Dolibarr (propositions, commandes, factures, etc.), les deux filtres de date « du » et « au » sont remplacés par un calendrier de plage du module NS INFO (23.8.2 ou plus) : sélection à la souris ou au doigt par glisser d'un jour à l'autre (la plage donne les bornes), ou un clic sur le premier jour puis un clic sur le dernier ; le filtre est appliqué aussitôt.
 
 ### Suppression groupée des lignes
 
 - Option générale (onglet « Réglages »), valable pour tous les objets.
 - Sur un document au statut brouillon (ou repassé en modification), que les descriptions soient masquées ou non : première colonne des lignes avec le numéro de ligne et une case à cocher ; dans l'en-tête de cette colonne, un bouton de suppression (icône corbeille, affichée dès qu'une ligne est cochée) et une case pour tout cocher.
-- Le bouton supprime les lignes cochées après confirmation, puis recalcule le document (totaux) et régénère le PDF. Tout ou rien : en cas d'erreur, aucune ligne n'est supprimée.
+- Le bouton supprime les lignes cochées après confirmation, puis recalcule le document (totaux, sauf expéditions et réceptions) et régénère le PDF. Tout ou rien : en cas d'erreur, aucune ligne n'est supprimée.
+- Option générale « Suppression groupée des lignes sans confirmation » : la corbeille supprime directement les lignes cochées.
 - Droit nécessaire : créer / modifier le document.
 
 ### Listes : titres des colonnes toujours visibles
 
-- Option générale (onglet « Réglages ») : dans toutes les listes de Dolibarr, la ligne de titres des colonnes reste visible en haut de l'écran pendant le défilement ; la zone de recherche, au-dessus des titres, disparaît avec le défilement (la liste ne défile plus horizontalement sur les petits écrans).
+- Option (Réglages, sous-onglet « Listes ») : dans toutes les listes de Dolibarr, la ligne de titres des colonnes reste visible en haut de l'écran pendant le défilement ; la zone de recherche, au-dessus des titres, disparaît avec le défilement (la liste ne défile plus horizontalement sur les petits écrans).
+
+### Listes : colonnes déplaçables, redimensionnables et fixables
+
+- Options de l'onglet « Listes » : dans les listes activées, chaque utilisateur déplace les colonnes avec la poignée du titre, change leur largeur en faisant glisser le bord droit (un **double clic sur ce bord ajuste toutes les colonnes à leur contenu**, titres exclus), et **fixe une colonne à gauche** avec le petit picto d'épingle placé sous la poignée (droit et coloré quand la colonne est fixée). Les colonnes fixées forment un bloc à gauche de la liste, restent visibles quand la liste défile horizontalement ; une colonne fixée se place à droite de la dernière colonne fixée ; en la libérant, elle reprend sa place d'origine. Tout est enregistré pour chaque utilisateur ; le bouton de remise à zéro rétablit l'ordre d'origine.
+- Option « Listes : défilement dans leur cadre » (Réglages, sous-onglet « Listes ») (désactivée par défaut) : le bloc autour de la liste défile par lui-même, sa barre de défilement horizontale est celle de la page centrale et ne passe plus sous le menu de gauche ; les titres et les colonnes fixées restent visibles aux bords du cadre.
 
 ### Onglets des fiches toujours visibles
 
 - Option générale (onglet « Réglages ») : sur toutes les fiches de Dolibarr, la barre des onglets (Fiche, Contacts, Documents…) reste visible en haut de l'écran, sous le menu, pendant le défilement ; avec l'option des titres de colonnes, les titres restent affichés sous les onglets.
+
+### Fil d'Ariane toujours visible
+
+- Option générale (onglet « Réglages »), proposée quand le module Breadcrumb (fil d'Ariane) est actif : sur toutes les pages de Dolibarr, le fil d'Ariane reste visible en haut de l'écran, sous le menu, pendant le défilement ; les onglets et les titres des colonnes toujours visibles se placent dessous.
 
 ### Titres des colonnes des lignes toujours visibles
 
@@ -74,7 +96,7 @@ Objets gérés : propositions commerciales, commandes clients, expéditions, fac
 
 ### Boutons
 
-- Libellé et couleur des boutons « Masquer les descriptions des lignes », « Affichage normal » et « Enregistrer les lignes » réglables dans l'onglet « Réglages », communs à tous les objets ; libellé vide = libellé standard traduit, couleur par défaut = couleur des boutons du thème (texte en noir ou blanc selon la couleur choisie).
+- Libellé et couleur des boutons « Activer la modification en masse », « Affichage normal » et « Enregistrer les lignes » réglables dans l'onglet « Réglages », communs à tous les objets ; libellé vide = libellé standard traduit (le bouton « Valeur par défaut » vide le libellé), couleur par défaut = couleur des boutons du thème (texte en noir ou blanc selon la couleur choisie).
 
 ## Traduction
 
@@ -83,8 +105,7 @@ Objets gérés : propositions commerciales, commandes clients, expéditions, fac
 
 ## Installation
 
-**Prérequis : le framework NSINFO (module « NS INFO ») doit être installé et activé, version 23.4.0 ou supérieure.**
-Sans lui, l'activation du module est refusée avec un message d'erreur.
+Le framework NSINFO est intégré au module (dossier `framework/`) : le module « NS INFO » n'est pas nécessaire. Il peut rester installé à côté, sans conflit.
 
 ### Méthode :
 

@@ -20,14 +20,14 @@
  */
 
 /*
-   The goal of that php CLI script is to make zip package of your module
-   as an alternative to web "build zip" or "perl script makepack"
+   Le but de ce script PHP en ligne de commande est de créer un paquet zip de votre module
+   comme alternative au « build zip » web ou au script perl makepack
 */
 
 // ============================================= configuration
 
 /**
- * list of files & dirs of your module
+ * liste des fichiers et dossiers de votre module
  *
  * @var string[]
  */
@@ -52,7 +52,7 @@ $listOfModuleContent = [
 ];
 
 /**
- * if you want to exclude some files from your zip
+ * si vous voulez exclure certains fichiers de votre zip
  *
  * @var string[]
  */
@@ -62,12 +62,12 @@ $exclude_list = [
 	'/DEV.md/'
 ];
 
-// ============================================= end of configuration
+// ============================================= fin de la configuration
 
 /**
- * auto detect module name and version from file name
+ * détection automatique du nom et de la version du module à partir du nom du fichier
  *
- * @return  (string|string)[] module name and module version
+ * @return  (string|string)[] nom du module et version du module
  */
 function detectModule()
 {
@@ -94,11 +94,11 @@ function detectModule()
 		exit(-3);
 	}
 
-	//extract version from file
+	//extraire la version du fichier
 	$contents = file_get_contents($file);
 	$pattern = "/^.*this->version\s*=\s*'(?<version>.*)'\s*;.*\$/m";
 
-	// search, and store all matching occurrences in $matches
+	// rechercher et stocker toutes les occurrences trouvées dans $matches
 	if (preg_match_all($pattern, $contents, $matches)) {
 		$version = reset($matches['version']);
 	}
@@ -113,11 +113,11 @@ function detectModule()
 }
 
 /**
- * delete recursively a directory
+ * supprimer récursivement un dossier
  *
- * @param   string  $dir  dir path to delete
+ * @param   string  $dir  chemin du dossier à supprimer
  *
- * @return bool true on success or false on failure.
+ * @return bool true en cas de succès, false en cas d'échec.
  */
 function delTree($dir)
 {
@@ -130,18 +130,18 @@ function delTree($dir)
 
 
 /**
- * do a secure delete file/dir with double check
- * (don't trust unlink return)
+ * supprimer de façon sûre un fichier ou un dossier, avec double contrôle
+ * (ne pas se fier au retour de unlink)
  *
- * @param   string  $path  full path to delete
+ * @param   string  $path  chemin complet à supprimer
  *
- * @return bool true on success ($path does not exists at the end of process), else exit
+ * @return bool true en cas de succès ($path n'existe plus à la fin du traitement), sinon sortie
  */
 function secureUnlink($path)
 {
 	if (file_exists($path)) {
 		if (unlink($path)) {
-			//then check if really deleted
+			//vérifier ensuite que la suppression a bien eu lieu
 			clearstatcache();
 			if (file_exists($path)) {	// @phpstan-ignore-line
 				echo "[fail] unlink of $path fail !\n";
@@ -156,11 +156,11 @@ function secureUnlink($path)
 }
 
 /**
- * create a directory and check if dir exists
+ * créer un dossier et vérifier qu'il existe
  *
- * @param   string  $path  path to make
+ * @param   string  $path  chemin du dossier à créer
  *
- * @return bool true on success ($path exists at the end of process), else exit
+ * @return bool true en cas de succès ($path existe à la fin du traitement), sinon sortie
  */
 function mkdirAndCheck($path)
 {
@@ -175,11 +175,11 @@ function mkdirAndCheck($path)
 }
 
 /**
- * check if that filename is concerned by exclude filter
+ * vérifier si ce nom de fichier est concerné par le filtre d'exclusion
  *
- * @param   string  $filename  file name to check
+ * @param   string  $filename  nom du fichier à vérifier
  *
- * @return bool true if file is in excluded list
+ * @return bool true si le fichier est dans la liste d'exclusion
  */
 function is_excluded($filename)
 {
@@ -194,27 +194,27 @@ function is_excluded($filename)
 }
 
 /**
- * recursive copy files & dirs
+ * copie récursive de fichiers et de dossiers
  *
- * @param   string  $src  source dir
- * @param   string  $dst  target dir
+ * @param   string  $src  dossier source
+ * @param   string  $dst  dossier cible
  *
- * @return bool true on success or false on failure.
+ * @return bool true en cas de succès, false en cas d'échec.
  */
 function rcopy($src, $dst)
 {
 	if (is_dir($src)) {
-		// Make the destination directory if not exist
+		// Créer le dossier de destination s'il n'existe pas
 		mkdirAndCheck($dst);
-		// open the source directory
+		// ouvrir le dossier source
 		$dir = opendir($src);
 
-		// Loop through the files in source directory
+		// Parcourir les fichiers du dossier source
 		while ($file = readdir($dir)) {
 			if (($file != '.') && ($file != '..')) {
 				if (is_dir($src . '/' . $file)) {
-					// Recursively calling custom copy function
-					// for sub directory
+					// Appel récursif de la fonction de copie
+					// pour le sous-dossier
 					if (!rcopy($src . '/' . $file, $dst . '/' . $file)) {
 						return false;
 					}
@@ -239,21 +239,21 @@ function rcopy($src, $dst)
 }
 
 /**
- * build a zip file with only php code and no external depends
- * on "zip" exec for example
+ * créer un fichier zip contenant uniquement du code PHP, sans dépendances externes
+ * sans appeler l'exécutable « zip » par exemple
  *
- * @param   string  	$folder  folder to use as zip root
- * @param   ZipArchive  $zip     zip object (ZipArchive)
- * @param   string  	$root    relative root path into the zip
+ * @param   string  	$folder  dossier à utiliser comme racine du zip
+ * @param   ZipArchive  $zip     objet zip (ZipArchive)
+ * @param   string  	$root    chemin racine relatif dans le zip
  *
- * @return bool true on success or false on failure.
+ * @return bool true en cas de succès, false en cas d'échec.
  */
 function zipDir($folder, &$zip, $root = "")
 {
 	foreach (new \DirectoryIterator($folder) as $f) {
 		if ($f->isDot()) {
 			continue;
-		} //skip . ..
+		} //ignorer . ..
 		$src = $folder . '/' . $f;
 		$dst = substr($f->getPathname(), strlen($root));
 		if ($f->isDir()) {
@@ -277,7 +277,7 @@ function zipDir($folder, &$zip, $root = "")
 }
 
 /**
- * main part of script
+ * partie principale du script
  */
 
 list($mod, $version) = detectModule();
@@ -286,7 +286,7 @@ if (file_exists($outzip)) {
 	secureUnlink($outzip);
 }
 
-//copy all sources into system temp directory
+//copier toutes les sources dans le dossier temporaire du système
 $tmpdir = tempnam(sys_get_temp_dir(), $mod . "-module");
 secureUnlink($tmpdir);
 mkdirAndCheck($tmpdir);
