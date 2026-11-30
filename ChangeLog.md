@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 24.0.4 - 30/11/2026
+- Dernier commentaire du code resté en anglais traduit en français
+
 ## 24.0.3 - 28/11/2026
 - Framework NSINFO intégré au module (dossier framework/, version 24.0.8) : bibliothèques, onglets Sauvegarde des paramètres / ChangeLog / À propos, styles, Font Awesome 7, sélecteurs de dates et d'heures, langues (nsdtoolsfw.lang). Le module nsinfo n'est plus nécessaire : dépendance et contrôle à l'activation supprimés ; fonctions du framework préfixées (nsdtoolsfw_) pour cohabiter avec un module nsinfo installé, quelle que soit sa version ; une page d'onglet ouverte sans module indiqué revient sur nsdtools. Désactiver puis réactiver le module après la mise à jour
 - Commentaires des fichiers de langue et du script des listes traduits en français
