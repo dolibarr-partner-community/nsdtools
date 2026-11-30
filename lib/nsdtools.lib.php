@@ -97,7 +97,7 @@ function nsdtoolsLists($withcustom = true)
 
 /**
  * Clé de l'option d'une liste d'un module complémentaire (dossier custom) à partir du chemin de la page :
- * '/followathena/filerenew_list.php' gives 'CUSTOM_FOLLOWATHENA_FILERENEW_LIST'
+ * '/followathena/filerenew_list.php' donne 'CUSTOM_FOLLOWATHENA_FILERENEW_LIST'
  *
  * @param	string	$path	Chemin de la page depuis le dossier custom (commence par /)
  * @return	string			Clé (lettres, chiffres et _)
