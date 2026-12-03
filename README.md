@@ -11,11 +11,11 @@
 
 ### Version
 
-- Version : 24.0.5
+- Version : 24.0.6
 - Durée de garantie : 180 jours
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 19.0.0 - 24.0.x
-- NSINFO Framework : 24.0.8 (intégré au module)
+- NSINFO Framework : 24.0.10 (intégré au module)
 
 ## Liens
 

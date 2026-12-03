@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 24.0.6 - 03/12/2026
+- Framework NSINFO 24.0.10 réintégré dans le module (une seule bibliothèque, seulement les éléments utilisés)
+
 ## 24.0.5 - 03/12/2026
 - Fiches avec dates plus rapides : le calendrier d'une date ne charge plus la fiche à l'ouverture de la page, seulement au survol ou au clic
 - Pages plus légères (21 à 69 Ko de moins) : scripts des listes, du calendrier, de la zone de dépôt et de l'horloge mis en cache par le navigateur

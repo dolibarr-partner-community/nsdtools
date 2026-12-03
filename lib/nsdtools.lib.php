@@ -342,7 +342,7 @@ function nsdtoolsAdminObjectIcon($picto, $moreclass = 'pictofixedwidth')
 		'refresh' => array('arrow-rotate-left', '#3879B2'),
 	);
 	if (!function_exists('nsdtoolsfw_nsinfoFaIcon')) {
-		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 	}
 	if (isset($map[$picto]) && function_exists('nsdtoolsfw_nsinfoFaIcon')) {
 		return nsdtoolsfw_nsinfoFaIcon($map[$picto][0], $map[$picto][1], 'solid', $moreclass);
@@ -361,7 +361,7 @@ function nsdtoolsAdminPrepareHead()
 
 	$langs->loadLangs(array("nsdtoolsfw@nsdtools", "nsdtools@nsdtools"));
 	if (!function_exists('nsdtoolsfw_nsinfoFaIcon')) {
-		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 	}
 
 	$h = 0;

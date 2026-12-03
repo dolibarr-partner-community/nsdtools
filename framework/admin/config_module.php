@@ -1,5 +1,5 @@
 <?php
-// Copie générée par framework.py depuis nsinfo 24.0.8 : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+// Provenance : framework NSINFO (module nsinfo 24.0.10), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
 /* Copyright (C) 2026 Nicolas Silobre <contact@ns-info.fr>
  *
  * This program is free software: you can redistribute it and/or modify
@@ -39,7 +39,7 @@ if (!$res) {
 
 require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
-dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 
 /**
  * @var Societe $mysoc
@@ -79,7 +79,7 @@ $subtab = GETPOST('subtab', 'aZ09') == 'import' ? 'import' : 'export';
  * @param	string	$prefix		Préfixe des constantes (MODULE_)
  * @return	array<string,array{0:string,1:string}>
  */
-function nsinfoCfgConstants($db, $prefix)
+function nsdtoolsfw_nsinfoCfgConstants($db, $prefix)
 {
 	global $conf;
 	$out = array();
@@ -97,12 +97,12 @@ function nsinfoCfgConstants($db, $prefix)
  * @param	string	$name	Nom de la constante
  * @return	bool
  */
-function nsinfoCfgIsSecret($name)
+function nsdtoolsfw_nsinfoCfgIsSecret($name)
 {
 	return (bool) preg_match('/(PASS|PWD|SECRET|TOKEN|APIKEY|API_KEY|_KEY)/i', $name);
 }
 
-$all = nsinfoCfgConstants($db, $prefix);
+$all = nsdtoolsfw_nsinfoCfgConstants($db, $prefix);
 
 /*
  * Actions
@@ -116,7 +116,7 @@ if ($action == 'download' && $tokenok) {
 	$withsecrets = GETPOSTINT('withsecrets');
 	$constants = array();
 	foreach ($all as $name => $info) {
-		if (!in_array($name, $selected, true) || (nsinfoCfgIsSecret($name) && !$withsecrets)) {
+		if (!in_array($name, $selected, true) || (nsdtoolsfw_nsinfoCfgIsSecret($name) && !$withsecrets)) {
 			continue;
 		}
 		$constants[$name] = array('value' => $info[0], 'type' => $info[1]);
@@ -174,7 +174,7 @@ if ($action == 'import' && $tokenok) {
 		// Conservés : les marqueurs de première activation (*_INIT) et les réglages sensibles lorsque le fichier a été créé sans eux
 		$reset = 0;
 		foreach ($all as $name => $info) {
-			if (array_key_exists($name, $data['constants']) || substr($name, -5) === '_INIT' || (nsinfoCfgIsSecret($name) && empty($data['secrets']))) {
+			if (array_key_exists($name, $data['constants']) || substr($name, -5) === '_INIT' || (nsdtoolsfw_nsinfoCfgIsSecret($name) && empty($data['secrets']))) {
 				continue;
 			}
 			if (dolibarr_del_const($db, $name, $conf->entity) > 0) {
@@ -189,7 +189,7 @@ if ($action == 'import' && $tokenok) {
 		if ($skipped > 0) {
 			setEventMessages($langs->trans('NsinfoCfgSkipped', $skipped), null, 'warnings');
 		}
-		$all = nsinfoCfgConstants($db, $prefix);
+		$all = nsdtoolsfw_nsinfoCfgConstants($db, $prefix);
 	}
 }
 
@@ -224,7 +224,7 @@ if ($subtab == 'export') {
 	print '<input type="hidden" name="token" value="'.$token.'"><input type="hidden" name="action" value="download">';
 	$nbsecret = 0;
 	foreach ($all as $n => $i) {
-		$nbsecret += nsinfoCfgIsSecret($n) ? 1 : 0;
+		$nbsecret += nsdtoolsfw_nsinfoCfgIsSecret($n) ? 1 : 0;
 	}
 	print '<p>'.$langs->trans('NsinfoCfgCount', count($all), $nbsecret).'</p>';
 	print '<label><input type="checkbox" id="nsinfocfgdetail"> '.$langs->trans('NsinfoCfgShowDetail').'</label><br><br>';
@@ -234,7 +234,7 @@ if ($subtab == 'export') {
 		print '<tr class="oddeven"><td colspan="2" class="opacitymedium">'.$langs->trans('NsinfoCfgNone').'</td></tr>';
 	}
 	foreach ($all as $name => $info) {
-		$secret = nsinfoCfgIsSecret($name);
+		$secret = nsdtoolsfw_nsinfoCfgIsSecret($name);
 		$val = $secret ? str_repeat('•', 8) : dol_escape_htmltag(dol_trunc($info[0], 120));
 		print '<tr class="oddeven"><td><input type="checkbox" class="nsinfocfgsel" name="sel[]" value="'.dol_escape_htmltag($name).'"'.($secret ? '' : ' checked').'> <code>'.dol_escape_htmltag($name).'</code>';
 		if ($secret) {

@@ -1,139 +1,224 @@
 <?php
-// Copie générée par framework.py depuis nsinfo 24.0.8 : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
-/* Copyright (C) 2021-2024 Nicolas Silobre <nsilobre@ns-info.fr>
- * Lib permettant de mettre en forme les setups
- */
-
 /**
- * @param $elementtype
- * @param $type
- * @return array|int
- * @throws Exception
- * return array()
+ * \file    nsdtools/framework/lib/nsdtoolsfw.lib.php
+ * \brief   Fonctions du framework NSINFO utilisées par le module nsdtools (seulement celles-ci).
+ *          Provenance : framework NSINFO (module nsinfo 24.0.10), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
  */
-// Pictos Font Awesome 7 du framework (nsinfoFaIcon)
-if (!function_exists('nsdtoolsfw_nsinfoFaIcon')) {
-	dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
-}
 
-function nsdtoolsfw_nsinfofieldlist($elementtype, $type = '')
-{
-    global $conf;
-
-    if ($type == 'name') $sql = "SELECT name as id, label as label ";
-    else $sql = "SELECT rowid as id, label as label ";
-    $sql .= " FROM " . MAIN_DB_PREFIX . "extrafields where elementtype = '" . $elementtype . "' AND entity = " . $conf->entity;
-    dol_syslog("NSINFO requête $sql", LOG_DEBUG);
-    $liste = nsdtoolsfw_nsinfosqlarray($sql, 1);
-
-    return $liste;
-}
-
-function nsdtoolsfw_listCat($typecat)
-{
-    global $db;
-
-    $res = array();
-    $sql = "SELECT rowid, label FROM " . MAIN_DB_PREFIX . "categorie WHERE type = " . $typecat;
-//	$list = nsdtoolsfw_nsinfosqlarray($sql);
-    $resql = $db->query($sql);
-    if ($resql) {
-        $num = $db->num_rows($resql);
-        $i = 0;
-        while ($i < $num && $num) {
-            $obj = $db->fetch_object($resql);
-            $res[$obj->rowid] = $obj->label;
-            $i++;
-        }
-    }
-    $db->free($resql);
-    return $res;
-}
-
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoRangePickerLoad (nsinfo 24.0.10)
 /**
- *  Exécute une requête SQL et renvoie un tableau d’objets
- *  pour mode = 1, sql est id => libellé
- *  mode= 2 renvoie une liste unique d'id sql select xxx as id
- *  mode = 3 une liste d'objets indexé sur une colonne id
- * @param $sql
- * @param $mode
- * @return array|int
- * @throws Exception
+ * Calendrier de plage entre deux dates (js/modules/rangePicker.js) : sélection à la souris ou au doigt par glisser d'un
+ * jour à l'autre (la plage donne les bornes début et fin) ou un clic sur le premier jour puis un clic sur le dernier,
+ * deux mois côte à côte, feuille en bas d'écran sur mobile. Retourne la balise script (une seule fois par page) ;
+ * ensuite, en JavaScript :
+ *     nsinfoRangePicker(ancre, {start: 'AAAA-MM-JJ', end: 'AAAA-MM-JJ', workdays: [1,2,3,4,5], lang: 'fr-FR',
+ *         labels: {today: '', clear: '', days: '', from: '', to: '', pick: ''}, onChange: function (start, end) {}});
+ * Pastille cliquable conseillée pour afficher une date : <span class="nsinfo-period-chip">…</span>
+ *
+ * @return	string	HTML (balise script)
  */
-function nsdtoolsfw_nsinfosqlarray($sql, $mode = 0)
+function nsdtoolsfw_nsinfoRangePickerLoad()
 {
-    global $db;
+	static $loaded = 0;
 
-    $resql = $db->query($sql);
-    if (!$resql) {
-        dol_syslog(basename(__FILE__) . "::" . __FUNCTION__ . ":: erreur sql " . $sql, LOG_ERR);
-        return -1;
-    }
-    $list = array();
-    while ($obj = $db->fetch_object($resql)) {
-        if ($mode == 1) $list[$obj->id] = $obj->label;
-        elseif ($mode == 2) $list[] = $obj->id; // obtenir une liste d'ids
-        elseif ($mode == 3) $list[$obj->id] = $obj;
-        else $list[] = $obj; // classique tableau d'objet
-    }
-    $db->free($sql);
-    return $list;
+	if ($loaded) {
+		return '';
+	}
+	$loaded = 1;
+	$version = @file_get_contents(dol_buildpath('/nsdtools/framework/VERSION', 0));
+
+	return '<script src="' . dol_buildpath('/nsdtools/framework/js/modules/rangePicker.js', 1) . '?v=' . urlencode(trim((string) $version)) . '"></script>' . "\n";
 }
 
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoTimePickerLoad (nsinfo 24.0.10)
 /**
- * @param $id
- * @return string
+ * Charge l'horloge de choix d'une heure (js/modules/timePicker.js, à la manière d'Android : l'heure sur le cadran, puis
+ * les minutes), une seule fois par page. À appeler avant le JavaScript qui l'utilise :
+ *     print nsdtoolsfw_nsinfoTimePickerLoad();
+ * ensuite, en JavaScript :
+ *     nsinfoTimePicker(ancre, {value: 'HH:MM', lang: 'fr-FR', step: 1,
+ *         labels: {ok: '', cancel: '', now: '', clear: ''}, onChange: function (hhmm) {}});
+ * Pastille cliquable conseillée pour afficher l'heure : <span class="nsinfo-period-chip">…</span>
+ *
+ * @return	string	HTML (balise script)
  */
-function nsdtoolsfw_nsinfoReturnName($id)
+function nsdtoolsfw_nsinfoTimePickerLoad()
 {
-    global $db, $conf;
+	static $loaded = 0;
 
-    $result = '';
-    $sql = "SELECT name FROM " . MAIN_DB_PREFIX . "extrafields WHERE rowid = " . $id;
-    $resql = $db->query($sql);
-    if ($resql) {
-        $obj = $db->fetch_object($resql);
-        $result = $obj->name;
-    }
-    $db->free($sql);
-    return $result;
+	if ($loaded) {
+		return '';
+	}
+	$loaded = 1;
+	$version = @file_get_contents(dol_buildpath('/nsdtools/framework/VERSION', 0));
+
+	return '<script src="' . dol_buildpath('/nsdtools/framework/js/modules/timePicker.js', 1) . '?v=' . urlencode(trim((string) $version)) . '"></script>' . "\n";
 }
 
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoDropZone (nsinfo 24.0.10)
 /**
- * Retourne la liste des modèles de mail liée aux commandes client / fournisseur
- * @param $user
- * @param $outputlangs
- * @return array|int
+ * Zone de dépôt de fichiers (glisser-déposer ou clic), script js/modules/dropZone.js : les fichiers déposés ou choisis
+ * sont envoyés aussitôt par un formulaire POST (multipart) vers $url, avec le jeton de sécurité, l'action $action et
+ * les champs cachés $hiddens. Côté page, les fichiers arrivent dans $_FILES[$htmlname] (plusieurs fichiers), par
+ * exemple pour dol_add_file_process($upload_dir, 0, 1, $htmlname).
+ *     print nsdtoolsfw_nsinfoDropZone('monfichier', $_SERVER['PHP_SELF'], 'addmonfichier', array('id' => $object->id));
+ *
+ * @param	string					$htmlname	Nom du champ fichier (lettres, chiffres, souligné)
+ * @param	string					$url		Adresse du formulaire
+ * @param	string					$action		Valeur du champ caché « action »
+ * @param	array<string,string>	$hiddens	Autres champs cachés (nom => valeur)
+ * @param	string					$label		Texte de la zone (par défaut : « Déposez vos fichiers ici ou cliquez pour les choisir »)
+ * @param	string					$accept		Types de fichiers proposés par le sélecteur (attribut accept, ex : '.pdf,image/*')
+ * @param	int						$disabled	1 = zone affichée inactive (pas de droit d'ajout)
+ * @return	string								HTML de la zone (et chargement du script, une seule fois par page)
  */
-function nsdtoolsfw_Listmodelmail($user, $typecmde, $outputlangs)
+function nsdtoolsfw_nsinfoDropZone($htmlname, $url, $action, $hiddens = array(), $label = '', $accept = '', $disabled = 0)
 {
-    global $langs, $db;
+	global $langs;
+	static $scriptloaded = 0;
 
-    require_once DOL_DOCUMENT_ROOT . '/core/class/html.formmail.class.php';
+	$langs->load('nsdtoolsfw@nsdtools');
+	$htmlname = preg_replace('/[^a-zA-Z0-9_]/', '', $htmlname);
+	if ($label === '') {
+		$label = $langs->trans('NSINFO_DropZoneLabel');
+	}
 
-    $listemodel = new FormMail($db);
-    $result = $listemodel->fetchAllEMailTemplate($typecmde, $user, $outputlangs);
+	$out = '';
+	if (!$scriptloaded) {
+		$version = @file_get_contents(dol_buildpath('/nsdtools/framework/VERSION', 0));
+		$out .= '<script src="' . dol_buildpath('/nsdtools/framework/js/modules/dropZone.js', 1) . '?v=' . urlencode(trim((string) $version)) . '"></script>' . "\n";
+		$scriptloaded = 1;
+	}
 
-    if ($result > 0) {
-        $modelmail_array[0] = '';
-        foreach ($listemodel->lines_model as $line) {
-            $reg = array();
-            if (preg_match('/\((.*)\)/', $line->label, $reg)) {
-                $labeltouse = $langs->trans($reg[1]);
-            } else {
-                $labeltouse = $line->label;
-            }
+	$out .= '<form class="nsinfo-dropzone-form" method="POST" enctype="multipart/form-data" action="' . dol_escape_htmltag($url) . '">';
+	$out .= '<input type="hidden" name="token" value="' . newToken() . '">';
+	$out .= '<input type="hidden" name="action" value="' . dol_escape_htmltag($action) . '">';
+	foreach ($hiddens as $key => $value) {
+		$out .= '<input type="hidden" name="' . dol_escape_htmltag($key) . '" value="' . dol_escape_htmltag($value) . '">';
+	}
+	$out .= '<input type="file" class="nsinfo-dropzone-input hideobject" name="' . $htmlname . '[]" multiple' . ($accept ? ' accept="' . dol_escape_htmltag($accept) . '"' : '') . ($disabled ? ' disabled' : '') . '>';
+	$out .= '<div class="nsinfo-dropzone' . ($disabled ? ' nsinfo-dropzone-disabled' : '') . '" role="button" tabindex="0" data-sending="' . dol_escape_htmltag($langs->trans('NSINFO_DropZoneSending')) . '">';
+	$out .= '<span class="fas fa-cloud-upload-alt nsinfo-dropzone-icon"></span>';
+	$out .= '<span class="nsinfo-dropzone-label">' . dol_escape_htmltag($label) . '</span>';
+	$out .= '</div>';
+	$out .= '</form>';
 
-            // On échappe $labeltouse pour le stocker dans $modelmail_array.
-            $modelmail_array[$line->id] = dol_escape_htmltag($labeltouse);
-            if ($line->lang) {
-                $modelmail_array[$line->id] .= ' ' . picto_from_langcode($line->lang);
-            }
-        }
-        return $modelmail_array;
-    } else return 0;
+	return $out;
 }
 
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoDolibarrFontAwesomeVersion (nsinfo 24.0.10)
+/**
+ * Version (premier nombre) de Font Awesome fournie avec Dolibarr (dossier htdocs/theme/common/fontawesome-<N>)
+ *
+ * @return int	5 pour Dolibarr 20 à 23 ; 0 si non trouvé
+ */
+function nsdtoolsfw_nsinfoDolibarrFontAwesomeVersion()
+{
+	$found = 0;
+	foreach (glob(DOL_DOCUMENT_ROOT.'/theme/common/fontawesome-*', GLOB_ONLYDIR) ?: array() as $dir) {
+		if (preg_match('/fontawesome-(\d+)$/', $dir, $m)) {
+			$found = max($found, (int) $m[1]);
+		}
+	}
+
+	return $found;
+}
+
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoFontAwesomeLoaded (nsinfo 24.0.10)
+/**
+ * Indique si le Font Awesome Free 7 du framework NSINFO (classes nsfa-*, dossier nsinfo/fontawesome) est chargé :
+ * seulement lorsque le Font Awesome de Dolibarr est plus ancien que la version 7 (5 pour Dolibarr 20 à 23), afin que Dolibarr garde ses propres
+ * icônes. Les deux versions ne se gênent pas : les classes et noms de police de la copie NSINFO sont préfixés.
+ *
+ * @return bool
+ */
+function nsdtoolsfw_nsinfoFontAwesomeLoaded()
+{
+	return nsdtoolsfw_nsinfoDolibarrFontAwesomeVersion() < 7;
+}
+
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoIsPwaApp (nsinfo 24.0.10)
+/**
+ * Page affichée dans l'application installable (PWA) du module nspwadolibarr
+ *
+ * @return bool
+ */
+function nsdtoolsfw_nsinfoIsPwaApp()
+{
+	// Page affichée dans l'application installable du module nspwadolibarr (témoin nspwa_app posé par son script) : les modules
+	// NS INFO y coupent leurs fonctions de bureau sans être désactivés (ils restent actifs dans le navigateur normal)
+	// ou ouverture de l'application (page d'ouverture du manifeste marquée « nspwa=1 », avant que le témoin soit posé)
+	if (!isModEnabled('nspwadolibarr')) {
+		return false;
+	}
+
+	return (!empty($_COOKIE['nspwa_app']) && $_COOKIE['nspwa_app'] === '1') || GETPOST('nspwa', 'aZ09') === '1';
+}
+
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoCanSetup (nsinfo 24.0.10)
+/**
+ * Accès aux réglages d'un module : administrateur de Dolibarr, ou droit « Réglages du module » du module
+ * (droit setup / write déclaré par le module, qui ouvre ses pages de réglages sans être administrateur)
+ *
+ * @param	string	$module	Nom du module en minuscules (ex : digilocplus)
+ * @return	bool
+ */
+function nsdtoolsfw_nsinfoCanSetup($module)
+{
+	global $user;
+
+	if (!is_object($user)) {
+		return false;
+	}
+	if (!empty($user->admin)) {
+		return true;
+	}
+	$module = preg_replace('/[^a-z0-9_]/', '', strtolower((string) $module));
+
+	return $module !== '' && isModEnabled($module) && $user->hasRight($module, 'setup', 'write');
+}
+
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoFaIcon (nsinfo 24.0.10)
+/**
+ * Icône de Font Awesome Free 7 : les classes nsfa-* lorsque la copie du framework NSINFO est chargée, sinon les classes fa-* de Dolibarr
+ * (Dolibarr 7 ou plus)
+ *
+ * @param	string	$name		Nom de l'icône sans préfixe (ex : table-list)
+ * @param	string	$color		Couleur (ex : #16a085), facultative
+ * @param	string	$style		Style : solid, regular ou brands
+ * @param	string	$moreclass	Classes supplémentaires (ex : paddingright pictofixedwidth)
+ * @return	string				HTML
+ */
+function nsdtoolsfw_nsinfoFaIcon($name, $color = '', $style = 'solid', $moreclass = '')
+{
+	$name = preg_replace('/[^a-z0-9-]/', '', strtolower($name));
+	$style = in_array($style, array('regular', 'brands'), true) ? $style : 'solid';
+	if (nsdtoolsfw_nsinfoFontAwesomeLoaded()) {
+		$class = 'nsfa nsfa-'.$style.' nsfa-'.$name;
+	} else {
+		$class = 'fa-'.$style.' fa-'.$name;
+	}
+	$class .= ($moreclass ? ' '.dol_escape_htmltag($moreclass) : '');
+
+	return '<i class="'.$class.'"'.($color ? ' style="color: '.dol_escape_htmltag($color).';"' : '').'></i>';
+}
+
+// Provenance : nsinfo/lib/phpversif.lib.php, fonction isModEnabled (nsinfo 24.0.10) : rattrapage, défini seulement si Dolibarr ne l'a pas
+/**
+ * Le module Dolibarr est-il activé ?
+ *
+ * @param string $module nom du module à vérifier
+ * @return int
+ */
+if (!function_exists('isModEnabled')) {
+	function isModEnabled($module)
+	{
+		global $conf;
+		return !empty($conf->$module->enabled);
+	}
+}
+
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoVerticalTabsStart (nsinfo 24.0.10)
 /**
  * Ouvre une mise en page à onglets verticaux : liste des onglets à gauche, contenu à droite
  * (même tableau d'onglets que dol_get_fiche_head : url, libellé HTML, clé) ; à fermer avec nsdtoolsfw_nsinfoVerticalTabsEnd()
@@ -172,6 +257,7 @@ function nsdtoolsfw_nsinfoVerticalTabsStart($head, $active)
     print '</nav><div class="nsinfo-vtabs-content">';
 }
 
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoSectionResetFlag (nsinfo 24.0.10)
 /**
  * Picto ↺ cliquable d'un sous-onglet vertical dont des réglages ne sont pas à leur valeur par défaut : un clic remet par
  * défaut les réglages de ce sous-onglet (action nsinforesetsection, traitée par nsdtoolsfw_nsinfoAction()). Chaîne vide si tout est par défaut.
@@ -197,6 +283,7 @@ function nsdtoolsfw_nsinfoSectionResetFlag($changed, $section)
     return ' ' . str_replace('<i ', '<i data-url="' . dol_escape_htmltag($url) . '" title="' . dol_escape_htmltag($langs->trans('NsinfoDefaultsDiffer', count($changed))) . '" ', nsdtoolsfw_nsinfoFaIcon('rotate-left', '#553885', 'solid', 'nsinfo-reset cursorpointer'));
 }
 
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoVerticalTabsEnd (nsinfo 24.0.10)
 /**
  * Ferme la mise en page à onglets verticaux ouverte par nsdtoolsfw_nsinfoVerticalTabsStart()
  *
@@ -207,6 +294,7 @@ function nsdtoolsfw_nsinfoVerticalTabsEnd()
     print '</div></div>';
 }
 
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoIsDefault (nsinfo 24.0.10)
 /**
  * Un réglage a-t-il sa valeur par défaut ? (vrai aussi si le réglage ne déclare pas de 'default')
  *
@@ -233,6 +321,7 @@ function nsdtoolsfw_nsinfoIsDefault($key, $desc)
 	return ($current === $default || ($current === '' && $default === '0'));
 }
 
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoDefaultsBySection (nsinfo 24.0.10)
 /**
  * Réglages qui ne sont pas à leur valeur par défaut, rangés par section (une section commence à chaque paramètre de type 'titletab')
  *
@@ -260,6 +349,7 @@ function nsdtoolsfw_nsinfoDefaultsBySection($arrayofparameters)
 	return $result;
 }
 
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoDefaultsNotice (nsinfo 24.0.10)
 /**
  * Signal « réglages différents du défaut » d'une page d'administration : nombre de réglages modifiés et picto ↺ pour tout remettre par défaut
  * (action nsinforesetall, traitée par nsdtoolsfw_nsinfoAction()). Chaînes vides si tout est par défaut.
@@ -291,6 +381,7 @@ function nsdtoolsfw_nsinfoDefaultsNotice($arrayofparameters, $keys = null)
 		. '<a class="reposition" href="' . $_SERVER['PHP_SELF'] . '?' . http_build_query($query) . '">' . dol_escape_htmltag($langs->trans('NsinfoResetAllDefaults')) . '</a></div>';
 }
 
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoDefaultPicto (nsinfo 24.0.10)
 /**
  * Picto « remettre par défaut » d'un réglage : affiché seulement si la valeur en cours diffère de la valeur par défaut déclarée par le module
  * (clé 'default' du paramètre). Un interrupteur éteint n'a pas de constante : il compte pour 0.
@@ -313,6 +404,7 @@ function nsdtoolsfw_nsinfoDefaultPicto($key, $desc)
 	return ' <a class="reposition nsinfo-default" href="' . $_SERVER['PHP_SELF'] . '?' . http_build_query($query) . '" title="' . dol_escape_htmltag($langs->trans('NsinfoResetDefault')) . '">' . nsdtoolsfw_nsinfoFaIcon('rotate-left', '#553885') . '</a>';
 }
 
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoSetup (nsinfo 24.0.10)
 /**
  * @param $arrayofparameters
  * @return void
@@ -1350,6 +1442,7 @@ jQuery(function($) {
 
 }
 
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoAction (nsinfo 24.0.10)
 function nsdtoolsfw_nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue = '', $varcolor = '', $varlist = '', $vartxtadv = '', $varselectfa = '', $arrayofparameters = array())
 {
 
@@ -1536,39 +1629,7 @@ function nsdtoolsfw_nsinfoAction($action, $var, $value, $vartxt, $varround, $val
     else return 0;
 }
 
-/**
- * @param $key
- * @return string
- */
-function nsdtoolsfw_getColorRgb2hex($key)
-{
-    global $conf;
-    $value = getDolGlobalString($key);
-    $rgbarr = explode(',', $value, 3);
-    return sprintf("#%02x%02x%02x", $rgbarr[0], $rgbarr[1], $rgbarr[2]);
-}
-
-/**
- * @param $table
- * @param $id
- * @return string
- */
-function nsdtoolsfw_getDictionaryCode($table, $id)
-{
-    global $db;
-    $res = '';
-    $sql = "SELECT code FROM " . MAIN_DB_PREFIX . $table . " WHERE rowid = " . $id;
-    $resql = $db->query($sql);
-    if ($resql) {
-        $obj = $db->fetch_object($resql);
-        $res = $obj->code;
-    }
-    $db->free($resql);
-    return $res;
-
-}
-
-
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfo_check_access (nsinfo 24.0.10)
 /**
  * Vérifie l’accès de l’utilisateur à la page courante
  *
@@ -1594,7 +1655,7 @@ function nsdtoolsfw_nsinfo_check_access($permission, object $object = null, bool
             accessforbidden();
         }
     }
-    dol_include_once('/nsdtools/framework/lib/phpversif.lib.php');
+    dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
     if (isModEnabled('multicompany')) {
         if ($object->id > 0) {
             if ($object->entity != $conf->entity) {
@@ -1607,6 +1668,7 @@ function nsdtoolsfw_nsinfo_check_access($permission, object $object = null, bool
     }
 }
 
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_getVersionModule (nsinfo 24.0.10)
 function nsdtoolsfw_getVersionModule($namemodule)
 {
     global $db;
@@ -1630,28 +1692,3 @@ function nsdtoolsfw_getVersionModule($namemodule)
 
 
 }
-
-//function getArrayVAT()
-//{
-//	global $db, $mysoc;
-//
-//	$res = array();
-//	$sql = "SELECT t.rowid, t.code, t.taux, t.recuperableonly, t.localtax1, t.localtax2, t.localtax1_type, t.localtax2_type";
-//	$sql .= " FROM " . MAIN_DB_PREFIX . "c_tva as t, " . MAIN_DB_PREFIX . "c_country as c";
-//	$sql .= " WHERE t.fk_pays = c.rowid AND c.code = '" . $db->escape($mysoc->country_code) . "'";
-//	$sql .= " AND t.active = 1";
-//	$resql = $db->query($sql);
-//	if ($resql) {
-//		$num = $db->num_rows($resql);
-//		$i = 0;
-//		while ($i < $num && $num) {
-//			$obj = $db->fetch_object($resql);
-//			$res[][] .= array($obj->rowid, $obj->taux);
-//			$i++;
-//		}
-//	}
-//	$db->free($resql);
-//	return $res;
-//}
-
-
