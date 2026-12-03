@@ -146,10 +146,8 @@ div.div-table-responsive-no-min:has(> #tablelines), div.div-table-responsive:has
 	overflow: visible;
 }
 /* Sous le menu haut du thème, lui-même collant (hauteur 50px) sauf si THEME_STICKY_TOPMENU est désactivé ; dessous dans l'ordre d'empilement */
-/* Seulement sur un tableau assez long (8 lignes ou plus) : sur un tableau court, les titres collants sont retenus par la fin du tableau, laissent une bande vide à leur place et recouvrent les dernières lignes */
-#tablelines:has(tr:nth-child(n+8)) tr.liste_titre:first-child > th, #tablelines:has(tr:nth-child(n+8)) tr.liste_titre:first-child > td,
-/* Avec l'en-tête de la fiche épinglé en haut par le module Nsdashboard (classe nsd-bpinned), les titres sont conservés sur tout tableau : ils restent visibles sous l'en-tête */
-html.nsd-bpinned #tablelines tr.liste_titre:first-child > th, html.nsd-bpinned #tablelines tr.liste_titre:first-child > td {
+/* Tous les tableaux de lignes, même courts (demande de l'utilisateur : titres toujours visibles sur toutes les fiches) */
+#tablelines tr.liste_titre:first-child > th, #tablelines tr.liste_titre:first-child > td {
 	position: sticky;
 	top: calc(<?php echo (getDolGlobalString('THEME_STICKY_TOPMENU') == 'disabled' ? 0 : 50); ?>px + var(--nsdtools-bc-h, 0px) + var(--nsdtools-tabs-h, 0px) + var(--nsdtools-pin-h, 0px));	/* + hauteur du fil d'Ariane et des onglets collants (js/nsdtools.js.php) */
 	z-index: 15;
@@ -327,4 +325,14 @@ body.nsdtools-listbox table.liste tr.liste_titre, body.nsdtools-listbox table.li
 table.liste tr.liste_titre_filter > td:has(.select2-container--open),
 table.liste tr.liste_titre_filter > th:has(.select2-container--open) {
 	z-index: 60 !important;
+}
+/* Liste de choix d'origine masquée par select2 (classe select2-hidden-accessible : 1 px, marge de -10000 px) dans une cellule collante : la cellule devient son bloc de
+   référence ; dans une cellule de droite à gauche (parentonrightofpage, ex. filtre « État » des factures), la marge la plaçait 10000 px à droite et la page avait une
+   immense zone blanche à droite. Elle reste invisible (découpée par select2), simplement posée dans le coin de sa cellule. */
+table.liste .select2-hidden-accessible, table.nsdtools-colstable .select2-hidden-accessible {
+	margin: 0 !important;
+	top: 0 !important;
+	left: 0 !important;
+	right: auto !important;
+	bottom: auto !important;
 }

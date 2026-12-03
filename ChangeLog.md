@@ -1,5 +1,13 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 24.0.5 - 03/12/2026
+- Fiches avec dates plus rapides : le calendrier d'une date ne charge plus la fiche à l'ouverture de la page, seulement au survol ou au clic
+- Pages plus légères (21 à 69 Ko de moins) : scripts des listes, du calendrier, de la zone de dépôt et de l'horloge mis en cache par le navigateur
+- Listes aux colonnes déplaçables plus fluides (colonnes épinglées, redimensionnement, glisser, ajustement automatique)
+- Listes : boutons de remise en place et d'ajustement toujours dans la colonne des actions (stocks des produits, prélèvements, paiements des charges sociales…)
+- Titres du tableau des lignes collants sur toutes les fiches, même avec peu de lignes
+- Corrections : grande zone blanche à droite des listes (factures clients) ; liens « Date facturation » et « Date échéance » du paiement sans effet sur le calendrier ; liste aux largeurs enregistrées qui ne suivait plus la largeur de la page
+
 ## 24.0.4 - 30/11/2026
 - Dernier commentaire du code resté en anglais traduit en français
 

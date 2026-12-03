@@ -3,7 +3,7 @@
 ## Informations
 
 - Numéro du module : 136510
-- Dernière mise à jour : 30/11/2026
+- Dernière mise à jour : 03/12/2026
 - Éditeur : [NSINFO](https://www.ns-info.fr)
 - Thème : Eldy Menu
 - Licence : GPLv3
@@ -11,7 +11,7 @@
 
 ### Version
 
-- Version : 24.0.4
+- Version : 24.0.5
 - Durée de garantie : 180 jours
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 19.0.0 - 24.0.x
