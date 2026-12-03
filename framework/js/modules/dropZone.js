@@ -1,4 +1,4 @@
-/* Copie générée par framework.py depuis nsinfo 24.0.8 : ne pas modifier ici (modifier nsinfo puis relancer « framework ») */
+/* Provenance : framework NSINFO (module nsinfo 24.0.10), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework ») */
 /* Copyright (C) 2026 Nicolas SILOBRE <contact@ns-info.fr>
  *
  * This program is free software: you can redistribute it and/or modify

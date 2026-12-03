@@ -44,7 +44,7 @@ require_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.formother.class.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';
 dol_include_once('/nsdtools/lib/nsdtools.lib.php');
-dol_include_once('/nsdtools/framework/lib/setup.lib.php');
+dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 
 // Traductions
 $langs->loadLangs(array("admin", "nsdtoolsfw@nsdtools", "nsdtools@nsdtools"));

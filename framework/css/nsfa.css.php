@@ -1,5 +1,5 @@
 <?php
-// Copie générée par framework.py depuis nsinfo 24.0.8 : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+// Provenance : framework NSINFO (module nsinfo 24.0.10), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
 /* Copyright (C) 2024 Nicolas Silobre <nsilobre@ns-info.fr>
  *
  * This program is free software: you can redistribute it and/or modify
@@ -77,7 +77,7 @@ if (!$res) {
 }
 
 require_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
-dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 
 // Charge l'utilisateur pour avoir $user->conf chargé (non fait par défaut ici à cause de la constante NOLOGIN) et charge les droits si on en a besoin dans le CSS
 /*if (empty($user->id) && !empty($_SESSION['dol_login'])) {

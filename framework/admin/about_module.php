@@ -1,5 +1,5 @@
 <?php
-// Copie générée par framework.py depuis nsinfo 24.0.8 : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+// Provenance : framework NSINFO (module nsinfo 24.0.10), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
 /* Copyright (C) 2004-2017 Laurent Destailleur  <eldy@users.sourceforge.net>
  * Copyright (C) 2022-2024 Nicolas SILOBRE <contact@ns-info.fr>
  *
@@ -18,7 +18,7 @@
  */
 
 /**
- * \file    nsinfo/admin/about.php
+ * \file    nsinfo/admin/about_module.php
  * \ingroup nsinfo
  * \brief   Page À propos du module Nsinfo.
  */
@@ -40,8 +40,7 @@ if (!$res) die("Include of main fails");
 // Bibliothèques
 require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
-dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
-dol_include_once('/nsdtools/framework/lib/setup.lib.php');
+dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 
 
 

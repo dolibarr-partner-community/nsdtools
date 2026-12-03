@@ -108,7 +108,7 @@ class ActionsNsdtools extends CommonHookActions
 	private function nsinfoPwaApp()
 	{
 		if (!function_exists('nsdtoolsfw_nsinfoIsPwaApp')) {
-			dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+			dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 		}
 
 		return function_exists('nsdtoolsfw_nsinfoIsPwaApp') && nsdtoolsfw_nsinfoIsPwaApp();
@@ -1680,7 +1680,7 @@ JS;
 			return '';
 		}
 		$langs->load('nsdtools@nsdtools');
-		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 		$cfg = array(
 			'hidden' => empty($user->conf->NSDTOOLS_HIDEZONE) ? 0 : 1,
 			'url' => dol_buildpath('/nsdtools/ajax/hidezone.php', 1),
@@ -1734,7 +1734,7 @@ JS;
 	{
 		global $langs;
 
-		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 		$icon = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('table-columns', '#3879B2') : '<span class="fa fa-columns"></span>';
 		$cfg = array('key' => $key, 'off' => $off ? 1 : 0, 'icon' => $icon, 'url' => dol_buildpath('/nsdtools/ajax/listcolumns.php', 1), 'token' => newToken(), 'title' => dol_escape_htmltag($langs->transnoentities($off ? 'NsdtoolsColumnsOffTitle' : 'NsdtoolsColumnsOnTitle')));
 
@@ -1815,7 +1815,7 @@ jQuery(function() {
 		$phone = ($savedphone === '1' || ($savedphone !== '2' && getDolGlobalInt('NSDTOOLS_LISTCOLS_PHONE'))) ? 1 : 0;
 		$phoneicon = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('mobile-screen-button') : '<span class="fa fa-mobile-alt"></span>';
 		// Poignée des titres : picto grip-vertical de Font Awesome 7 (socle NSINFO), sinon les six petits carrés du CSS
-		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 		$grip = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('grip-vertical') : '';
 		// Picto du choix « ajuster à la largeur de la page » (Font Awesome 7 du socle NSINFO, sinon Font Awesome de Dolibarr)
 		$fiticon = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('arrows-left-right-to-line') : '<span class="fa fa-arrows-alt-h"></span>';
@@ -1863,7 +1863,7 @@ jQuery(function() {
 	{
 		global $langs;
 
-		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 		if (!function_exists('nsdtoolsfw_nsinfoTimePickerLoad') || !is_file(dol_buildpath('/nsdtools/framework/js/modules/timePicker.js', 0))) {
 			return '';
 		}
@@ -2075,7 +2075,7 @@ jQuery(function() {
 		if (!getDolGlobalInt('NSDTOOLS_PRODDATEC') || strpos((string) (isset($_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] : ''), '/product/list.php') === false) {
 			return '';
 		}
-		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 		if (!function_exists('nsdtoolsfw_nsinfoRangePickerLoad')) {
 			return '';
 		}
@@ -2129,7 +2129,7 @@ jQuery(function() {
 	{
 		global $langs;
 
-		dol_include_once('/nsdtools/framework/lib/nsinfo.lib.php');
+		dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 		if (!function_exists('nsdtoolsfw_nsinfoRangePickerLoad')) {
 			return '';
 		}
