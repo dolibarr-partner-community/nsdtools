@@ -677,3 +677,40 @@ function nsdtoolsDropzoneOnPage()
 
 	return true;
 }
+
+/**
+ * Adresse d'un fichier statique du module (js/, css/) avec sa date de modification en paramètre : le navigateur le garde en cache
+ * et le recharge dès que le fichier change (nouvelle version du module)
+ *
+ * @param	string	$path	Chemin dans le module (ex. js/nsdtools-lists.js)
+ * @return	string			URL
+ */
+function nsdtoolsAssetUrl($path)
+{
+	$file = dol_buildpath('/nsdtools/'.$path, 0);
+
+	return dol_buildpath('/nsdtools/'.$path, 1).'?v='.(is_file($file) ? filemtime($file) : '0');
+}
+
+/**
+ * Balises d'une fonction du module en pied de page : les réglages de la page (window.<variable>, quelques lignes) puis le script statique
+ * mis en cache par le navigateur, et sa feuille de style s'il y en a une
+ *
+ * @param	string	$js		Script dans le module (ex. js/nsdtools-lists.js)
+ * @param	string	$var	Nom de la variable globale des réglages (ex. nsdtoolsListCols)
+ * @param	mixed	$cfg	Réglages (encodés en JSON)
+ * @param	string	$css	Feuille de style dans le module, vide si aucune
+ * @return	string			HTML
+ */
+function nsdtoolsScriptTag($js, $var, $cfg, $css = '')
+{
+	$nonce = function_exists('getNonce') ? ' nonce="'.getNonce().'"' : '';
+	$out = '';
+	if ($css !== '') {
+		$out .= '<link rel="stylesheet" href="'.dol_escape_htmltag(nsdtoolsAssetUrl($css)).'">'."\n";
+	}
+	$out .= '<script'.$nonce.'>window.'.$var.' = '.json_encode($cfg, JSON_HEX_TAG | JSON_HEX_AMP).';</script>'."\n";
+	$out .= '<script'.$nonce.' src="'.dol_escape_htmltag(nsdtoolsAssetUrl($js)).'"></script>'."\n";
+
+	return $out;
+}

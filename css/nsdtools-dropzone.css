@@ -1,0 +1,9 @@
+/* Module Nsdtools (NS INFO) : zone de glisser-déposer des fichiers (fichier statique mis en cache) */
+.nsdtools-dropzone { position: relative; margin: 0 0 12px 0; padding: 16px 12px; border: 2px dashed #3879B2; border-radius: 8px; text-align: center; color: #3879B2; background: rgba(56, 121, 178, 0.05); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.nsdtools-dropzone:hover, .nsdtools-dropzone.nsdtools-dragover { background: rgba(34, 167, 216, 0.14); border-color: #22A7D8; }
+.nsdtools-dropzone i { font-size: 1.6em; margin-right: 8px; vertical-align: middle; }
+.nsdtools-dropzone .nsdtools-dropbar { display: none; height: 6px; margin-top: 10px; background: #dde6ee; border-radius: 3px; overflow: hidden; }
+.nsdtools-dropzone .nsdtools-dropbar span { display: block; height: 100%; width: 0; background: #22A7D8; }
+.nsdtools-dropzone.nsdtools-sending { cursor: progress; }
+.nsdtools-dropzone.nsdtools-sending .nsdtools-dropbar { display: block; }
+.nsdtools-dropzone.nsdtools-failed { border-color: #c0392b; color: #c0392b; }

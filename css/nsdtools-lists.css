@@ -1,0 +1,54 @@
+/* Module Nsdtools (NS INFO) : listes aux colonnes déplaçables, redimensionnables et épinglées (fichier statique mis en cache) */
+.nsdtools-colgrip { display: inline-grid; grid-template-columns: repeat(2, 4px); gap: 2px; margin-right: 6px; padding: 3px 2px; vertical-align: middle; cursor: grab; touch-action: none; opacity: 0.55; }
+.nsdtools-colgrip:not(.nsdtools-colgrip-fa) i { display: block; width: 4px; height: 4px; border-radius: 1px; background: #1f3a6b; }
+.nsdtools-colgrip.nsdtools-colgrip-fa { display: inline-block; margin-right: 6px; padding: 2px; font-size: 14px; line-height: 1; color: #1f3a6b; }
+.nsdtools-colgrip:hover { opacity: 1; }
+.nsdtools-colbtns { display: inline-flex; align-items: center; gap: 0; white-space: nowrap; vertical-align: middle; }	/* picto calé dans la colonne de la croix et de la case à cocher */
+.nsdtools-colbtns > a { display: inline-flex; align-items: center; line-height: 1; }
+.nsdtools-colfit { color: #1f3a6b; opacity: 0.45; font-size: 13px; margin-right: 4px; }
+.nsdtools-colfit.nsdtools-colfit-on { color: #3879B2; opacity: 1; }
+.nsdtools-colfit:not(.nsdtools-colfit-on) { position: relative; }
+.nsdtools-colfit:not(.nsdtools-colfit-on)::after { content: ""; position: absolute; left: -1px; right: -1px; top: 50%; height: 2px; margin-top: -1px; background: currentColor; transform: rotate(-35deg); pointer-events: none; }	/* barré : liste non ajustée à la largeur de la page */
+.nsdtools-colfit:hover { opacity: 1; }
+.nsdtools-colphone { display: inline-block; margin-left: 8px; font-size: 0.85em; color: #1f3a6b; opacity: 0.45; position: relative; vertical-align: middle; }
+.nsdtools-colphone.nsdtools-colphone-on { color: #3879B2; opacity: 1; }
+.nsdtools-colphone:hover { opacity: 1; }
+.nsdtools-colphone:not(.nsdtools-colphone-on)::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; margin-top: -1px; background: currentColor; transform: rotate(-35deg); pointer-events: none; }	/* barré : mode téléphone désactivé */
+.nsdtools-colctl { display: inline-flex; flex-direction: column; align-items: center; margin-right: 6px; vertical-align: middle; }
+.nsdtools-colctl .nsdtools-colgrip { margin-right: 0; }
+.nsdtools-colpin { display: block; line-height: 1; margin-top: 2px; font-size: 11px; color: #1f3a6b; opacity: 0.45; cursor: pointer; transform: rotate(45deg); }
+.nsdtools-colpin:hover { opacity: 1; }
+/* Le champ de recherche d’une colonne (liste déroulante) ne dépasse jamais la largeur de sa colonne, quelle que soit la largeur donnée par la page : le tableau ne grandit pas avec lui. Le texte des choix peut être plus large (liste ouverte). */
+table.nsdtools-colstable tr.liste_titre_filter > td select, table.nsdtools-colstable tr.liste_titre_filter > th select, table.nsdtools-colstable tr.liste_titre_filter .select2-container { box-sizing: border-box; width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+table.nsdtools-colstable tr.liste_titre_filter .select2-container .select2-selection__rendered { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nsdtools-colhide { display: block; line-height: 1; margin-bottom: 2px; font-size: 11px; color: #1f3a6b; opacity: 0.45; cursor: pointer; }
+.nsdtools-colhide:hover { opacity: 1; color: #C0392B; }
+@media (pointer: coarse) { .nsdtools-colhide { font-size: 15px; padding: 3px; } }
+.nsdtools-colpin.nsdtools-colpinned { opacity: 1; color: #3879B2; transform: rotate(0deg); }
+@media (pointer: coarse) { .nsdtools-colpin { font-size: 15px; padding: 3px; } }
+.nsdtools-colfix { position: sticky !important; z-index: 12 !important; }
+tr.liste_titre > .nsdtools-colfix, tr.liste_titre_filter > .nsdtools-colfix { z-index: 17 !important; }
+table.nsdtools-selleft tr.liste_titre > .maxwidthsearch, table.nsdtools-selleft tr.liste_titre_filter > .maxwidthsearch { z-index: 30 !important; }	/* au-dessus des cellules grises des autres colonnes fixes : la liste des champs reste au premier plan */
+table.nsdtools-selleft .maxwidthsearch .dropdown dd ul { right: auto !important; left: 0 !important; }	/* la liste des champs de la colonne étroite à gauche s’ouvre vers la droite */
+table.nsdtools-scrolled .nsdtools-colfixfirst::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 1px; background: #d7d7d7; pointer-events: none; }	/* la bordure gauche du tableau s’éloigne avec la liste : la première colonne fixe la porte, seulement une fois la liste défilée (sinon elle doublerait la bordure du tableau) */
+.nsdtools-colfix { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13) !important; }	/* le trait au bord droit de chaque colonne fixe : les bordures des cellules ne sont pas gardées par les cellules qui collent quand la liste défile */
+tr.liste_titre > .nsdtools-colfix, tr.liste_titre_filter > .nsdtools-colfix { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13), 0 2px 3px rgba(0, 0, 0, 0.08) !important; }
+.nsdtools-colfixlast, tr.liste_titre > .nsdtools-colfixlast, tr.liste_titre_filter > .nsdtools-colfixlast { box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.13), 2px 0 3px rgba(0, 0, 0, 0.15), 0 2px 3px rgba(0, 0, 0, 0.08) !important; }
+table.nsdtools-measure td { white-space: nowrap !important; }
+/* Colonnes de largeur fixe : le contenu d’une cellule ne déborde jamais sur la colonne suivante (il se termine par des points de suspension) ; les lignes de titres et de filtres ne sont pas concernées (listes de choix) */
+table.nsdtools-fixedcols > tbody > tr:not(.liste_titre):not(.liste_titre_filter) > td:not(.maxwidthsearch) { overflow: hidden; text-overflow: ellipsis; }
+/* Une liste de choix (filtre d’un titre) s’ouvre au-delà du bord du cadre de la liste : le cadre ne la coupe pas pendant qu’elle est ouverte */
+div[class*=div-table-responsive]:has(.select2-container--open), div[class*=div-table-responsive]:has(.select2-container--open) .nsdtools-noscrollx { overflow: visible !important; }
+.nsdtools-colresize { position: absolute; top: 0; right: -4px; bottom: 0; width: 9px; z-index: 5; cursor: col-resize; touch-action: none; }
+.nsdtools-colresize:hover, .nsdtools-colresizing .nsdtools-colresize { background: linear-gradient(to right, transparent 3px, #3879B2 3px, #3879B2 6px, transparent 6px); }
+@media (pointer: coarse) { .nsdtools-colresize { width: 18px; right: -9px; } }
+.nsdtools-colresizing, .nsdtools-colresizing * { user-select: none; -webkit-user-select: none; cursor: col-resize !important; }
+.nsdtools-colreset { display: inline-block; margin: 0 4px; padding: 2px 5px; border-radius: 6px; color: #1f3a6b; cursor: pointer; opacity: 0.6; }
+.nsdtools-colreset:hover { opacity: 1; background: rgba(127, 127, 127, 0.15); }
+@media (pointer: coarse) { .nsdtools-colgrip:not(.nsdtools-colgrip-fa) { gap: 3px; padding: 8px 6px; grid-template-columns: repeat(2, 5px); } .nsdtools-colgrip:not(.nsdtools-colgrip-fa) i { width: 5px; height: 5px; } .nsdtools-colgrip.nsdtools-colgrip-fa { font-size: 18px; padding: 6px; } }
+.nsdtools-coldragging, .nsdtools-coldragging * { user-select: none; -webkit-user-select: none; cursor: grabbing !important; }
+.nsdtools-colsrc { opacity: 0.45; }
+.nsdtools-coltarget-before { box-shadow: inset 3px 0 0 #3879B2; }
+.nsdtools-coltarget-after { box-shadow: inset -3px 0 0 #3879B2; }
+.nsdtools-colghost { position: fixed; z-index: 3000; pointer-events: none; padding: 4px 12px; border-radius: 8px; background: #3879B2; color: #fff; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.3); font-size: 0.9em; }
+.nsdtools-colreset-title, .nsdtools-colreset-title + .nsdtools-colfit { font-size: 0.85em; vertical-align: middle; }	/* boutons au bout du titre d’une liste sans colonne d’actions */
