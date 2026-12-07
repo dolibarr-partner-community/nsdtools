@@ -1,4 +1,4 @@
-# Provenance : framework NSINFO (module nsinfo 24.0.10), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+# Provenance : framework NSINFO (module nsinfo 24.0.12), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
 # Seulement les clés utilisées par le module
 ModuleNsinfoName = NSINFO - Framework
 ModuleNsinfoDesc = Framework of functions for NSINFO modules and development
@@ -7,6 +7,7 @@ NSINFOAboutDesc2=<br>Modules documentation <b><a href="https://www.ns-info.fr/do
 NSINFOAboutDesc3=<br>For any commercial or technical question or feedback,
 NSINFOAboutDesc4=<br>Contact us at <b><a href="mailto:contact@ns-info.fr">contact@ns-info.fr</a></b> or
 NSINFOAboutDesc45=<b>our support</b>
+NSINFOAboutDesc5=<br><br>With the participation of Régis Pailhes (<a href="http://adeo-expo.com/" target="_blank">ADEO EXPO</a>)
 NSINFOAboutDescDolistore=Find all our modules on the
 NSINFOChangeLog=ChangeLog
 NSINFO_VERSIONMODULE=Show the module version (if possible)

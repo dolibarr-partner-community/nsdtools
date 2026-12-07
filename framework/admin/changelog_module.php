@@ -1,5 +1,5 @@
 <?php
-// Provenance : framework NSINFO (module nsinfo 24.0.10), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+// Provenance : framework NSINFO (module nsinfo 24.0.12), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
 /* Copyright (C) 2004-2017 Laurent Destailleur  <eldy@users.sourceforge.net>
  * Copyright (C) 2021-2024 Nicolas SILOBRE <contact@ns-info.fr>
  *

@@ -1365,6 +1365,37 @@ $(document).ready(function() {
 	}
 
 	/**
+	 * Carte de l'utilisateur (menu en haut à droite) : bouton d'accès direct à la page des modules, pour les
+	 * administrateurs (option NSDTOOLS_ADMINMODULES_LINK, désactivée par défaut). Le picto (engrenage) est placé par
+	 * script à gauche du nom de l'utilisateur ; sans script il reste dans le corps de la carte.
+	 *
+	 * @param	array			$parameters		Paramètres du hook
+	 * @param	CommonObject	$object			Objet courant
+	 * @param	string			$action			Action courante
+	 * @param	HookManager		$hookmanager	Gestionnaire de hooks
+	 * @return	int								0
+	 */
+	public function printTopRightMenuLoginDropdownBody($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs, $user;
+
+		if (!getDolGlobalInt('NSDTOOLS_ADMINMODULES_LINK') || empty($user->admin)) {
+			return 0;
+		}
+		dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
+		$langs->load('admin');
+		$link = '<a id="nsdtools-adminmodules" href="'.DOL_URL_ROOT.'/admin/modules.php?mainmenu=home" class="classfortooltip paddingright" style="color: inherit;" title="'.dol_escape_htmltag($langs->trans('ModulesSetup')).'">'
+			.nsdtoolsfw_nsinfoFaIcon('gear').'</a>';
+		$this->resprints = '<div class="nsdtools-adminmodules-wrap">'.$link.'</div>'
+			.'<script>document.addEventListener("DOMContentLoaded",function(){var a=document.getElementById("nsdtools-adminmodules");if(!a){return;}'
+			.'var p=document.querySelector("#topmenu-login-dropdown .user-header p");if(!p){return;}'
+			.'var w=a.parentNode;p.insertBefore(document.createTextNode(" "),p.firstChild);p.insertBefore(a,p.firstChild);'
+			.'if(w&&!w.children.length){w.parentNode.removeChild(w);}});</script>';
+
+		return 0;
+	}
+
+	/**
 	 * Fin de page : boutons des fiches sans le hook addMoreActionsButtons (modèles de factures fournisseurs), affichés
 	 * ici puis déplacés par javascript dans le bloc des boutons d'action ; formulaire d'ajout d'une ligne masqué tant que les descriptions sont
 	 * masquées (le hook formAddObjectLine de cette fiche ne remplace pas le formulaire)

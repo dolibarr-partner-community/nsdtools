@@ -2,10 +2,10 @@
 /**
  * \file    nsdtools/framework/lib/nsdtoolsfw.lib.php
  * \brief   Fonctions du framework NSINFO utilisées par le module nsdtools (seulement celles-ci).
- *          Provenance : framework NSINFO (module nsinfo 24.0.10), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+ *          Provenance : framework NSINFO (module nsinfo 24.0.12), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
  */
 
-// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoRangePickerLoad (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoRangePickerLoad (nsinfo 24.0.12)
 /**
  * Calendrier de plage entre deux dates (js/modules/rangePicker.js) : sélection à la souris ou au doigt par glisser d'un
  * jour à l'autre (la plage donne les bornes début et fin) ou un clic sur le premier jour puis un clic sur le dernier,
@@ -30,7 +30,7 @@ function nsdtoolsfw_nsinfoRangePickerLoad()
 	return '<script src="' . dol_buildpath('/nsdtools/framework/js/modules/rangePicker.js', 1) . '?v=' . urlencode(trim((string) $version)) . '"></script>' . "\n";
 }
 
-// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoTimePickerLoad (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoTimePickerLoad (nsinfo 24.0.12)
 /**
  * Charge l'horloge de choix d'une heure (js/modules/timePicker.js, à la manière d'Android : l'heure sur le cadran, puis
  * les minutes), une seule fois par page. À appeler avant le JavaScript qui l'utilise :
@@ -55,7 +55,7 @@ function nsdtoolsfw_nsinfoTimePickerLoad()
 	return '<script src="' . dol_buildpath('/nsdtools/framework/js/modules/timePicker.js', 1) . '?v=' . urlencode(trim((string) $version)) . '"></script>' . "\n";
 }
 
-// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoDropZone (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoDropZone (nsinfo 24.0.12)
 /**
  * Zone de dépôt de fichiers (glisser-déposer ou clic), script js/modules/dropZone.js : les fichiers déposés ou choisis
  * sont envoyés aussitôt par un formulaire POST (multipart) vers $url, avec le jeton de sécurité, l'action $action et
@@ -106,7 +106,7 @@ function nsdtoolsfw_nsinfoDropZone($htmlname, $url, $action, $hiddens = array(),
 	return $out;
 }
 
-// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoDolibarrFontAwesomeVersion (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoDolibarrFontAwesomeVersion (nsinfo 24.0.12)
 /**
  * Version (premier nombre) de Font Awesome fournie avec Dolibarr (dossier htdocs/theme/common/fontawesome-<N>)
  *
@@ -114,6 +114,10 @@ function nsdtoolsfw_nsinfoDropZone($htmlname, $url, $action, $hiddens = array(),
  */
 function nsdtoolsfw_nsinfoDolibarrFontAwesomeVersion()
 {
+	static $found = null;	// appelée pour chaque picto (nsinfoFaIcon) : le dossier du thème n'est lu qu'une fois par page
+	if ($found !== null) {
+		return $found;
+	}
 	$found = 0;
 	foreach (glob(DOL_DOCUMENT_ROOT.'/theme/common/fontawesome-*', GLOB_ONLYDIR) ?: array() as $dir) {
 		if (preg_match('/fontawesome-(\d+)$/', $dir, $m)) {
@@ -124,7 +128,7 @@ function nsdtoolsfw_nsinfoDolibarrFontAwesomeVersion()
 	return $found;
 }
 
-// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoFontAwesomeLoaded (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoFontAwesomeLoaded (nsinfo 24.0.12)
 /**
  * Indique si le Font Awesome Free 7 du framework NSINFO (classes nsfa-*, dossier nsinfo/fontawesome) est chargé :
  * seulement lorsque le Font Awesome de Dolibarr est plus ancien que la version 7 (5 pour Dolibarr 20 à 23), afin que Dolibarr garde ses propres
@@ -137,7 +141,7 @@ function nsdtoolsfw_nsinfoFontAwesomeLoaded()
 	return nsdtoolsfw_nsinfoDolibarrFontAwesomeVersion() < 7;
 }
 
-// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoIsPwaApp (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoIsPwaApp (nsinfo 24.0.12)
 /**
  * Page affichée dans l'application installable (PWA) du module nspwadolibarr
  *
@@ -155,7 +159,7 @@ function nsdtoolsfw_nsinfoIsPwaApp()
 	return (!empty($_COOKIE['nspwa_app']) && $_COOKIE['nspwa_app'] === '1') || GETPOST('nspwa', 'aZ09') === '1';
 }
 
-// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoCanSetup (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoCanSetup (nsinfo 24.0.12)
 /**
  * Accès aux réglages d'un module : administrateur de Dolibarr, ou droit « Réglages du module » du module
  * (droit setup / write déclaré par le module, qui ouvre ses pages de réglages sans être administrateur)
@@ -178,7 +182,7 @@ function nsdtoolsfw_nsinfoCanSetup($module)
 	return $module !== '' && isModEnabled($module) && $user->hasRight($module, 'setup', 'write');
 }
 
-// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoFaIcon (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/nsinfo.lib.php, fonction nsdtoolsfw_nsinfoFaIcon (nsinfo 24.0.12)
 /**
  * Icône de Font Awesome Free 7 : les classes nsfa-* lorsque la copie du framework NSINFO est chargée, sinon les classes fa-* de Dolibarr
  * (Dolibarr 7 ou plus)
@@ -203,7 +207,7 @@ function nsdtoolsfw_nsinfoFaIcon($name, $color = '', $style = 'solid', $moreclas
 	return '<i class="'.$class.'"'.($color ? ' style="color: '.dol_escape_htmltag($color).';"' : '').'></i>';
 }
 
-// Provenance : nsinfo/lib/phpversif.lib.php, fonction isModEnabled (nsinfo 24.0.10) : rattrapage, défini seulement si Dolibarr ne l'a pas
+// Provenance : nsinfo/lib/phpversif.lib.php, fonction isModEnabled (nsinfo 24.0.12) : rattrapage, défini seulement si Dolibarr ne l'a pas
 /**
  * Le module Dolibarr est-il activé ?
  *
@@ -218,7 +222,7 @@ if (!function_exists('isModEnabled')) {
 	}
 }
 
-// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoVerticalTabsStart (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoVerticalTabsStart (nsinfo 24.0.12)
 /**
  * Ouvre une mise en page à onglets verticaux : liste des onglets à gauche, contenu à droite
  * (même tableau d'onglets que dol_get_fiche_head : url, libellé HTML, clé) ; à fermer avec nsdtoolsfw_nsinfoVerticalTabsEnd()
@@ -257,7 +261,7 @@ function nsdtoolsfw_nsinfoVerticalTabsStart($head, $active)
     print '</nav><div class="nsinfo-vtabs-content">';
 }
 
-// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoSectionResetFlag (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoSectionResetFlag (nsinfo 24.0.12)
 /**
  * Picto ↺ cliquable d'un sous-onglet vertical dont des réglages ne sont pas à leur valeur par défaut : un clic remet par
  * défaut les réglages de ce sous-onglet (action nsinforesetsection, traitée par nsdtoolsfw_nsinfoAction()). Chaîne vide si tout est par défaut.
@@ -283,7 +287,7 @@ function nsdtoolsfw_nsinfoSectionResetFlag($changed, $section)
     return ' ' . str_replace('<i ', '<i data-url="' . dol_escape_htmltag($url) . '" title="' . dol_escape_htmltag($langs->trans('NsinfoDefaultsDiffer', count($changed))) . '" ', nsdtoolsfw_nsinfoFaIcon('rotate-left', '#553885', 'solid', 'nsinfo-reset cursorpointer'));
 }
 
-// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoVerticalTabsEnd (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoVerticalTabsEnd (nsinfo 24.0.12)
 /**
  * Ferme la mise en page à onglets verticaux ouverte par nsdtoolsfw_nsinfoVerticalTabsStart()
  *
@@ -294,7 +298,7 @@ function nsdtoolsfw_nsinfoVerticalTabsEnd()
     print '</div></div>';
 }
 
-// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoIsDefault (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoIsDefault (nsinfo 24.0.12)
 /**
  * Un réglage a-t-il sa valeur par défaut ? (vrai aussi si le réglage ne déclare pas de 'default')
  *
@@ -321,7 +325,7 @@ function nsdtoolsfw_nsinfoIsDefault($key, $desc)
 	return ($current === $default || ($current === '' && $default === '0'));
 }
 
-// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoDefaultsBySection (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoDefaultsBySection (nsinfo 24.0.12)
 /**
  * Réglages qui ne sont pas à leur valeur par défaut, rangés par section (une section commence à chaque paramètre de type 'titletab')
  *
@@ -349,7 +353,7 @@ function nsdtoolsfw_nsinfoDefaultsBySection($arrayofparameters)
 	return $result;
 }
 
-// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoDefaultsNotice (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoDefaultsNotice (nsinfo 24.0.12)
 /**
  * Signal « réglages différents du défaut » d'une page d'administration : nombre de réglages modifiés et picto ↺ pour tout remettre par défaut
  * (action nsinforesetall, traitée par nsdtoolsfw_nsinfoAction()). Chaînes vides si tout est par défaut.
@@ -381,7 +385,7 @@ function nsdtoolsfw_nsinfoDefaultsNotice($arrayofparameters, $keys = null)
 		. '<a class="reposition" href="' . $_SERVER['PHP_SELF'] . '?' . http_build_query($query) . '">' . dol_escape_htmltag($langs->trans('NsinfoResetAllDefaults')) . '</a></div>';
 }
 
-// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoDefaultPicto (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoDefaultPicto (nsinfo 24.0.12)
 /**
  * Picto « remettre par défaut » d'un réglage : affiché seulement si la valeur en cours diffère de la valeur par défaut déclarée par le module
  * (clé 'default' du paramètre). Un interrupteur éteint n'a pas de constante : il compte pour 0.
@@ -404,7 +408,7 @@ function nsdtoolsfw_nsinfoDefaultPicto($key, $desc)
 	return ' <a class="reposition nsinfo-default" href="' . $_SERVER['PHP_SELF'] . '?' . http_build_query($query) . '" title="' . dol_escape_htmltag($langs->trans('NsinfoResetDefault')) . '">' . nsdtoolsfw_nsinfoFaIcon('rotate-left', '#553885') . '</a>';
 }
 
-// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoSetup (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoSetup (nsinfo 24.0.12)
 /**
  * @param $arrayofparameters
  * @return void
@@ -1442,7 +1446,7 @@ jQuery(function($) {
 
 }
 
-// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoAction (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfoAction (nsinfo 24.0.12)
 function nsdtoolsfw_nsinfoAction($action, $var, $value, $vartxt, $varround, $valuetxt, $defaultvalue = '', $varcolor = '', $varlist = '', $vartxtadv = '', $varselectfa = '', $arrayofparameters = array())
 {
 
@@ -1629,7 +1633,7 @@ function nsdtoolsfw_nsinfoAction($action, $var, $value, $vartxt, $varround, $val
     else return 0;
 }
 
-// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfo_check_access (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_nsinfo_check_access (nsinfo 24.0.12)
 /**
  * Vérifie l’accès de l’utilisateur à la page courante
  *
@@ -1668,7 +1672,7 @@ function nsdtoolsfw_nsinfo_check_access($permission, object $object = null, bool
     }
 }
 
-// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_getVersionModule (nsinfo 24.0.10)
+// Provenance : nsinfo/lib/setup.lib.php, fonction nsdtoolsfw_getVersionModule (nsinfo 24.0.12)
 function nsdtoolsfw_getVersionModule($namemodule)
 {
     global $db;

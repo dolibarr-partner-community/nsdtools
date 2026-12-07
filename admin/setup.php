@@ -87,6 +87,7 @@ $arrayofparameters = array(
 	'NSDTOOLS_LISTCOLS_SELLEFT'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_LISTSELECT_SEARCH'	=> array('type' => 'bool', 'Tooltip' => 1, 'default' => 1),
 	'NSDTOOLS_LINKTO_SEARCH'	=> array('type' => 'bool', 'Tooltip' => 1, 'default' => 1),
+	'NSDTOOLS_ADMINMODULES_LINK'	=> array('type' => 'bool', 'Tooltip' => 1, 'default' => 0),
 	'TABFIN1'					=> array('type' => 'tabfin'),
 	'NSDTOOLS_PRODSEL'			=> array('type' => 'titletab', 'title' => 'NSDTOOLS_PRODSEL'),
 	'TABDEB2'					=> array('type' => 'tabdeb'),

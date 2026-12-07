@@ -1,5 +1,9 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 24.0.8 - 07/12/2026
+- Carte de l'utilisateur (clic sur la photo en haut à droite) : picto engrenage à gauche du nom qui ouvre directement la page Configuration > Modules/Application, réservé aux administrateurs (option « Carte de l'utilisateur : picto d'accès direct aux modules », désactivée par défaut)
+- Framework NSINFO 24.0.12 réintégré dans le module
+
 ## 24.0.7 - 07/12/2026
 - Fiches : recherche dans les tableaux « Lier à… » (choix des propositions, commandes, factures… à lier) : ligne de recherche sous les titres avec un champ par colonne (réf., réf. client, montant, société), plusieurs colonnes combinables, sans tenir compte des majuscules ni des accents, > ou < suivi d'un nombre dans la colonne des montants ; nombre de lignes affichées, bouton pour vider les filtres, lignes cochées toujours visibles ; curseur placé dans la recherche à l'ouverture de la liste (option « Fiches : recherche par colonne dans les tableaux « Lier à… » », activée par défaut)
 - Boutons « Lier » et « Annuler » de ces tableaux flottants : ils restent en bas de l'écran pendant le défilement de la liste

@@ -11,11 +11,11 @@
 
 ### Version
 
-- Version : 24.0.7
+- Version : 24.0.8
 - Durée de garantie : 180 jours
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 20.0.0 - 24.0.x
-- NSINFO Framework : 24.0.10 (intégré au module)
+- NSINFO Framework : 24.0.12 (intégré au module)
 
 ## Liens
 
@@ -76,6 +76,10 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 ### Fiches : recherche dans les tableaux « Lier à… »
 
 - Option (Réglages, activée par défaut) : sur les fiches, les tableaux du menu « Lier à… » reçoivent une ligne de recherche sous les titres, un champ par colonne (réf., réf. client, montant, société), combinables, sans tenir compte des majuscules ni des accents ; dans la colonne des montants, > ou < suivi d'un nombre compare. Nombre de lignes affichées et bouton pour vider les filtres ; les lignes cochées restent visibles. Les boutons « Lier » et « Annuler » restent en bas de l'écran pendant le défilement.
+
+### Carte de l'utilisateur : accès direct aux modules
+
+- Option (Réglages, désactivée par défaut) : les administrateurs ont dans la carte de l'utilisateur (clic sur la photo en haut à droite) un picto engrenage, à gauche du nom, qui ouvre directement la page Configuration > Modules/Application.
 
 ### Listes : colonnes déplaçables, redimensionnables et fixables
 

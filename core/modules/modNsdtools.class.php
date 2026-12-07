@@ -123,6 +123,7 @@ class modNsdtools extends DolibarrModules
 		$this->const[] = array('NSDTOOLS_LISTCOLS_NOFIT', 'chaine', '0', 'Lists : the lists are not fitted to the width of the central page by default (each user can change it for each list)', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_LISTSELECT_SEARCH', 'chaine', '1', 'Lists : a choice in a select of the row of filters starts the search at once', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_LINKTO_SEARCH', 'chaine', '1', 'Cards : search by column in the tables of Link to...', 0, 'current', 0);
+		$this->const[] = array('NSDTOOLS_ADMINMODULES_LINK', 'chaine', '0', 'User card : direct access to the modules page for administrators', 0, 'current', 0);
 		// Une option par liste : colonnes déplacées par les utilisateurs (ordre enregistré par l'utilisateur), activée à l'activation
 		dol_include_once('/nsdtools/lib/nsdtools.lib.php');
 		foreach (nsdtoolsLists(false) as $listkey => $list) {
