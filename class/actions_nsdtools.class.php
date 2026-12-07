@@ -1398,6 +1398,9 @@ $(document).ready(function() {
 		// Listes : un choix dans un filtre (liste) lance la recherche aussitôt (option NSDTOOLS_LISTSELECT_SEARCH, activée par défaut)
 		print $this->listSelectSearchScript();
 
+		// Fiches : recherche par colonne dans les tableaux « Lier à… » (option NSDTOOLS_LINKTO_SEARCH, activée par défaut)
+		print $this->linkToSearchScript();
+
 		// Fiches avec lignes : position de la nouvelle ligne dans la colonne des numéros de ligne
 		print $this->addLineRankScript();
 
@@ -1496,6 +1499,25 @@ jQuery(function() {
 	});
 });
 </script>';
+	}
+
+	/**
+	 * Fiches : dans les tableaux « Lier à… » (choix des éléments à lier à la fiche), une ligne de recherche sous les titres, un champ par
+	 * colonne (réf., réf. client, montant, société), et boutons Lier / Annuler flottants en bas de l'écran. Filtrage dans le navigateur, sans
+	 * recharger la page. Option NSDTOOLS_LINKTO_SEARCH.
+	 *
+	 * @return	string	HTML (script mis en cache), vide si l'option est désactivée ou si la page n'est pas une fiche
+	 */
+	protected function linkToSearchScript()
+	{
+		global $langs;
+
+		if (!getDolGlobalInt('NSDTOOLS_LINKTO_SEARCH', 1) || empty($GLOBALS['user']->id) || !isset($GLOBALS['object']) || !is_object($GLOBALS['object']) || empty($GLOBALS['object']->id)) {
+			return '';
+		}
+		dol_include_once('/nsdtools/lib/nsdtools.lib.php');
+
+		return nsdtoolsScriptTag('js/nsdtools-linkto.js', 'nsdtoolsLinkto', array('clear' => $langs->transnoentitiesnoconv('RemoveFilter')), 'css/nsdtools-linkto.css');
 	}
 
 	/**

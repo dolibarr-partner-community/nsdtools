@@ -1,0 +1,10 @@
+/* Module nsdtools : tableaux « Lier à… » des fiches */
+/* Boutons Lier / Annuler flottants : collés en bas de l'écran tant que la liste défile */
+form .nsdtools-linkto-actions {
+	position: sticky;
+	bottom: 0;
+	z-index: 5;
+	padding: 8px 0;
+	background: var(--colorbackbody, #fff);
+	box-shadow: 0 -6px 8px -6px rgba(0, 0, 0, 0.25);
+}
