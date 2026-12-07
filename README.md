@@ -3,7 +3,7 @@
 ## Informations
 
 - Numéro du module : 136510
-- Dernière mise à jour : 03/12/2026
+- Dernière mise à jour : 07/12/2026
 - Éditeur : [NSINFO](https://www.ns-info.fr)
 - Thème : Eldy Menu
 - Licence : GPLv3
@@ -11,10 +11,10 @@
 
 ### Version
 
-- Version : 24.0.6
+- Version : 24.0.7
 - Durée de garantie : 180 jours
 - PHP : 7.4 - 8.3
-- Compatibilité : Dolibarr 19.0.0 - 24.0.x
+- Compatibilité : Dolibarr 20.0.0 - 24.0.x
 - NSINFO Framework : 24.0.10 (intégré au module)
 
 ## Liens
@@ -72,6 +72,10 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 ### Listes : titres des colonnes toujours visibles
 
 - Option (Réglages, sous-onglet « Listes ») : dans toutes les listes de Dolibarr, la ligne de titres des colonnes reste visible en haut de l'écran pendant le défilement ; la zone de recherche, au-dessus des titres, disparaît avec le défilement (la liste ne défile plus horizontalement sur les petits écrans).
+
+### Fiches : recherche dans les tableaux « Lier à… »
+
+- Option (Réglages, activée par défaut) : sur les fiches, les tableaux du menu « Lier à… » reçoivent une ligne de recherche sous les titres, un champ par colonne (réf., réf. client, montant, société), combinables, sans tenir compte des majuscules ni des accents ; dans la colonne des montants, > ou < suivi d'un nombre compare. Nombre de lignes affichées et bouton pour vider les filtres ; les lignes cochées restent visibles. Les boutons « Lier » et « Annuler » restent en bas de l'écran pendant le défilement.
 
 ### Listes : colonnes déplaçables, redimensionnables et fixables
 
