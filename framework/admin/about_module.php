@@ -1,5 +1,5 @@
 <?php
-// Provenance : framework NSINFO (module nsinfo 24.0.12), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+// Provenance : framework NSINFO (module nsinfo 24.1.1), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
 /* Copyright (C) 2004-2017 Laurent Destailleur  <eldy@users.sourceforge.net>
  * Copyright (C) 2022-2024 Nicolas SILOBRE <contact@ns-info.fr>
  *
@@ -51,6 +51,13 @@ $namemodule = preg_replace('/[^a-z0-9_]/', '', strtolower(GETPOST('namemodule', 
 
 $modM = ucfirst($namemodule);
 $nameMod = 'mod'.$modM;
+// Descripteur dont le nom de fichier a une autre casse que ucfirst(module) (ex. modProjectPro.class.php)
+foreach ((glob(dol_buildpath('/'.$namemodule.'/core/modules/', 0).'mod*.class.php') ?: array()) as $tmpfile) {
+	if (strtolower(basename($tmpfile)) == strtolower($nameMod.'.class.php')) {
+		$nameMod = substr(basename($tmpfile), 0, -strlen('.class.php'));
+		break;
+	}
+}
 if ($namemodule == 'factory') {
 	dol_include_once('/'.$namemodule.'/core/lib/'.$namemodule.'.lib.php');
 }
@@ -62,7 +69,7 @@ dol_include_once('/'.$namemodule.'/core/modules/'.$nameMod.'.class.php');
 
 // Contrôle d'accès
 if ($namemodule == 'gmao') {
-	$permissiontoread=$user->rights->gmao->gmao->admin;
+	$permissiontoread = $user->hasRight('gmao', 'gmao', 'admin');
 	nsdtoolsfw_nsinfo_check_access($permissiontoread);
 }
 else if (!nsdtoolsfw_nsinfoCanSetup($namemodule)) accessforbidden();	// administrateur ou droit « Réglages du module »
@@ -76,8 +83,8 @@ $supportvalue.= " * Module NSINFO ".$version_nsinfo."<br>";
 $supportvalue.= " * Module : ".$modClass->name." / ".$langs->trans('Module'.$modClass->name.'Name')."<br>";
 $supportvalue.= " * Module version : ".$constantLastVersion."<br>";
 $supportvalue.= " * Dolibarr version : ".DOL_VERSION."<br>";
-$supportvalue.= " * Dolibarr version installation initiale : ".$conf->global->MAIN_VERSION_LAST_INSTALL."<br>";
-$supportvalue.= " * Option colonne sélection à gauche : ".(isset($conf->global->MAIN_CHECKBOX_LEFT_COLUMN) && (!empty($conf->global->MAIN_CHECKBOX_LEFT_COLUMN)) ? $conf->global->MAIN_CHECKBOX_LEFT_COLUMN : 0)."<br>";
+$supportvalue.= " * Dolibarr version installation initiale : ".getDolGlobalString('MAIN_VERSION_LAST_INSTALL')."<br>";
+$supportvalue.= " * Option colonne sélection à gauche : ".getDolGlobalInt('MAIN_CHECKBOX_LEFT_COLUMN')."<br>";
 $supportvalue.= " * Version PHP : ".PHP_VERSION."<br>";
 $supportvalue.= " *****/"."<br>";
 $supportvalue.= "Description de votre problème :"."<br>";
@@ -122,7 +129,6 @@ print dol_get_fiche_head($head, 'about', $langs->trans("About"), -1, $picto);
 
 dol_include_once('/'.$namemodule.'/core/modules/mod'.ucfirst($namemodule).'.class.php');
 
-$nameMod = "mod".$modM;
 $tmpmodule = new $nameMod($db);
 print '<form id="ticket" method="POST" target="_blank" action="https://support.ns-info.fr/">';
 print '<input name=message type="hidden" value="'.$supportvalue.'" />';

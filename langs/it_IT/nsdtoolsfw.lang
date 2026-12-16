@@ -1,4 +1,4 @@
-# Provenance : framework NSINFO (module nsinfo 24.0.12), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+# Provenance : framework NSINFO (module nsinfo 24.1.1), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
 # Seulement les clés utilisées par le module
 ModuleNsinfoName = NSINFO - Framework
 ModuleNsinfoDesc = Framework di funzioni per i moduli e lo sviluppo NSINFO
@@ -37,3 +37,12 @@ NsinfoCfgReset = %s parametro/i azzerato/i (assenti dal file).
 NsinfoCfgImportHelp = Sono importati solo i parametri il cui nome inizia con %s; quelli già presenti vengono sostituiti.
 NsinfoCfgCount = %s parametro/i salvato/i in questo modulo, di cui %s sensibile/i (password, chiave, token).
 NsinfoCfgShowDetail = Mostra il dettaglio dei parametri (per scegliere quelli da esportare)
+NsinfoShortcutCapture=Cattura
+NsinfoShortcutPropose=Proponi
+NsinfoShortcutPress=Premi la combinazione desiderata (Esc per annullare)…
+NsinfoShortcutBrowser=%s: combinazione usata dal browser
+NsinfoShortcutSystem=%s: combinazione usata dal sistema
+NsinfoShortcutDolibarr=%s: combinazione usata da Dolibarr (tasto di accesso)
+NsinfoShortcutTyping=%s: aggiungi Ctrl o Alt, altrimenti il tasto verrebbe scritto nel campo
+NsinfoShortcutFree=%s: combinazione libera, salvata
+NsinfoShortcutNone=Nessuna combinazione libera da proporre

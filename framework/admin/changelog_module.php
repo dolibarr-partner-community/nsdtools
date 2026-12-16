@@ -1,5 +1,5 @@
 <?php
-// Provenance : framework NSINFO (module nsinfo 24.0.12), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+// Provenance : framework NSINFO (module nsinfo 24.1.1), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
 /* Copyright (C) 2004-2017 Laurent Destailleur  <eldy@users.sourceforge.net>
  * Copyright (C) 2021-2024 Nicolas SILOBRE <contact@ns-info.fr>
  *
@@ -54,7 +54,7 @@ $modM = ucfirst($namemodule);
 
 // Contrôle d’accès
 if ($namemodule == 'gmao') {
-	$permissiontoread=$user->rights->gmao->gmao->admin;
+	$permissiontoread = $user->hasRight('gmao', 'gmao', 'admin');
 	nsdtoolsfw_nsinfo_check_access($permissiontoread);
 }
 else if (!nsdtoolsfw_nsinfoCanSetup($namemodule)) accessforbidden();	// administrateur ou droit « Réglages du module »
@@ -96,9 +96,16 @@ if ($namemodule == 'nsinfo') $picto = "object_nsinfo.png@{$namemodule}";
 
 print dol_get_fiche_head($head, 'changelog', $langs->trans("ChangeLog"), -1, $picto);
 
-dol_include_once('/'.$namemodule.'/core/modules/mod'.ucfirst($namemodule).'.class.php');
-
 $nameMod = "mod".$modM;
+// Descripteur dont le nom de fichier a une autre casse que ucfirst(module) (ex. modProjectPro.class.php)
+foreach ((glob(dol_buildpath('/'.$namemodule.'/core/modules/', 0).'mod*.class.php') ?: array()) as $tmpfile) {
+	if (strtolower(basename($tmpfile)) == strtolower($nameMod.'.class.php')) {
+		$nameMod = substr(basename($tmpfile), 0, -strlen('.class.php'));
+		break;
+	}
+}
+dol_include_once('/'.$namemodule.'/core/modules/'.$nameMod.'.class.php');
+
 $tmpmodule = new $nameMod($db);
 
 $moduleUrlPath='';

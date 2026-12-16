@@ -1,4 +1,4 @@
-# Provenance : framework NSINFO (module nsinfo 24.0.12), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+# Provenance : framework NSINFO (module nsinfo 24.1.1), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
 # Seulement les clés utilisées par le module
 ModuleNsinfoName = NSINFO - Framework
 ModuleNsinfoDesc = Funktions-Framework für die NSINFO-Module und -Entwicklung
@@ -37,3 +37,12 @@ NsinfoCfgReset = %s Einstellung(en) auf null zurückgesetzt (nicht in der Datei)
 NsinfoCfgImportHelp = Nur Einstellungen, deren Name mit %s beginnt, werden importiert; bereits vorhandene werden ersetzt.
 NsinfoCfgCount = %s Einstellung(en) in diesem Modul gespeichert, davon %s sensibel (Passwort, Schlüssel, Token).
 NsinfoCfgShowDetail = Details der Einstellungen anzeigen (zur Auswahl der zu exportierenden)
+NsinfoShortcutCapture=Erfassen
+NsinfoShortcutPropose=Vorschlagen
+NsinfoShortcutPress=Drücken Sie die gewünschte Tastenkombination (Esc zum Abbrechen)…
+NsinfoShortcutBrowser=%s: vom Browser verwendete Kombination
+NsinfoShortcutSystem=%s: vom System verwendete Kombination
+NsinfoShortcutDolibarr=%s: von Dolibarr verwendete Kombination (Zugriffstaste)
+NsinfoShortcutTyping=%s: Strg oder Alt hinzufügen, sonst würde die Taste in das Feld geschrieben
+NsinfoShortcutFree=%s: freie Kombination, gespeichert
+NsinfoShortcutNone=Keine freie Kombination vorzuschlagen
