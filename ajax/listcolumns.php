@@ -20,7 +20,8 @@
  * \ingroup nsdtools
  * \brief   Enregistre l'ordre des colonnes d'une liste pour l'utilisateur connecté (paramètre NSDTOOLS_COLS_<KEY> de l'utilisateur).
  *          POST : key (liste, voir nsdtoolsLists()), order (tableau JSON des signatures des colonnes, vide = ordre par défaut),
- *          widths (objet JSON), pinned (tableau JSON des signatures des colonnes fixées à gauche)
+ *          widths (objet JSON), pinned (tableau JSON des signatures des colonnes fixées à gauche),
+ *          lock (1 = liste verrouillée, 0 = déverrouillée : paramètre NSDTOOLS_COLLOCK_<KEY>)
  */
 
 if (!defined('NOTOKENRENEWAL')) {
@@ -66,6 +67,20 @@ $tokenok = (GETPOST('token', 'alpha') !== '' && GETPOST('token', 'alpha') === cu
 if (empty($user->id) || !$allowed || !$tokenok) {
 	http_response_code(403);
 	print json_encode(array('ok' => 0));
+	exit;
+}
+
+// Liste verrouillée (cadenas au bout du titre de la liste) : « 1 » verrouillée, paramètre supprimé = déverrouillée
+if (GETPOSTISSET('lock')) {
+	$res = dol_set_user_param($db, $conf, $user, array('NSDTOOLS_COLLOCK_'.$key => (GETPOSTINT('lock') ? '1' : '')));
+	print json_encode(array('ok' => ($res > 0 ? 1 : 0)));
+	$db->close();
+	exit;
+}
+// Liste verrouillée : ordre, largeurs, colonnes fixées, ajustement et colonnage ne changent plus tant que le cadenas est fermé
+if (!empty($user->conf->{'NSDTOOLS_COLLOCK_'.$key}) && (GETPOSTISSET('order') || GETPOSTISSET('widths') || GETPOSTISSET('pinned') || GETPOSTISSET('nofit') || GETPOSTISSET('off'))) {
+	print json_encode(array('ok' => 0, 'locked' => 1));
+	$db->close();
 	exit;
 }
 

@@ -1,5 +1,9 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 24.0.9 - 16/12/2026
+- Cadenas au bout du titre de chaque liste aux colonnes déplaçables (après les autres pictos) : fermé, la liste reste dans la disposition choisie (ordre, largeurs, colonnes fixées, ajustement à la page) ; les poignées de déplacement et de largeur, l'œil, la punaise, la remise en place, le picto d'ajustement et celui du colonnage disparaissent, et aucun changement n'est enregistré. Ouvert, la liste redevient modifiable. Choix enregistré pour chaque utilisateur et chaque liste
+- Correction : dans les listes aux colonnes déplaçables, le menu de la colonne Réf. (« Aperçu pdf » / « Téléchargement pdf », icône de téléchargement) s'ouvrait mais restait caché par la cellule ; il s'affiche de nouveau, au-dessus des lignes suivantes et des colonnes fixées
+
 ## 24.0.8 - 07/12/2026
 - Carte de l'utilisateur (clic sur la photo en haut à droite) : picto engrenage à gauche du nom qui ouvre directement la page Configuration > Modules/Application, réservé aux administrateurs (option « Carte de l'utilisateur : picto d'accès direct aux modules », désactivée par défaut)
 - Framework NSINFO 24.0.12 réintégré dans le module

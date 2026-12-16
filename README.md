@@ -3,7 +3,7 @@
 ## Informations
 
 - Numéro du module : 136510
-- Dernière mise à jour : 07/12/2026
+- Dernière mise à jour : 16/12/2026
 - Éditeur : [NSINFO](https://www.ns-info.fr)
 - Thème : Eldy Menu
 - Licence : GPLv3
@@ -11,7 +11,7 @@
 
 ### Version
 
-- Version : 24.0.8
+- Version : 24.0.9
 - Durée de garantie : 180 jours
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 20.0.0 - 24.0.x
@@ -84,6 +84,7 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 ### Listes : colonnes déplaçables, redimensionnables et fixables
 
 - Options de l'onglet « Listes » : dans les listes activées, chaque utilisateur déplace les colonnes avec la poignée du titre, change leur largeur en faisant glisser le bord droit (un **double clic sur ce bord ajuste toutes les colonnes à leur contenu**, titres exclus), et **fixe une colonne à gauche** avec le petit picto d'épingle placé sous la poignée (droit et coloré quand la colonne est fixée). Les colonnes fixées forment un bloc à gauche de la liste, restent visibles quand la liste défile horizontalement ; une colonne fixée se place à droite de la dernière colonne fixée ; en la libérant, elle reprend sa place d'origine. Tout est enregistré pour chaque utilisateur ; le bouton de remise à zéro rétablit l'ordre d'origine.
+- **Cadenas au bout du titre de chaque liste** : fermé, la liste reste dans la disposition choisie (ordre, largeurs, colonnes fixées) ; les poignées, l'œil, l'épingle et les boutons de remise à zéro et d'ajustement disparaissent. Ouvert, la liste redevient modifiable. Choix propre à chaque utilisateur et à chaque liste.
 - Option « Listes : défilement dans leur cadre » (Réglages, sous-onglet « Listes ») (désactivée par défaut) : le bloc autour de la liste défile par lui-même, sa barre de défilement horizontale est celle de la page centrale et ne passe plus sous le menu de gauche ; les titres et les colonnes fixées restent visibles aux bords du cadre.
 
 ### Onglets des fiches toujours visibles

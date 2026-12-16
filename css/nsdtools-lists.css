@@ -10,6 +10,11 @@
 .nsdtools-colfit:not(.nsdtools-colfit-on) { position: relative; }
 .nsdtools-colfit:not(.nsdtools-colfit-on)::after { content: ""; position: absolute; left: -1px; right: -1px; top: 50%; height: 2px; margin-top: -1px; background: currentColor; transform: rotate(-35deg); pointer-events: none; }	/* barré : liste non ajustée à la largeur de la page */
 .nsdtools-colfit:hover { opacity: 1; }
+/* Cadenas au bout du titre de la liste : ouvert (liste modifiable), fermé (liste verrouillée dans sa disposition) */
+.nsdtools-collock { display: inline-block; margin-left: 8px; font-size: 0.85em; color: #1f3a6b; opacity: 0.45; vertical-align: middle; }
+.nsdtools-collock:hover { opacity: 1; }
+.nsdtools-collock.nsdtools-collock-on { color: #D9261C; opacity: 1; }
+body.nsdtools-listlocked .nsdtools-coloff { display: none !important; }	/* liste verrouillée : le colonnage ne se désactive plus */
 .nsdtools-colphone { display: inline-block; margin-left: 8px; font-size: 0.85em; color: #1f3a6b; opacity: 0.45; position: relative; vertical-align: middle; }
 .nsdtools-colphone.nsdtools-colphone-on { color: #3879B2; opacity: 1; }
 .nsdtools-colphone:hover { opacity: 1; }
@@ -39,6 +44,11 @@ table.nsdtools-measure td { white-space: nowrap !important; }
 table.nsdtools-fixedcols > tbody > tr:not(.liste_titre):not(.liste_titre_filter) > td:not(.maxwidthsearch) { overflow: hidden; text-overflow: ellipsis; }
 /* Une liste de choix (filtre d’un titre) s’ouvre au-delà du bord du cadre de la liste : le cadre ne la coupe pas pendant qu’elle est ouverte */
 div[class*=div-table-responsive]:has(.select2-container--open), div[class*=div-table-responsive]:has(.select2-container--open) .nsdtools-noscrollx { overflow: visible !important; }
+/* Menu déroulant ouvert dans une cellule (ex. « Aperçu pdf / Téléchargement pdf » de la colonne Réf.) : la cellule et le cadre de la liste
+   ne le coupent plus, et il passe au-dessus des lignes suivantes et des colonnes fixées */
+table.nsdtools-fixedcols > tbody > tr > td:has(dl.dropdown dd ul.open) { overflow: visible !important; z-index: 30 !important; }
+table.nsdtools-fixedcols > tbody > tr > td:has(dl.dropdown dd ul.open):not(.nsdtools-colfix) { position: relative; }
+div[class*=div-table-responsive]:has(dl.dropdown dd ul.open), div[class*=div-table-responsive]:has(dl.dropdown dd ul.open) .nsdtools-noscrollx { overflow: visible !important; }
 .nsdtools-colresize { position: absolute; top: 0; right: -4px; bottom: 0; width: 9px; z-index: 5; cursor: col-resize; touch-action: none; }
 .nsdtools-colresize:hover, .nsdtools-colresizing .nsdtools-colresize { background: linear-gradient(to right, transparent 3px, #3879B2 3px, #3879B2 6px, transparent 6px); }
 @media (pointer: coarse) { .nsdtools-colresize { width: 18px; right: -9px; } }

@@ -118,7 +118,7 @@ jQuery(function() {
 	function mark() {
 		sigNodes = null;
 		titles().each(function() {
-			if (!fixed(this) && !jQuery(this).children(".nsdtools-colctl").length) {
+			if (!cfg.lock && !fixed(this) && !jQuery(this).children(".nsdtools-colctl").length) {	/* liste verrouillée : ni poignée, ni œil, ni punaise */
 				var pin = cfg.pin ? "<span class=\"nsdtools-colpin\"><span class=\"fa fa-thumbtack\"></span></span>" : "";
 				var hide = cfg.hide ? "<span class=\"nsdtools-colhide\" title=\"" + cfg.hidetitle + "\"><span class=\"fa fa-eye\"></span></span>" : "";
 				jQuery(this).prepend("<span class=\"nsdtools-colctl\">" + hide + "<span class=\"nsdtools-colgrip" + (cfg.grip ? " nsdtools-colgrip-fa" : "") + "\" title=\"" + cfg.title + "\">" + (cfg.grip || "<i></i><i></i><i></i><i></i><i></i><i></i>") + "</span>" + pin + "</span>");
@@ -300,7 +300,7 @@ jQuery(function() {
 	}
 	function totalWidth() { var t = 0; titles().each(function() { t += this.getBoundingClientRect().width; }); return Math.round(t); }
 	function markResize() {
-		if (!cfg.resize) { return; }
+		if (!cfg.resize || cfg.lock) { return; }	/* liste verrouillée : pas de poignée de largeur */
 		var todo = titles().filter(function() { return !fixed(this) && !jQuery(this).children(".nsdtools-colresize").length; }).get();
 		var statics = todo.map(function(el) { return window.getComputedStyle(el).position === "static"; });	/* toutes les lectures, puis toutes les écritures */
 		todo.forEach(function(el, k) {
@@ -351,7 +351,7 @@ jQuery(function() {
 	var reset = jQuery("<a href=\"#\" class=\"nsdtools-colreset\" title=\"" + cfg.reset + "\"><span class=\"fa fa-undo\"></span></a>");
 	var actions = titles().filter(function() { return fixed(this); }).first();
 	var listtitle = jQuery("table.table-fiche-title .titre").first();
-	if (actions.length) { actions.prepend(reset); } else if (listtitle.length) { listtitle.append(reset); reset.addClass("nsdtools-colreset-title"); } else { table.before(jQuery("<div class=\"right\"></div>").append(reset)); }	/* liste sans colonne d’actions : au bout du titre de la liste */
+	if (cfg.lock) { /* liste verrouillée : pas de remise en place */ } else if (actions.length) { actions.prepend(reset); } else if (listtitle.length) { listtitle.append(reset); reset.addClass("nsdtools-colreset-title"); } else { table.before(jQuery("<div class=\"right\"></div>").append(reset)); }	/* liste sans colonne d’actions : au bout du titre de la liste */
 	/* Picto au bout du titre de la liste (après le nombre) : mode téléphone des listes de l’utilisateur, pour toutes ses listes ; seulement sur un écran de téléphone */
 	var ptitle = jQuery("table.table-fiche-title .titre").first();
 	if (narrow && ptitle.length && !jQuery(".nsdtools-colphone").length) {
@@ -365,13 +365,28 @@ jQuery(function() {
 		});
 	}
 	/* Picto à côté de la remise en place : ajuster ou non la liste à la largeur de la page centrale, choix enregistré pour l’utilisateur et cette liste */
-	if (cfg.resize && !cfg.phonemode) {
+	if (cfg.resize && !cfg.phonemode && !cfg.lock) {
 		var fit = jQuery("<a href=\"#\" class=\"nsdtools-colfit" + (cfg.nofit ? "" : " nsdtools-colfit-on") + "\" title=\"" + (cfg.nofit ? cfg.fittitleoff : cfg.fittitleon) + "\"></a>").append(cfg.fiticon);
 		/* ↺ et ce picto sur une même ligne, au-dessus du sélecteur de champs */
 		reset.wrap("<span class=\"nsdtools-colbtns\"></span>").after(fit);
 		fit.on("click", function(ev) {
 			ev.preventDefault();
 			jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, nofit: cfg.nofit ? "0" : "1", widths: "{}"}).always(function() { window.location.reload(); });
+		});
+	}
+	/* Cadenas au bout du titre de la liste (après les autres pictos et badges) : verrouille la liste dans la disposition choisie (ordre, largeurs, colonnes fixées,
+	   ajustement) ; fermé, les poignées, l’œil, la punaise, la remise en place et l’ajustement disparaissent. Choix enregistré pour l’utilisateur et cette liste. */
+	if (cfg.lock) {
+		table.addClass("nsdtools-collocked");
+		jQuery("body").addClass("nsdtools-listlocked");	/* le picto du colonnage (activer / désactiver) est masqué aussi */
+	}
+	if (!jQuery(".nsdtools-collock").length) {
+		var lk = jQuery("<a href=\"#\" class=\"nsdtools-collock" + (cfg.lock ? " nsdtools-collock-on" : "") + "\" title=\"" + cfg.locktitle + "\"></a>").append(cfg.lockicon);
+		var ltitle = jQuery("table.table-fiche-title .titre").first();
+		if (ltitle.length) { ltitle.append(lk); } else if (actions.length) { actions.prepend(lk); } else { table.before(jQuery("<div class=\"right\"></div>").append(lk)); }
+		lk.on("click", function(ev) {
+			ev.preventDefault();
+			jQuery.post(cfg.url, {token: cfg.token, key: cfg.key, lock: cfg.lock ? "0" : "1"}).always(function() { window.location.reload(); });
 		});
 	}
 	reset.on("click", function(ev) {
@@ -530,7 +545,7 @@ jQuery(function() {
 		if (sideEl && window.ResizeObserver) { new ResizeObserver(scheduleRefit).observe(sideEl); }
 	}
 	if (cfg.autofit) {
-		table.on("dblclick", ".nsdtools-colresize", function(ev) { ev.stopPropagation(); ev.preventDefault(); autoFit(); });
+		table.on("dblclick", ".nsdtools-colresize", function(ev) {	/* (liste verrouillée : aucune poignée, donc pas d’ajustement) */ ev.stopPropagation(); ev.preventDefault(); autoFit(); });
 	}
 	/* Colonne masquée par l’œil (page rechargée) : avec des largeurs enregistrées, la liste ne tient plus sur la largeur de la page (vide à droite ou débordement) :
 	   les colonnes sont ajustées automatiquement, comme par un double clic sur la poignée d’un titre */
