@@ -3,7 +3,7 @@
 ## Informations
 
 - Numéro du module : 136510
-- Dernière mise à jour : 16/12/2026
+- Dernière mise à jour : 20/12/2026
 - Éditeur : [NSINFO](https://www.ns-info.fr)
 - Thème : Eldy Menu
 - Licence : GPLv3
@@ -11,7 +11,7 @@
 
 ### Version
 
-- Version : 24.0.9
+- Version : 24.1.0
 - Durée de garantie : 180 jours
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 20.0.0 - 24.0.x
@@ -67,6 +67,14 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 - Sur un document au statut brouillon (ou repassé en modification), que les descriptions soient masquées ou non : première colonne des lignes avec le numéro de ligne et une case à cocher ; dans l'en-tête de cette colonne, un bouton de suppression (icône corbeille, affichée dès qu'une ligne est cochée) et une case pour tout cocher.
 - Le bouton supprime les lignes cochées après confirmation, puis recalcule le document (totaux, sauf expéditions et réceptions) et régénère le PDF. Tout ou rien : en cas d'erreur, aucune ligne n'est supprimée.
 - Option générale « Suppression groupée des lignes sans confirmation » : la corbeille supprime directement les lignes cochées.
+- Droit nécessaire : créer / modifier le document.
+
+### Duplication de ligne
+
+- Option générale (onglet « Réglages »), activée par défaut : sur les propositions, commandes et factures, clients et fournisseurs, au statut brouillon, un picto « Dupliquer la ligne » (vert) au-dessus du crayon de chaque ligne.
+- Un clic copie la ligne juste en dessous de l'originale (produit, libellé, description, prix, quantité, TVA, remise, dates, attributs supplémentaires), recalcule les totaux et régénère le PDF.
+- Option générale « Fiches brouillon : dupliquer les lignes cochées », activée par défaut : picto dans l'en-tête de la colonne des cases à cocher, à côté de la corbeille ; toutes les lignes cochées sont copiées, chacune juste sous sa ligne, puis le document est recalculé une seule fois (tout ou rien). La colonne des cases s'affiche aussi quand la suppression groupée est désactivée.
+- Pas sur les lignes de remise ou d'acompte, ni sur les factures de situation.
 - Droit nécessaire : créer / modifier le document.
 
 ### Listes : titres des colonnes toujours visibles

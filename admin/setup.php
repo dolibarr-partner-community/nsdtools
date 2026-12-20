@@ -100,6 +100,8 @@ $arrayofparameters = array(
 	'NSDTOOLS_DELETELINES'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_DELETELINES_NOCONFIRM'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_CHANGEPRODUCT'	=> array('type' => 'bool', 'Tooltip' => 1),
+	'NSDTOOLS_DUPLINE'			=> array('type' => 'bool', 'Tooltip' => 1, 'default' => 1),
+	'NSDTOOLS_DUPLINES'			=> array('type' => 'bool', 'Tooltip' => 1, 'default' => 1),
 	'NSDTOOLS_STICKYBUTTONS'	=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYHEADER'		=> array('type' => 'bool', 'Tooltip' => 1),
 	'NSDTOOLS_STICKYTABS'		=> array('type' => 'bool', 'Tooltip' => 1),

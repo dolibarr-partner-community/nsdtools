@@ -98,6 +98,14 @@ class ActionsNsdtools extends CommonHookActions
 	 */
 	public static $blockedactions = array('validate', 'confirm_validate', 'valid', 'confirm_valid', 'clone', 'confirm_clone', 'delete', 'confirm_delete', 'ask_deleteinvoice', 'confirm_deleteinvoice');
 
+	/**
+	 * Objets dont les lignes peuvent être dupliquées (picto « Dupliquer la ligne », option NSDTOOLS_DUPLINE) : propales, commandes et factures
+	 * clients et fournisseurs
+	 *
+	 * @var string[]
+	 */
+	public static $duplineelements = array('propal', 'commande', 'facture', 'supplier_proposal', 'order_supplier', 'invoice_supplier');
+
 
 
 	/**
@@ -144,7 +152,7 @@ class ActionsNsdtools extends CommonHookActions
 		if (!isModEnabled($obj['module']) || !in_array($obj['context'], explode(':', $parameters['context']))) {
 			return null;
 		}
-		if (!$this->isHideDescEnabled($obj) && !getDolGlobalInt('NSDTOOLS_DELETELINES')) {
+		if (!$this->isHideDescEnabled($obj) && !getDolGlobalInt('NSDTOOLS_DELETELINES') && !getDolGlobalInt('NSDTOOLS_DUPLINE', 1) && !getDolGlobalInt('NSDTOOLS_DUPLINES', 1)) {
 			return null;
 		}
 
@@ -286,6 +294,198 @@ class ActionsNsdtools extends CommonHookActions
 	private function canChangeProduct($obj, $object)
 	{
 		return getDolGlobalInt('NSDTOOLS_CHANGEPRODUCT') && $object->element == 'invoice_supplier' && $this->canDeleteLines($obj, $object);
+	}
+
+	/**
+	 * Indique si les lignes peuvent être dupliquées (picto « Dupliquer la ligne » au-dessus du crayon) : option générale de la configuration
+	 * (activée par défaut), propales, commandes et factures clients et fournisseurs (pas les modèles de factures récurrentes ni les
+	 * expéditions / réceptions), objet brouillon (pas une facture de situation) et droit de modifier l'objet
+	 *
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	CommonObject		$object		Objet
+	 * @return	bool
+	 */
+	private function canDuplicateLine($obj, $object)
+	{
+		return getDolGlobalInt('NSDTOOLS_DUPLINE', 1) && in_array($object->element, self::$duplineelements) && $this->isDraft($object)
+			&& empty($object->situation_cycle_ref) && $this->canModify($obj);
+	}
+
+	/**
+	 * Indique si les lignes cochées peuvent être dupliquées toutes ensemble (picto dans l'en-tête de la colonne des cases à cocher) : option
+	 * générale de la configuration (activée par défaut), mêmes objets et mêmes conditions que la duplication d'une ligne. Factures fournisseurs :
+	 * pas quand le module nsaddeinvoicing fournit ses propres cases à cocher (comme la suppression groupée).
+	 *
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	CommonObject		$object		Objet
+	 * @return	bool
+	 */
+	private function canDuplicateLines($obj, $object)
+	{
+		if (isset($object->element) && $object->element == 'invoice_supplier' && isModEnabled('nsaddeinvoicing')) {
+			return false;
+		}
+
+		return getDolGlobalInt('NSDTOOLS_DUPLINES', 1) && in_array($object->element, self::$duplineelements) && $this->isDraft($object)
+			&& empty($object->situation_cycle_ref) && $this->canModify($obj);
+	}
+
+	/**
+	 * Duplique UNE ligne de l'objet brouillon (sans transaction ni recalcul : voir duplicateLines()) : copie complète de la ligne (produit,
+	 * libellé, description, prix, quantité, TVA, remise, dates, unité, prix d'achat, attributs supplémentaires, libellé enregistré par le module)
+	 * placée juste sous la ligne d'origine, les lignes suivantes étant décalées d'une position. Les lignes de remise (remise fixe ou acompte
+	 * imputé), que Dolibarr ne permet pas de modifier non plus, sont ignorées.
+	 *
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	CommonObject		$object		Objet
+	 * @param	int					$lineid		Identifiant de la ligne à copier (ligne de l'objet)
+	 * @return	int								Identifiant de la nouvelle ligne, 0 si la ligne est ignorée (remise), <0 si erreur ($this->error)
+	 */
+	private function duplicateOneLine($obj, $object, $lineid)
+	{
+		global $langs, $user;
+
+		$source = null;
+		foreach ($object->lines as $l) {
+			if ((int) $l->id == (int) $lineid) {
+				$source = $l;
+				break;
+			}
+		}
+		if (!$source) {
+			$this->error = $langs->trans('NsdtoolsDupLineNotFound');
+			return -1;
+		}
+		if ((((int) $source->info_bits) & 2) == 2 || !empty($source->fk_remise_except)) {
+			return 0;
+		}
+
+		// Ligne relue dans sa propre classe (tous les champs que insert() enregistre, rang à jour après les copies précédentes), avec ses
+		// attributs supplémentaires
+		$classname = get_class($source);
+		$line = new $classname($this->db);
+		if (!method_exists($line, 'fetch') || !method_exists($line, 'insert') || $line->fetch((int) $lineid) <= 0) {
+			$this->error = $langs->trans('NsdtoolsDupLineNotFound');
+			return -1;
+		}
+		$line->fetch_optionals();
+		// Champs que insert() enregistre mais que fetch() de certaines lignes ne recharge pas (types des taxes locales des lignes clients, ligne
+		// parente, code TVA et devise des lignes fournisseurs) : repris de la ligne chargée par la fiche
+		foreach (array('localtax1_type', 'localtax2_type', 'fk_parent_line', 'vat_src_code', 'fk_multicurrency', 'multicurrency_code') as $field) {
+			if (empty($line->$field) && !empty($source->$field)) {
+				$line->$field = $source->$field;
+			}
+		}
+		$rang = (int) $line->rang;
+
+		// Lignes suivantes décalées d'une position : la copie prend la place juste sous la ligne d'origine
+		if ($rang > 0) {
+			$sql = "UPDATE ".MAIN_DB_PREFIX.$object->table_element_line." SET rang = rang + 1";
+			$sql .= " WHERE ".$object->fk_element." = ".((int) $object->id)." AND rang > ".$rang;
+			if (!$this->db->query($sql)) {
+				$this->error = $this->db->lasterror();
+				return -1;
+			}
+		}
+
+		$line->id = 0;
+		$line->rowid = 0;
+		$line->{$object->fk_element} = $object->id;
+		$line->rang = ($rang > 0 ? $rang + 1 : 0);
+		$line->fk_remise_except = 0;
+		$line->origin = '';
+		$line->origin_id = 0;
+		$line->fk_prev_id = 0;
+		$line->context['createfromclone'] = 'createfromclone';
+		$result = ($line instanceof OrderLine) ? $line->insert($user) : $line->insert();
+		if ($result <= 0) {
+			$this->error = $line->error.(!empty($line->errors) ? ' '.implode(', ', $line->errors) : '');
+			return -1;
+		}
+		$newid = (int) $line->id;
+
+		// Libellé de la ligne enregistré par le module (commandes et factures fournisseurs) : recopié
+		if (!empty($obj['labelsql'])) {
+			$resql = $this->db->query("SELECT label FROM ".MAIN_DB_PREFIX.$object->table_element_line." WHERE rowid = ".((int) $lineid));
+			$row = $resql ? $this->db->fetch_object($resql) : null;
+			if ($row && (string) $row->label !== '' && $this->saveLineLabel($object, $newid, (string) $row->label) < 0) {
+				$this->error = $object->error;
+				return -1;
+			}
+		}
+
+		return $newid;
+	}
+
+	/**
+	 * Duplique une ou plusieurs lignes de l'objet brouillon, chaque copie juste sous sa ligne d'origine, puis recalcule les totaux et
+	 * régénère le document, tout ou rien (en cas d'erreur, aucune ligne n'est copiée). Seulement les lignes de cet objet.
+	 *
+	 * @param	array<string,mixed>	$obj		Définition de l'objet
+	 * @param	CommonObject		$object		Objet
+	 * @param	int[]				$lineids	Identifiants des lignes à copier
+	 * @return	int								Identifiant de la première copie, 0 si rien n'est copié, <0 si erreur
+	 */
+	private function duplicateLines($obj, $object, $lineids)
+	{
+		global $langs;
+
+		if (empty($object->fk_element) || empty($object->table_element_line)) {
+			setEventMessages($langs->trans('NsdtoolsDupLineNotFound'), null, 'errors');
+			return -1;
+		}
+		// Lignes de cet objet seulement, dans l'ordre de la fiche
+		$wanted = array();
+		foreach ($lineids as $lineid) {
+			if ((int) $lineid > 0) {
+				$wanted[(int) $lineid] = 1;
+			}
+		}
+		$todo = array();
+		foreach ($object->lines as $l) {
+			if (isset($wanted[(int) $l->id])) {
+				$todo[] = (int) $l->id;
+			}
+		}
+		if (empty($todo)) {
+			setEventMessages($langs->trans(count($wanted) ? 'NsdtoolsDupLineNotFound' : 'NsdtoolsNoLineSelected'), null, 'warnings');
+			return 0;
+		}
+
+		$first = 0;
+		$nbdone = 0;
+		$nbskip = 0;
+		$this->db->begin();
+		foreach ($todo as $lineid) {
+			$newid = $this->duplicateOneLine($obj, $object, $lineid);
+			if ($newid < 0) {
+				$this->db->rollback();
+				setEventMessages($this->error, null, 'errors');
+				return -1;
+			}
+			if ($newid == 0) {
+				$nbskip++;
+				continue;
+			}
+			$nbdone++;
+			$first = ($first ? $first : $newid);
+		}
+		if ($nbdone && $object->update_price(1) < 0) {
+			$this->db->rollback();
+			setEventMessages($object->error, $object->errors, 'errors');
+			return -1;
+		}
+		$this->db->commit();
+
+		if ($nbskip) {
+			setEventMessages($langs->trans('NsdtoolsDupLineDiscount'), null, 'warnings');
+		}
+		if ($nbdone) {
+			$this->regenerateDocument($object);
+			setEventMessages($nbdone > 1 ? $langs->trans('NsdtoolsDupLinesDone', $nbdone) : $langs->trans('NsdtoolsDupLineDone'), null, 'mesgs');
+		}
+
+		return $first;
 	}
 
 	/**
@@ -972,6 +1172,41 @@ class ActionsNsdtools extends CommonHookActions
 			exit;
 		}
 
+		if ($action == 'nsdtools_dupline') {
+			if (!$this->canDuplicateLine($obj, $object)) {
+				accessforbidden();
+			}
+			$langs->load('nsdtools@nsdtools');
+			$newid = 0;
+			if (GETPOST('token', 'alpha') !== currentToken()) {
+				$langs->load('errors');
+				setEventMessages($langs->trans('ErrorBadValueForParameter', 'token', 'token'), null, 'errors');
+			} else {
+				$newid = $this->duplicateLines($obj, $object, array(GETPOSTINT('lineid')));
+			}
+			// Page rouverte à la même position de défilement (page_y, comme Dolibarr après la modification d'une ligne)
+			header('Location: '.$url.(GETPOSTINT('page_y') > 0 ? '&page_y='.GETPOSTINT('page_y') : ''));
+			exit;
+		}
+
+		// Lignes cochées dupliquées toutes ensemble (picto de l'en-tête de la colonne des cases à cocher)
+		if ($action == 'nsdtools_duplines') {
+			if (!$this->canDuplicateLines($obj, $object)) {
+				accessforbidden();
+			}
+			$langs->load('nsdtools@nsdtools');
+			$newid = 0;
+			if (GETPOST('token', 'alpha') !== currentToken()) {
+				$langs->load('errors');
+				setEventMessages($langs->trans('ErrorBadValueForParameter', 'token', 'token'), null, 'errors');
+			} else {
+				$newid = $this->duplicateLines($obj, $object, array_map('intval', GETPOST('nsdtools_lineids', 'array')));
+			}
+			// Page rouverte à la même position de défilement (page_y, comme Dolibarr après la modification d'une ligne)
+			header('Location: '.$url.(GETPOSTINT('page_y') > 0 ? '&page_y='.GETPOSTINT('page_y') : ''));
+			exit;
+		}
+
 		if ($action == 'nsdtools_changeproduct') {
 			if (!$this->canChangeProduct($obj, $object)) {
 				accessforbidden();
@@ -1218,14 +1453,27 @@ $(document).ready(function() {
 			}
 		}
 
-		// Lignes supprimables tous ensemble : première colonne avec le numéro et une case à cocher, bouton Supprimer dans son en-tête
-		if ($this->canDeleteLines($obj, $object) && $action != 'selectlines') {
+		// Lignes supprimables et / ou duplicables toutes ensemble : première colonne avec le numéro et une case à cocher, dans son en-tête la
+		// corbeille (suppression) et le picto de duplication des lignes cochées
+		$candel = $this->canDeleteLines($obj, $object);
+		$candup = $this->canDuplicateLines($obj, $object);
+		if (($candel || $candup) && $action != 'selectlines') {
 			print '<form id="nsdtools_delform" method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'?id='.((int) $object->id).'" class="hideobject" style="display: none;">';
 			print '<input type="hidden" name="token" value="'.newToken().'">';
 			print '<input type="hidden" name="action" value="nsdtools_deletelines">';
 			print '</form>';
+			$delhtml = $candel ? '<a href="#" id="nsdtools_dellines_btn" class="nsdtools-dellines" title="'.dol_escape_htmltag($langs->trans('NsdtoolsDeleteLinesTooltip')).'">'.img_picto('', 'delete').'</a>' : '';
+			$duphtml = '';
+			if ($candup) {
+				if (!function_exists('nsdtoolsfw_nsinfoFaIcon')) {
+					dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
+				}
+				$dupicon = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('clone', '#2E9E5B', 'regular') : '<span class="fa fa-clone" style="color: #2E9E5B;"></span>';
+				$duphtml = '<a href="#" id="nsdtools_duplines_btn" class="nsdtools-duplines" title="'.dol_escape_htmltag($langs->trans('NsdtoolsDupLinesTooltip')).'">'.$dupicon.'</a>';
+			}
+			// Corbeille à la place des numéros de ligne (alignés dessous) ; sans corbeille, le picto de duplication prend sa place
 			$headhtml = '<input type="checkbox" id="nsdtools_checkall" class="nsdtools-check" title="'.dol_escape_htmltag($langs->trans('NsdtoolsCheckAll')).'">'
-				.'<span class="nsdtools-col2"><a href="#" id="nsdtools_dellines_btn" class="nsdtools-dellines" title="'.dol_escape_htmltag($langs->trans('NsdtoolsDeleteLinesTooltip')).'">'.img_picto('', 'delete').'</a></span>';
+				.'<span class="nsdtools-col2">'.($candel ? $delhtml : $duphtml).'</span>'.($candel && $duphtml ? '<span class="nsdtools-col3">'.$duphtml.'</span>' : '');
 			print '<script>
 $(document).ready(function() {
 	var table = $("#tablelines");
@@ -1266,10 +1514,10 @@ $(document).ready(function() {
 		}
 		tr.data("nsdtoolsdone", 1);
 	});
-	// Corbeille affichée seulement si une ligne est cochée (sa place est gardée pour que les numéros restent alignés dessous)
+	// Corbeille et duplication affichées seulement si une ligne est cochée (leur place est gardée pour que les numéros restent alignés dessous)
 	var nsdtoolsShowBin = function() {
 		var nb = $("input.nsdtools-linecheck:checked").length;
-		$("#nsdtools_dellines_btn").css("visibility", nb ? "visible" : "hidden");
+		$("#nsdtools_dellines_btn, #nsdtools_duplines_btn").css("visibility", nb ? "visible" : "hidden");
 		$("#nsdtools_checkall").prop("checked", nb > 0 && nb == $("input.nsdtools-linecheck").length);
 	};
 	$("#nsdtools_checkall").on("change", function() {
@@ -1286,8 +1534,23 @@ $(document).ready(function() {
 			return false;
 		}
 		if (!confirmmsg || confirm(confirmmsg.replace("%s", nb))) {		// Pas de confirmation si elle est désactivée dans la configuration
+			$("#nsdtools_delform input[name=action]").val("nsdtools_deletelines");
 			$("#nsdtools_delform").submit();
 		}
+		return false;
+	});
+	// Duplication des lignes cochées, sans confirmation : chaque copie juste sous la ligne copiée
+	$("#nsdtools_duplines_btn").on("click", function(e) {
+		e.preventDefault();
+		if (!$("input.nsdtools-linecheck:checked").length) {
+			alert(nonemsg);
+			return false;
+		}
+		$(this).css("pointer-events", "none");
+		$("#nsdtools_delform input[name=page_y]").remove();
+		$("<input type=\"hidden\" name=\"page_y\">").val(Math.round($(document).scrollTop())).appendTo("#nsdtools_delform");
+		$("#nsdtools_delform input[name=action]").val("nsdtools_duplines");
+		$("#nsdtools_delform").submit();
 		return false;
 	});
 });
@@ -1434,6 +1697,9 @@ $(document).ready(function() {
 
 		// Fiches avec lignes : position de la nouvelle ligne dans la colonne des numéros de ligne
 		print $this->addLineRankScript();
+
+		// Fiches avec lignes au statut brouillon : picto « Dupliquer la ligne » au-dessus du crayon de chaque ligne (option NSDTOOLS_DUPLINE)
+		print $this->dupLineScript($parameters);
 
 		// Fiches avec lignes : liste de choix des produits large et / ou avec plusieurs produits sélectionnés à la fois
 		print $this->prodSelectScript();
@@ -1588,6 +1854,50 @@ jQuery(function() { setTimeout(function() {	/* après le script de la colonne de
 	input.css({width: "3.6em", maxWidth: "100%", textAlign: "center", padding: "2px"});
 	cell.append(input);
 }, 0); });
+</script>';
+	}
+
+	/**
+	 * Fiches des propales, commandes et factures clients et fournisseurs au statut brouillon : picto « Dupliquer la ligne » (Font Awesome 7, en
+	 * couleur) ajouté au-dessus du crayon de chaque ligne modifiable ; un clic copie la ligne juste en dessous (action nsdtools_dupline, voir
+	 * duplicateLines()). Pas de picto quand Dolibarr n'affiche pas le crayon (ligne de remise, ligne en cours de modification), ni pendant la
+	 * modification d'une ligne. Option NSDTOOLS_DUPLINE (activée par défaut).
+	 *
+	 * @param	array<string,mixed>	$parameters		Métadonnées du hook (contexte, etc...)
+	 * @return	string								HTML (script), vide si l'option est désactivée ou si la fiche ne le permet pas
+	 */
+	protected function dupLineScript($parameters)
+	{
+		global $langs;
+
+		$card = (isset($GLOBALS['object']) && is_object($GLOBALS['object'])) ? $GLOBALS['object'] : null;
+		$obj = $this->getManagedObject($parameters, $card);
+		if (!$obj || !$this->canDuplicateLine($obj, $card) || (isset($GLOBALS['action']) && (string) $GLOBALS['action'] == 'editline')) {
+			return '';
+		}
+		if (!function_exists('nsdtoolsfw_nsinfoFaIcon')) {
+			dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
+		}
+		$langs->load('nsdtools@nsdtools');
+		$title = $langs->transnoentitiesnoconv('NsdtoolsDupLine');
+		$icon = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('clone', '#2E9E5B', 'regular') : '<span class="fa fa-clone" style="color: #2E9E5B;"></span>';
+		$url = $_SERVER['PHP_SELF'].'?id='.((int) $card->id).'&action=nsdtools_dupline&token='.newToken().'&lineid=';
+
+		return '<style>a.nsdtools-dupline { display: block; margin-bottom: 4px; } a.nsdtools-dupline:hover { opacity: .7; }</style>
+<script>
+jQuery(function() {
+	var url = '.json_encode($url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES).', title = "'.dol_escape_js($title).'", icon = "'.dol_escape_js($icon).'";
+	jQuery("#tablelines tr[id^=row-] td.linecoledit").each(function() {
+		var cell = jQuery(this), edit = cell.find("a.editfielda").first();
+		if (!edit.length || cell.find("a.nsdtools-dupline").length) { return; }
+		var m = /[?&]lineid=(\\d+)/.exec(edit.attr("href") || "");
+		if (!m) { return; }
+		jQuery("<a class=\"nsdtools-dupline reposition\"></a>").attr({href: url + m[1], title: title}).html(icon).insertBefore(edit).on("click", function() {
+			var y = Math.round(jQuery(document).scrollTop());	/* position de défilement reprise au retour sur la fiche */
+			this.href = this.href.replace(/&page_y=\\d+/, "") + (y > 0 ? "&page_y=" + y : "");
+		});
+	});
+});
 </script>';
 	}
 

@@ -118,6 +118,15 @@ div.photoref img[src$="/nsdtools/img/object_nsdtools.png"] {
 	vertical-align: middle;
 }
 /* Partie après la case à cocher (corbeille dans l'en-tête, numéro de la ligne) : même largeur, pour que les numéros soient sous la corbeille */
+/* Picto de duplication des lignes cochées, après la corbeille dans l'en-tête */
+#tablelines .nsdtools-colnum .nsdtools-col3 {
+	display: inline-block;
+	margin-left: 4px;
+	vertical-align: middle;
+}
+#tablelines .nsdtools-colnum a.nsdtools-duplines:hover {
+	opacity: .7;
+}
 #tablelines .nsdtools-colnum .nsdtools-col2 {
 	display: inline-block;
 	min-width: 20px;

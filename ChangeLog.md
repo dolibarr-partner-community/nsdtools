@@ -1,5 +1,11 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 24.1.0 - 20/12/2026
+Duplication des lignes, simple et multiple, sur les fiches brouillon des propositions, commandes et factures, clients et fournisseurs :
+- Duplication simple : picto « Dupliquer la ligne » (Font Awesome 7, vert) au-dessus du crayon de chaque ligne ; la copie complète (produit, libellé, description, prix, quantité, TVA et taxes locales, remise, dates, unité, prix d'achat, ligne parente, devise, attributs supplémentaires) est placée juste sous la ligne d'origine (option « Fiches brouillon : picto « Dupliquer la ligne » au-dessus du crayon », activée par défaut)
+- Duplication multiple : picto « Dupliquer les lignes cochées » dans l'en-tête de la colonne des cases à cocher, à côté de la corbeille ; chaque copie est placée juste sous sa ligne, tout ou rien ; la colonne des cases s'affiche aussi sans la suppression groupée (option « Fiches brouillon : dupliquer les lignes cochées », activée par défaut)
+- Dans les deux cas : totaux recalculés et PDF régénéré, fiche rouverte à la même position de défilement ; réservé aux utilisateurs qui peuvent modifier le document ; pas sur les lignes de remise ou d'acompte ni sur les factures de situation
+
 ## 24.0.9 - 16/12/2026
 - Cadenas au bout du titre de chaque liste aux colonnes déplaçables (après les autres pictos) : fermé, la liste reste dans la disposition choisie (ordre, largeurs, colonnes fixées, ajustement à la page) ; les poignées de déplacement et de largeur, l'œil, la punaise, la remise en place, le picto d'ajustement et celui du colonnage disparaissent, et aucun changement n'est enregistré. Ouvert, la liste redevient modifiable. Choix enregistré pour chaque utilisateur et chaque liste
 - Correction : dans les listes aux colonnes déplaçables, le menu de la colonne Réf. (« Aperçu pdf » / « Téléchargement pdf », icône de téléchargement) s'ouvrait mais restait caché par la cellule ; il s'affiche de nouveau, au-dessus des lignes suivantes et des colonnes fixées
