@@ -127,6 +127,34 @@ div.photoref img[src$="/nsdtools/img/object_nsdtools.png"] {
 #tablelines .nsdtools-colnum a.nsdtools-duplines:hover {
 	opacity: .7;
 }
+/* Picto de copie des lignes cochées vers un autre document : seconde ligne de l'en-tête, sous la corbeille */
+#tablelines .nsdtools-colnum .nsdtools-colrow2 {
+	margin-top: 4px;
+	padding-left: 19px;
+}
+#tablelines .nsdtools-colnum a.nsdtools-copylines:hover {
+	opacity: .7;
+}
+/* Popup de copie : liste des documents brouillon trouvés */
+#nsdtools_copypopup .nsdtools-copyresults {
+	max-height: 260px;
+	overflow-y: auto;
+	margin: 8px 0;
+	border: 1px solid var(--colortopbordertitle1, #ddd);
+	padding: 4px;
+}
+#nsdtools_copypopup label.nsdtools-copyitem {
+	display: block;
+	padding: 4px 2px;
+	cursor: pointer;
+}
+#nsdtools_copypopup label.nsdtools-copyitem:hover {
+	background: var(--colorbacklinepairhover, #f0f0f0);
+}
+#nsdtools_copypopup .nsdtools-copymode {
+	margin-top: 6px;
+	line-height: 1.8;
+}
 #tablelines .nsdtools-colnum .nsdtools-col2 {
 	display: inline-block;
 	min-width: 20px;

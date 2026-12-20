@@ -1,4 +1,4 @@
-# Provenance : framework NSINFO (module nsinfo 24.1.1), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
+# Provenance : framework NSINFO (module nsinfo 24.1.2), repris par framework.py : ne pas modifier ici (modifier nsinfo puis relancer « framework »)
 # Seulement les clés utilisées par le module
 ModuleNsinfoName = NSINFO - Framework
 ModuleNsinfoDesc = Framework of functions for NSINFO modules and development
@@ -37,6 +37,9 @@ NsinfoCfgReset = %s setting(s) reset to zero (not in the file).
 NsinfoCfgImportHelp = Only the settings whose name starts with %s are imported; the ones already present are replaced and the ones that are not in the file are reset to zero.
 NsinfoCfgCount = %s setting(s) saved in this module, including %s sensitive (password, key, token).
 NsinfoCfgShowDetail = Show the detail of the settings (to choose the ones to export)
+NsinfoCfgWithData = Include the module data (%s record(s))
+NsinfoCfgDataImported = %s module data record(s) imported.
+NsinfoCfgDataError = Import cancelled: the module data could not be saved (no setting changed).
 NsinfoShortcutCapture=Capture
 NsinfoShortcutPropose=Suggest
 NsinfoShortcutPress=Press the key combination (Esc to cancel)…

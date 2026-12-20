@@ -15,7 +15,7 @@
 - Durée de garantie : 180 jours
 - PHP : 7.4 - 8.3
 - Compatibilité : Dolibarr 20.0.0 - 24.0.x
-- NSINFO Framework : 24.1.1 (intégré au module)
+- NSINFO Framework : 24.1.2 (intégré au module)
 
 ## Liens
 
@@ -74,6 +74,7 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 - Option générale (onglet « Réglages »), activée par défaut : sur les propositions, commandes et factures, clients et fournisseurs, au statut brouillon, un picto « Dupliquer la ligne » (vert) au-dessus du crayon de chaque ligne.
 - Un clic copie la ligne juste en dessous de l'originale (produit, libellé, description, prix, quantité, TVA, remise, dates, attributs supplémentaires), recalcule les totaux et régénère le PDF.
 - Option générale « Fiches brouillon : dupliquer les lignes cochées », activée par défaut : picto dans l'en-tête de la colonne des cases à cocher, à côté de la corbeille ; toutes les lignes cochées sont copiées, chacune juste sous sa ligne, puis le document est recalculé une seule fois (tout ou rien). La colonne des cases s'affiche aussi quand la suppression groupée est désactivée.
+- Option générale « Documents : copier les lignes cochées vers un autre document », activée par défaut : picto sous la corbeille, dans l'en-tête de la colonne des cases à cocher, sur un document de n'importe quel statut. Une fenêtre permet de choisir un autre document brouillon du même type (recherche sur la référence, la référence du tiers et le tiers) et de garder les prix des lignes ou de les recalculer selon le tiers du document choisi ; les lignes sont ajoutées à la fin de ce document.
 - Pas sur les lignes de remise ou d'acompte, ni sur les factures de situation.
 - Droit nécessaire : créer / modifier le document.
 
