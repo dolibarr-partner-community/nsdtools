@@ -125,7 +125,6 @@ class modNsdtools extends DolibarrModules
 		$this->const[] = array('NSDTOOLS_LINKTO_SEARCH', 'chaine', '1', 'Cards : search by column in the tables of Link to...', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_DUPLINE', 'chaine', '1', 'Draft documents : duplicate line picto above the pencil of each line', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_DUPLINES', 'chaine', '1', 'Draft documents : duplicate the checked lines (picto in the header of the checkbox column)', 0, 'current', 0);
-		$this->const[] = array('NSDTOOLS_COPYLINES', 'chaine', '1', 'Documents : copy the checked lines to another draft document of the same type (popup)', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_ADMINMODULES_LINK', 'chaine', '0', 'User card : direct access to the modules page for administrators', 0, 'current', 0);
 		// Une option par liste : colonnes déplacées par les utilisateurs (ordre enregistré par l'utilisateur), activée à l'activation
 		dol_include_once('/nsdtools/lib/nsdtools.lib.php');

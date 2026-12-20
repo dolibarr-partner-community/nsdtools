@@ -222,25 +222,6 @@ function nsdtoolsObjects()
 }
 
 /**
- * Documents dont les lignes cochées peuvent être copiées vers un autre document brouillon du même type (option NSDTOOLS_COPYLINES) :
- * table, colonne de la référence du tiers (réf. client ou réf. fournisseur, vide si aucune), élément pour getEntity(), fichier et classe de
- * l'objet, document fournisseur (prix d'achat du fournisseur au lieu du prix de vente)
- *
- * @return array<string,array{table:string,refcol:string,entity:string,file:string,class:string,supplier:bool}>	Par élément de l'objet
- */
-function nsdtoolsCopyTargets()
-{
-	return array(
-		'propal' => array('table' => 'propal', 'refcol' => 'ref_client', 'entity' => 'propal', 'file' => '/comm/propal/class/propal.class.php', 'class' => 'Propal', 'supplier' => false),
-		'commande' => array('table' => 'commande', 'refcol' => 'ref_client', 'entity' => 'commande', 'file' => '/commande/class/commande.class.php', 'class' => 'Commande', 'supplier' => false),
-		'facture' => array('table' => 'facture', 'refcol' => 'ref_client', 'entity' => 'invoice', 'file' => '/compta/facture/class/facture.class.php', 'class' => 'Facture', 'supplier' => false),
-		'supplier_proposal' => array('table' => 'supplier_proposal', 'refcol' => '', 'entity' => 'supplier_proposal', 'file' => '/supplier_proposal/class/supplier_proposal.class.php', 'class' => 'SupplierProposal', 'supplier' => true),
-		'order_supplier' => array('table' => 'commande_fournisseur', 'refcol' => 'ref_supplier', 'entity' => 'supplier_order', 'file' => '/fourn/class/fournisseur.commande.class.php', 'class' => 'CommandeFournisseur', 'supplier' => true),
-		'invoice_supplier' => array('table' => 'facture_fourn', 'refcol' => 'ref_supplier', 'entity' => 'supplier_invoice', 'file' => '/fourn/class/fournisseur.facture.class.php', 'class' => 'FactureFournisseur', 'supplier' => true),
-	);
-}
-
-/**
  * Indique si une option d'un objet est activée. Saisie des lignes (EDITLINES) : activée si l'option n'a jamais été définie (configuration de
  * les versions sans cette option, où les champs des lignes étaient activés un par un), désactivée seulement si définie à 0.
  *

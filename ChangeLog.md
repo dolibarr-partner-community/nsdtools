@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 24.1.1 - 20/12/2026
+- Copie des lignes cochées vers un autre document retirée de NsDtools : elle est reprise par le module NsCopyLines (même picto dans l'en-tête de la colonne des cases à cocher), option « Documents : copier les lignes cochées vers un autre document » supprimée
+
 ## 24.1.0 - 20/12/2026
 Duplication des lignes, simple et multiple, sur les fiches brouillon des propositions, commandes et factures, clients et fournisseurs :
 - Duplication simple : picto « Dupliquer la ligne » (Font Awesome 7, vert) au-dessus du crayon de chaque ligne ; la copie complète (produit, libellé, description, prix, quantité, TVA et taxes locales, remise, dates, unité, prix d'achat, ligne parente, devise, attributs supplémentaires) est placée juste sous la ligne d'origine (option « Fiches brouillon : picto « Dupliquer la ligne » au-dessus du crayon », activée par défaut)

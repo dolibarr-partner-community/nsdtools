@@ -152,7 +152,7 @@ class ActionsNsdtools extends CommonHookActions
 		if (!isModEnabled($obj['module']) || !in_array($obj['context'], explode(':', $parameters['context']))) {
 			return null;
 		}
-		if (!$this->isHideDescEnabled($obj) && !getDolGlobalInt('NSDTOOLS_DELETELINES') && !getDolGlobalInt('NSDTOOLS_DUPLINE', 1) && !getDolGlobalInt('NSDTOOLS_DUPLINES', 1) && !getDolGlobalInt('NSDTOOLS_COPYLINES', 1)) {
+		if (!$this->isHideDescEnabled($obj) && !getDolGlobalInt('NSDTOOLS_DELETELINES') && !getDolGlobalInt('NSDTOOLS_DUPLINE', 1) && !getDolGlobalInt('NSDTOOLS_DUPLINES', 1)) {
 			return null;
 		}
 
@@ -486,225 +486,6 @@ class ActionsNsdtools extends CommonHookActions
 		}
 
 		return $first;
-	}
-
-	/**
-	 * Indique si les lignes cochées peuvent être copiées vers un autre document brouillon du même type (picto sous la corbeille, dans l'en-tête
-	 * de la colonne des cases à cocher) : option générale de la configuration (activée par défaut), propales, commandes et factures clients et
-	 * fournisseurs, quel que soit le statut du document d'origine, droit de modifier ce type de document. Factures fournisseurs : pas quand le
-	 * module nsaddeinvoicing fournit ses propres cases à cocher.
-	 *
-	 * @param	array<string,mixed>	$obj		Définition de l'objet
-	 * @param	CommonObject		$object		Objet
-	 * @return	bool
-	 */
-	private function canCopyLines($obj, $object)
-	{
-		if (isset($object->element) && $object->element == 'invoice_supplier' && isModEnabled('nsaddeinvoicing')) {
-			return false;
-		}
-		$targets = nsdtoolsCopyTargets();
-
-		return getDolGlobalInt('NSDTOOLS_COPYLINES', 1) && isset($targets[$object->element]) && empty($object->situation_cycle_ref) && $this->canModify($obj);
-	}
-
-	/**
-	 * Copie les lignes cochées vers un autre document brouillon du même type (choisi dans la popup), à la fin de ses lignes, par la méthode addline()
-	 * de Dolibarr (totaux, taxes locales et devise du document cible calculés comme pour une ligne ajoutée sur sa fiche), tout ou rien.
-	 * Prix : « keep » garde le prix unitaire, la remise et la TVA de chaque ligne ; « recalc » recalcule les lignes de produits selon le tiers du
-	 * document cible (prix de vente : niveau de prix, prix client, TVA, remise du client ; document fournisseur : meilleur prix d'achat du
-	 * fournisseur cible), en gardant le prix de la ligne quand aucun prix n'est trouvé ; les lignes libres gardent leur prix.
-	 * Lignes de remise (remise fixe, acompte imputé) ignorées.
-	 *
-	 * @param	array<string,mixed>	$obj		Définition de l'objet
-	 * @param	CommonObject		$object		Document d'origine
-	 * @return	void
-	 */
-	private function copyLines($obj, $object)
-	{
-		global $langs, $mysoc, $user;
-
-		$targets = nsdtoolsCopyTargets();
-		$def = $targets[$object->element];
-		$targetid = GETPOSTINT('nsdtools_targetid');
-		$mode = (GETPOST('nsdtools_pricemode', 'aZ09') == 'recalc' ? 'recalc' : 'keep');
-
-		// Document cible : même type, brouillon, même entité, autre que le document d'origine
-		require_once DOL_DOCUMENT_ROOT.$def['file'];
-		$classname = $def['class'];
-		$target = new $classname($this->db);
-		if ($targetid <= 0 || $targetid == (int) $object->id || $target->fetch($targetid) <= 0 || !$this->isDraft($target) || !empty($target->situation_cycle_ref)
-			|| !in_array((int) $target->entity, array_map('intval', explode(',', getEntity($def['entity']))))
-			|| (!empty($user->socid) && (int) $target->socid != (int) $user->socid)) {
-			setEventMessages($langs->trans('NsdtoolsCopyLinesBadTarget'), null, 'errors');
-			return;
-		}
-		$target->fetch_thirdparty();
-		if (empty($target->thirdparty) || !is_object($target->thirdparty)) {
-			setEventMessages($langs->trans('NsdtoolsCopyLinesBadTarget'), null, 'errors');		// Tiers du document cible nécessaire (TVA, prix)
-			return;
-		}
-
-		// Lignes cochées de ce document seulement, dans l'ordre de la fiche
-		$wanted = array();
-		foreach (GETPOST('nsdtools_lineids', 'array') as $lineid) {
-			if ((int) $lineid > 0) {
-				$wanted[(int) $lineid] = 1;
-			}
-		}
-		$sources = array();
-		foreach ($object->lines as $l) {
-			if (isset($wanted[(int) $l->id])) {
-				$sources[] = $l;
-			}
-		}
-		if (empty($sources)) {
-			setEventMessages($langs->trans('NsdtoolsNoLineSelected'), null, 'warnings');
-			return;
-		}
-
-		// Vendeur / acheteur du document cible (TVA, taxes locales, prix)
-		$seller = $def['supplier'] ? $target->thirdparty : $mysoc;
-		$buyer = $def['supplier'] ? $mysoc : $target->thirdparty;
-		if ($mode == 'recalc') {
-			require_once DOL_DOCUMENT_ROOT.'/product/class/product.class.php';
-			if ($def['supplier']) {
-				require_once DOL_DOCUMENT_ROOT.'/fourn/class/fournisseur.product.class.php';
-			}
-		}
-
-		$nbdone = 0;
-		$nbskip = 0;
-		$this->db->begin();
-		foreach ($sources as $source) {
-			if ((((int) $source->info_bits) & 2) == 2 || !empty($source->fk_remise_except)) {
-				$nbskip++;
-				continue;
-			}
-			// Ligne relue dans sa propre classe, avec ses attributs supplémentaires
-			$lineclass = get_class($source);
-			$line = new $lineclass($this->db);
-			if (!method_exists($line, 'fetch') || $line->fetch((int) $source->id) <= 0) {
-				$line = $source;
-			}
-			$line->fetch_optionals();
-			foreach (array('localtax1_type', 'localtax2_type', 'vat_src_code', 'ref_supplier', 'ref_fourn', 'fk_fournprice', 'pa_ht') as $field) {
-				if (empty($line->$field) && !empty($source->$field)) {
-					$line->$field = $source->$field;
-				}
-			}
-			$label = isset($line->label) ? (string) $line->label : '';
-			if (!empty($obj['labelsql'])) {
-				$resql = $this->db->query("SELECT label FROM ".MAIN_DB_PREFIX.$object->table_element_line." WHERE rowid = ".((int) $source->id));
-				$row = $resql ? $this->db->fetch_object($resql) : null;
-				if ($row) {
-					$label = (string) $row->label;
-				}
-			}
-
-			// Prix : ceux de la ligne, puis recalcul éventuel selon le tiers du document cible
-			$fk_product = (int) $line->fk_product;
-			$qty = (float) $line->qty;
-			$pu_ht = (float) $line->subprice;
-			$pu_ttc = 0;
-			$pbt = 'HT';
-			$remise = (float) $line->remise_percent;
-			$tva = (string) $line->tva_tx;
-			$vatcode = (string) (isset($line->vat_src_code) ? $line->vat_src_code : '');
-			$infobits = ((int) $line->info_bits) & 1;		// TVA non perçue récupérable (NPR)
-			$refsupplier = (string) (!empty($line->ref_supplier) ? $line->ref_supplier : (!empty($line->ref_fourn) ? $line->ref_fourn : ''));
-			$fkprodfournprice = 0;
-			if ($mode == 'recalc' && $fk_product > 0) {
-				if ($def['supplier']) {
-					$pf = new ProductFournisseur($this->db);
-					$pf->find_min_price_product_fournisseur($fk_product, $qty, (int) $target->socid);
-					if (!empty($pf->product_fourn_price_id)) {
-						$pu_ht = (float) $pf->fourn_unitprice;
-						$remise = (float) $pf->fourn_remise_percent;
-						$refsupplier = (string) $pf->ref_supplier;
-						$fkprodfournprice = (int) $pf->product_fourn_price_id;
-					}
-					$tva = (string) get_default_tva($seller, $buyer, $fk_product);
-					$vatcode = '';
-					$infobits = get_default_npr($seller, $buyer, $fk_product) ? 1 : 0;
-				} else {
-					$prod = new Product($this->db);
-					if ($prod->fetch($fk_product) > 0) {
-						$prices = $prod->getSellPrice($seller, $buyer, 0);
-						$pbt = (!empty($prices['price_base_type']) ? $prices['price_base_type'] : 'HT');
-						$pu_ht = (float) $prices['pu_ht'];
-						$pu_ttc = (float) $prices['pu_ttc'];
-						$tva = (string) $prices['tva_tx'];
-						$vatcode = '';
-						$infobits = !empty($prices['tva_npr']) ? 1 : 0;
-						$remise = (float) (!empty($target->thirdparty->remise_percent) ? $target->thirdparty->remise_percent : 0);
-					}
-				}
-			}
-			$txtva = $tva.($vatcode !== '' ? ' ('.$vatcode.')' : '');
-			$lt1 = get_localtax($tva, 1, $buyer, $seller);
-			$lt2 = get_localtax($tva, 2, $buyer, $seller);
-			if ($def['supplier']) {
-				$lt1 = get_localtax($tva, 1, $mysoc, $target->thirdparty);
-				$lt2 = get_localtax($tva, 2, $mysoc, $target->thirdparty);
-			}
-			$desc = (string) $line->desc;
-			$type = (int) $line->product_type;
-			$special = (int) $line->special_code;
-			$dstart = !empty($line->date_start) ? $line->date_start : '';
-			$dend = !empty($line->date_end) ? $line->date_end : '';
-			$fkunit = !empty($line->fk_unit) ? $line->fk_unit : null;
-			$fkfournprice = !empty($line->fk_fournprice) ? (int) $line->fk_fournprice : 0;
-			$paht = (float) (isset($line->pa_ht) ? $line->pa_ht : 0);
-			$options = (isset($line->array_options) && is_array($line->array_options)) ? $line->array_options : array();
-
-			switch ($object->element) {
-				case 'propal':
-					$res = $target->addline($desc, $pu_ht, $qty, $txtva, $lt1, $lt2, $fk_product, $remise, $pbt, $pu_ttc, $infobits, $type, -1, $special, 0, $fkfournprice, $paht, $label, $dstart, $dend, $options, $fkunit);
-					break;
-				case 'commande':
-					$res = $target->addline($desc, $pu_ht, $qty, $txtva, $lt1, $lt2, $fk_product, $remise, $infobits, 0, $pbt, $pu_ttc, $dstart, $dend, $type, -1, $special, 0, $fkfournprice, $paht, $label, $options, $fkunit);
-					break;
-				case 'facture':
-					$res = $target->addline($desc, $pu_ht, $qty, $txtva, $lt1, $lt2, $fk_product, $remise, $dstart, $dend, 0, $infobits, 0, $pbt, $pu_ttc, $type, -1, $special, '', 0, 0, $fkfournprice, $paht, $label, $options, 100, 0, $fkunit);
-					break;
-				case 'supplier_proposal':
-					$res = $target->addline($desc, $pu_ht, $qty, $txtva, $lt1, $lt2, $fk_product, $remise, $pbt, $pu_ttc, $infobits, $type, -1, $special, 0, ($fkprodfournprice ? $fkprodfournprice : $fkfournprice), $paht, $label, $options, $refsupplier, $fkunit, '', 0, 0, ($dstart ? $dstart : 0), ($dend ? $dend : 0));
-					break;
-				case 'order_supplier':
-					$res = $target->addline($desc, $pu_ht, $qty, $txtva, $lt1, $lt2, $fk_product, $fkprodfournprice, $refsupplier, $remise, $pbt, $pu_ttc, $type, $infobits, 0, ($dstart ? $dstart : null), ($dend ? $dend : null), $options, $fkunit);
-					break;
-				case 'invoice_supplier':
-					$res = $target->addline($desc, ($pbt == 'TTC' ? $pu_ttc : $pu_ht), $txtva, $lt1, $lt2, $qty, $fk_product, $remise, ($dstart ? $dstart : 0), ($dend ? $dend : 0), 0, $infobits, $pbt, $type, -1, 0, $options, $fkunit, 0, 0, $refsupplier, $special);
-					break;
-				default:
-					$res = -1;
-			}
-			if ($res <= 0) {
-				$this->db->rollback();
-				// Certaines classes renvoient l'échec sans message (document qui n'est plus brouillon)
-				setEventMessages($target->error !== '' && $target->error !== null ? $target->error : $langs->trans('NsdtoolsCopyLinesBadTarget'), $target->errors, 'errors');
-				return;
-			}
-			$newlineid = (!empty($target->line) && !empty($target->line->id)) ? (int) $target->line->id : (int) $res;
-			// Libellé de la ligne enregistré par le module (commandes et factures fournisseurs) : recopié
-			if (!empty($obj['labelsql']) && $label !== '' && $newlineid > 0 && $this->saveLineLabel($target, $newlineid, $label) < 0) {
-				$this->db->rollback();
-				setEventMessages($target->error, null, 'errors');
-				return;
-			}
-			$nbdone++;
-		}
-		$this->db->commit();
-
-		if ($nbskip) {
-			setEventMessages($langs->trans('NsdtoolsDupLineDiscount'), null, 'warnings');
-		}
-		if ($nbdone) {
-			$this->regenerateDocument($target);
-			// Lien vers le document cible ajouté après la traduction (trans() échappe le HTML)
-			setEventMessages(str_replace('__REF__', $target->getNomUrl(1), $langs->trans('NsdtoolsCopyLinesDone', $nbdone, '__REF__')), null, 'mesgs');
-		}
 	}
 
 	/**
@@ -1426,21 +1207,6 @@ class ActionsNsdtools extends CommonHookActions
 			exit;
 		}
 
-		// Lignes cochées copiées vers un autre document brouillon du même type (popup de choix du document)
-		if ($action == 'nsdtools_copylines') {
-			if (!$this->canCopyLines($obj, $object)) {
-				accessforbidden();
-			}
-			$langs->loadLangs(array('nsdtools@nsdtools', 'errors'));
-			if (GETPOST('token', 'alpha') !== currentToken()) {
-				setEventMessages($langs->trans('ErrorBadValueForParameter', 'token', 'token'), null, 'errors');
-			} else {
-				$this->copyLines($obj, $object);
-			}
-			header('Location: '.$url.(GETPOSTINT('page_y') > 0 ? '&page_y='.GETPOSTINT('page_y') : ''));
-			exit;
-		}
-
 		if ($action == 'nsdtools_changeproduct') {
 			if (!$this->canChangeProduct($obj, $object)) {
 				accessforbidden();
@@ -1691,8 +1457,7 @@ $(document).ready(function() {
 		// corbeille (suppression) et le picto de duplication des lignes cochées
 		$candel = $this->canDeleteLines($obj, $object);
 		$candup = $this->canDuplicateLines($obj, $object);
-		$cancopy = $this->canCopyLines($obj, $object);
-		if (($candel || $candup || $cancopy) && $action != 'selectlines') {
+		if (($candel || $candup) && $action != 'selectlines') {
 			print '<form id="nsdtools_delform" method="POST" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'?id='.((int) $object->id).'" class="hideobject" style="display: none;">';
 			print '<input type="hidden" name="token" value="'.newToken().'">';
 			print '<input type="hidden" name="action" value="nsdtools_deletelines">';
@@ -1709,32 +1474,6 @@ $(document).ready(function() {
 			// Corbeille à la place des numéros de ligne (alignés dessous) ; sans corbeille, le picto de duplication prend sa place
 			$headhtml = '<input type="checkbox" id="nsdtools_checkall" class="nsdtools-check" title="'.dol_escape_htmltag($langs->trans('NsdtoolsCheckAll')).'">'
 				.'<span class="nsdtools-col2">'.($candel ? $delhtml : $duphtml).'</span>'.($candel && $duphtml ? '<span class="nsdtools-col3">'.$duphtml.'</span>' : '');
-			// Copie vers un autre document : picto sur une seconde ligne, sous la corbeille et la duplication, et popup de choix du document
-			$copycfg = null;
-			if ($cancopy) {
-				if (!function_exists('nsdtoolsfw_nsinfoFaIcon')) {
-					dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
-				}
-				$copyicon = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('file-export', '#22A7D8') : '<span class="fa fa-file-export" style="color: #22A7D8;"></span>';
-				$headhtml .= '<div class="nsdtools-colrow2"><a href="#" id="nsdtools_copylines_btn" class="nsdtools-copylines" title="'.dol_escape_htmltag($langs->trans('NsdtoolsCopyLinesTooltip')).'">'.$copyicon.'</a></div>';
-				print '<div id="nsdtools_copypopup" title="'.dol_escape_htmltag($langs->trans('NsdtoolsCopyLinesTooltip')).'" style="display: none;">';
-				print '<input type="text" id="nsdtools_copysearch" class="minwidth300 maxwidth100onsmartphone" autocomplete="off" placeholder="'.dol_escape_htmltag($langs->trans('NsdtoolsCopyLinesSearch')).'">';
-				print '<div id="nsdtools_copyresults" class="nsdtools-copyresults"></div>';
-				print '<div class="nsdtools-copymode">';
-				print '<label><input type="radio" name="nsdtools_copymode" value="keep" checked> '.dol_escape_htmltag($langs->trans('NsdtoolsCopyLinesKeepPrices')).'</label><br>';
-				print '<label><input type="radio" name="nsdtools_copymode" value="recalc"> '.dol_escape_htmltag($langs->trans('NsdtoolsCopyLinesRecalcPrices')).'</label>';
-				print '</div>';
-				print '</div>';
-				$copycfg = array(
-					'url' => dol_buildpath('/nsdtools/ajax/copylines_targets.php', 1),
-					'token' => newToken(),
-					'element' => $object->element,
-					'exclude' => (int) $object->id,
-					'none' => $langs->transnoentitiesnoconv('NsdtoolsCopyLinesNoTarget'),
-					'validate' => $langs->transnoentitiesnoconv('Validate'),
-					'cancel' => $langs->transnoentitiesnoconv('Cancel'),
-				);
-			}
 			print '<script>
 $(document).ready(function() {
 	var table = $("#tablelines");
@@ -1778,7 +1517,7 @@ $(document).ready(function() {
 	// Corbeille et duplication affichées seulement si une ligne est cochée (leur place est gardée pour que les numéros restent alignés dessous)
 	var nsdtoolsShowBin = function() {
 		var nb = $("input.nsdtools-linecheck:checked").length;
-		$("#nsdtools_dellines_btn, #nsdtools_duplines_btn, #nsdtools_copylines_btn").css("visibility", nb ? "visible" : "hidden");
+		$("#nsdtools_dellines_btn, #nsdtools_duplines_btn").css("visibility", nb ? "visible" : "hidden");
 		$("#nsdtools_checkall").prop("checked", nb > 0 && nb == $("input.nsdtools-linecheck").length);
 	};
 	$("#nsdtools_checkall").on("change", function() {
@@ -1814,69 +1553,6 @@ $(document).ready(function() {
 		$("#nsdtools_delform").submit();
 		return false;
 	});
-	// Copie des lignes cochées vers un autre document brouillon du même type : popup avec recherche du document et choix des prix
-	var copycfg = '.json_encode($copycfg).';
-	if (copycfg) {
-		var copytimer = null, copyseq = 0;
-		var copyload = function() {
-			var box = $("#nsdtools_copyresults"), seq = ++copyseq;
-			$.getJSON(copycfg.url, {element: copycfg.element, exclude: copycfg.exclude, search: $("#nsdtools_copysearch").val(), token: copycfg.token}, function(data) {
-				if (seq !== copyseq) { return; }	/* réponse d une recherche plus ancienne : ignorée */
-				box.empty();
-				if (!data || !data.items || !data.items.length) {
-					box.append($("<div class=\"opacitymedium\"></div>").text(copycfg.none));
-				} else {
-					$.each(data.items, function(i, it) {
-						var lab = $("<label class=\"nsdtools-copyitem\"></label>");
-						lab.append($("<input type=\"radio\" name=\"nsdtools_copytarget\">").val(it.id)).append(" ").append($("<strong></strong>").text(it.ref));
-						var more = [it.refthird, it.thirdparty].filter(function(v) { return v; }).join(" - ");
-						if (more) { lab.append(" ").append($("<span class=\"opacitymedium\"></span>").text(more)); }
-						box.append(lab);
-					});
-				}
-				copystate();
-			}).fail(function() {
-				if (seq !== copyseq) { return; }
-				box.empty().append($("<div class=\"opacitymedium\"></div>").text(copycfg.none));
-				copystate();
-			});
-		};
-		var copystate = function() {
-			$(".nsdtools-copyok").prop("disabled", !$("input[name=nsdtools_copytarget]:checked").length).toggleClass("ui-state-disabled", !$("input[name=nsdtools_copytarget]:checked").length);
-		};
-		$(document).on("change", "input[name=nsdtools_copytarget]", copystate);
-		$("#nsdtools_copysearch").on("input", function() {
-			clearTimeout(copytimer);
-			copytimer = setTimeout(copyload, 300);
-		});
-		$("#nsdtools_copylines_btn").on("click", function(e) {
-			e.preventDefault();
-			if (!$("input.nsdtools-linecheck:checked").length) {
-				alert(nonemsg);
-				return false;
-			}
-			$("#nsdtools_copypopup").dialog({
-				modal: true, width: 560, resizable: false,
-				open: function() { copyload(); $("#nsdtools_copysearch").trigger("focus"); },
-				buttons: [
-					{text: copycfg.validate, "class": "nsdtools-copyok", click: function() {
-						var target = $("input[name=nsdtools_copytarget]:checked").val();
-						if (!target) { return; }
-						var form = $("#nsdtools_delform");
-						form.find("input[name=nsdtools_targetid], input[name=nsdtools_pricemode], input[name=page_y]").remove();
-						$("<input type=\"hidden\" name=\"nsdtools_targetid\">").val(target).appendTo(form);
-						$("<input type=\"hidden\" name=\"nsdtools_pricemode\">").val($("input[name=nsdtools_copymode]:checked").val()).appendTo(form);
-						$("<input type=\"hidden\" name=\"page_y\">").val(Math.round($(document).scrollTop())).appendTo(form);
-						form.find("input[name=action]").val("nsdtools_copylines");
-						$(".nsdtools-copyok").prop("disabled", true);
-						form.submit();
-					}},
-					{text: copycfg.cancel, click: function() { $(this).dialog("close"); }}
-				]
-			});
-			return false;
-		});
-	}
 });
 </script>';
 		}
