@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 24.1.2 - 22/12/2026
+- Lignes des documents : les pictos « importer », « dupliquer » et « modifier » sont côte à côte au lieu d'être empilés ; la colonne s'élargit et les lignes sont moins hautes
+
 ## 24.1.1 - 20/12/2026
 - Copie des lignes cochées vers un autre document retirée de NsDtools : elle est reprise par le module NsCopyLines (même picto dans l'en-tête de la colonne des cases à cocher), option « Documents : copier les lignes cochées vers un autre document » supprimée
 

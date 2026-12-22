@@ -1883,7 +1883,7 @@ jQuery(function() { setTimeout(function() {	/* après le script de la colonne de
 		$icon = function_exists('nsdtoolsfw_nsinfoFaIcon') ? nsdtoolsfw_nsinfoFaIcon('clone', '#2E9E5B', 'regular') : '<span class="fa fa-clone" style="color: #2E9E5B;"></span>';
 		$url = $_SERVER['PHP_SELF'].'?id='.((int) $card->id).'&action=nsdtools_dupline&token='.newToken().'&lineid=';
 
-		return '<style>a.nsdtools-dupline { display: block; margin-bottom: 4px; } a.nsdtools-dupline:hover { opacity: .7; }</style>
+		return '<style>#tablelines td.linecoledit { white-space: nowrap; padding-left: 2px; padding-right: 2px; } #tablelines td.linecoledit > a { display: inline-block; margin: 0 1px; vertical-align: middle; } #tablelines td.linecoledit > a > span { margin: 0; padding: 0; width: auto; } a.nsdtools-dupline:hover { opacity: .7; }</style>
 <script>
 jQuery(function() {
 	var url = '.json_encode($url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES).', title = "'.dol_escape_js($title).'", icon = "'.dol_escape_js($icon).'";
