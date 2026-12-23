@@ -76,7 +76,7 @@ class modNsdtools extends DolibarrModules
 
 		// Prérequis
 		$this->phpmin = array(7, 4); // Version minimale de PHP requise par le module
-		$this->need_dolibarr_version = array(19, -3); // Version minimale de Dolibarr requise par le module
+		$this->need_dolibarr_version = array(20, 0); // Version minimale de Dolibarr requise par le module
 		$this->max_dolibarr_version = array(24, 0); // Version maximale de Dolibarr supportée par le module
 		$this->need_javascript_ajax = 0;
 
@@ -123,7 +123,7 @@ class modNsdtools extends DolibarrModules
 		$this->const[] = array('NSDTOOLS_LISTCOLS_NOFIT', 'chaine', '0', 'Lists : the lists are not fitted to the width of the central page by default (each user can change it for each list)', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_LISTSELECT_SEARCH', 'chaine', '1', 'Lists : a choice in a select of the row of filters starts the search at once', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_LINKTO_SEARCH', 'chaine', '1', 'Cards : search by column in the tables of Link to...', 0, 'current', 0);
-		$this->const[] = array('NSDTOOLS_DUPLINE', 'chaine', '1', 'Draft documents : duplicate line picto above the pencil of each line', 0, 'current', 0);
+		$this->const[] = array('NSDTOOLS_DUPLINE', 'chaine', '1', 'Draft documents : duplicate line picto next to the pencil of each line', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_DUPLINES', 'chaine', '1', 'Draft documents : duplicate the checked lines (picto in the header of the checkbox column)', 0, 'current', 0);
 		$this->const[] = array('NSDTOOLS_ADMINMODULES_LINK', 'chaine', '0', 'User card : direct access to the modules page for administrators', 0, 'current', 0);
 		// Une option par liste : colonnes déplacées par les utilisateurs (ordre enregistré par l'utilisateur), activée à l'activation

@@ -1,8 +1,8 @@
 {
  "files": {
   "framework/VERSION": "b7577ac4183c5710ce20ce655b54d937dcd789412b2303f213e5f0cc8461dfb9",
-  "framework/admin/about_module.php": "45a3f2f8320f62d1bbb1d64e75d36bf6415273cbe7a11b9f7723212bab003479",
-  "framework/admin/changelog_module.php": "3b7acab2ab6da711ac31aafb99012474597204df789e01d629976b6216c2f0d6",
+  "framework/admin/about_module.php": "efd6a1cdd043b963b59356fa0e37d3c173d5f4ce1f74e369a69e8eb91de4c046",
+  "framework/admin/changelog_module.php": "62ab9050166d0926e054f53a9b1e22b2d0d3b7ca09e4a57e2d1efa5f33d1ea9a",
   "framework/admin/config_module.php": "7a7f1dd738ece2ff94f364300866e4e0324d7f18c58c28d1c9aac00408e0c208",
   "framework/css/nsfa.css.php": "6f7c67dce3ef7acb470b25dd81020bcdde22000af193603db0abcf6b33958ff3",
   "framework/css/nsinfo.css.php": "9e92fa5a118394440fdfda548d9b7242a0d916c1ca54ca4cbee6cfc002b643eb",

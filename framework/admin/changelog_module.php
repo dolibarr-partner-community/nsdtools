@@ -48,6 +48,7 @@ dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 // Paramètres
 $action = GETPOST('action', 'alpha');
 $backtopage = GETPOST('backtopage', 'alpha');
+if (!preg_match('#^/(?![/\\\\])#', $backtopage)) $backtopage = '';	// lien interne seulement (ni javascript:, ni autre site)
 $namemodule = preg_replace('/[^a-z0-9_]/', '', strtolower(GETPOST('namemodule', 'alpha')));	// nom de module seul (inclusion de fichiers)
 
 $modM = ucfirst($namemodule);
@@ -81,7 +82,7 @@ $page_name = $module . " - ChangeLog";
 llxHeader('', $langs->trans($page_name));
 
 // En-tête secondaire
-$linkback = '<a href="'.($backtopage ? $backtopage : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">'.$langs->trans("BackToModuleList").'</a>';
+$linkback = '<a href="'.($backtopage ? dol_escape_htmltag($backtopage) : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">'.$langs->trans("BackToModuleList").'</a>';
 
 print load_fiche_titre($langs->trans($page_name), $linkback, "object_{$namemodule}@{$namemodule}");
 
@@ -112,7 +113,16 @@ $moduleUrlPath='';
 
 print '<a href="https://www.ns-info.fr" border=0 target="_blank"><img src="../img/nsinfo.png" width="200" align="right"></a>';
 $modulePath = dol_buildpath('/'.strtolower($namemodule), 0);
+// ChangeLog dans la langue de l'utilisateur, comme Dolibarr : ChangeLog-de_DE.md, sinon une variante de la même langue
+// (ex. de_DE pour de_AT), sinon ChangeLog.md (français)
 $pathoffile = $modulePath . '/ChangeLog.md';
+$tmplang = preg_replace('/[^a-zA-Z_]/', '', (string) $langs->defaultlang);
+$tmpshort = substr($tmplang, 0, 2);
+if (is_file($modulePath.'/ChangeLog-'.$tmplang.'.md')) {
+	$pathoffile = $modulePath.'/ChangeLog-'.$tmplang.'.md';
+} elseif ($tmpshort != 'fr' && ($tmpfiles = glob($modulePath.'/ChangeLog-'.$tmpshort.'_*.md'))) {
+	$pathoffile = $tmpfiles[0];
+}
 $moduleUrlPath = dol_buildpath('/'.strtolower($namemodule), 1);
 
 $content  = '';

@@ -47,6 +47,7 @@ dol_include_once('/nsdtools/framework/lib/nsdtoolsfw.lib.php');
 // Paramètres
 $action = GETPOST('action', 'alpha');
 $backtopage = GETPOST('backtopage', 'alpha');
+if (!preg_match('#^/(?![/\\\\])#', $backtopage)) $backtopage = '';	// lien interne seulement (ni javascript:, ni autre site)
 $namemodule = preg_replace('/[^a-z0-9_]/', '', strtolower(GETPOST('namemodule', 'alpha')));	// nom de module seul (inclusion de fichiers)
 
 $modM = ucfirst($namemodule);
@@ -113,7 +114,7 @@ $page_name = $module . " - ".$langs->trans("About");
 llxHeader('', $langs->trans($page_name));
 
 // En-tête secondaire
-$linkback = '<a href="'.($backtopage ? $backtopage : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">'.$langs->trans("BackToModuleList").'</a>';
+$linkback = '<a href="'.($backtopage ? dol_escape_htmltag($backtopage) : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">'.$langs->trans("BackToModuleList").'</a>';
 
 print load_fiche_titre($langs->trans($page_name), $linkback, "object_{$namemodule}@{$namemodule}");
 

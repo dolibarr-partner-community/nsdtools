@@ -2,6 +2,8 @@
 
 ## 24.1.2 - 22/12/2026
 - Lignes des documents : les pictos « importer », « dupliquer » et « modifier » sont côte à côte au lieu d'être empilés ; la colonne s'élargit et les lignes sont moins hautes
+- Libellé et infobulle du réglage « Dupliquer la ligne » : « à côté du crayon » au lieu de « au-dessus du crayon », dans les cinq langues
+- Compatibilité : Dolibarr 20 à 24 ; l'installation sur Dolibarr 19 n'est plus acceptée
 
 ## 24.1.1 - 20/12/2026
 - Copie des lignes cochées vers un autre document retirée de NsDtools : elle est reprise par le module NsCopyLines (même picto dans l'en-tête de la colonne des cases à cocher), option « Documents : copier les lignes cochées vers un autre document » supprimée

@@ -3,7 +3,7 @@
 ## Informations
 
 - Numéro du module : 136510
-- Dernière mise à jour : 22/12/2026
+- Dernière mise à jour : 23/12/2026
 - Éditeur : [NSINFO](https://www.ns-info.fr)
 - Thème : Eldy Menu
 - Licence : GPLv3
@@ -71,7 +71,7 @@ Juste sous le tableau des informations (nombre et taille totale des fichiers li�
 
 ### Duplication de ligne
 
-- Option générale (onglet « Réglages »), activée par défaut : sur les propositions, commandes et factures, clients et fournisseurs, au statut brouillon, un picto « Dupliquer la ligne » (vert) au-dessus du crayon de chaque ligne.
+- Option générale (onglet « Réglages »), activée par défaut : sur les propositions, commandes et factures, clients et fournisseurs, au statut brouillon, un picto « Dupliquer la ligne » (vert) à côté du crayon de chaque ligne.
 - Un clic copie la ligne juste en dessous de l'originale (produit, libellé, description, prix, quantité, TVA, remise, dates, attributs supplémentaires), recalcule les totaux et régénère le PDF.
 - Option générale « Fiches brouillon : dupliquer les lignes cochées », activée par défaut : picto dans l'en-tête de la colonne des cases à cocher, à côté de la corbeille ; toutes les lignes cochées sont copiées, chacune juste sous sa ligne, puis le document est recalculé une seule fois (tout ou rien). La colonne des cases s'affiche aussi quand la suppression groupée est désactivée.
 - La copie des lignes cochées vers un autre document est fournie par le module NsCopyLines (elle utilise la colonne des cases à cocher de NsDtools quand elle est affichée).

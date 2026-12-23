@@ -297,7 +297,7 @@ class ActionsNsdtools extends CommonHookActions
 	}
 
 	/**
-	 * Indique si les lignes peuvent être dupliquées (picto « Dupliquer la ligne » au-dessus du crayon) : option générale de la configuration
+	 * Indique si les lignes peuvent être dupliquées (picto « Dupliquer la ligne » à côté du crayon) : option générale de la configuration
 	 * (activée par défaut), propales, commandes et factures clients et fournisseurs (pas les modèles de factures récurrentes ni les
 	 * expéditions / réceptions), objet brouillon (pas une facture de situation) et droit de modifier l'objet
 	 *
@@ -1698,7 +1698,7 @@ $(document).ready(function() {
 		// Fiches avec lignes : position de la nouvelle ligne dans la colonne des numéros de ligne
 		print $this->addLineRankScript();
 
-		// Fiches avec lignes au statut brouillon : picto « Dupliquer la ligne » au-dessus du crayon de chaque ligne (option NSDTOOLS_DUPLINE)
+		// Fiches avec lignes au statut brouillon : picto « Dupliquer la ligne » à côté du crayon de chaque ligne (option NSDTOOLS_DUPLINE)
 		print $this->dupLineScript($parameters);
 
 		// Fiches avec lignes : liste de choix des produits large et / ou avec plusieurs produits sélectionnés à la fois
@@ -1859,7 +1859,7 @@ jQuery(function() { setTimeout(function() {	/* après le script de la colonne de
 
 	/**
 	 * Fiches des propales, commandes et factures clients et fournisseurs au statut brouillon : picto « Dupliquer la ligne » (Font Awesome 7, en
-	 * couleur) ajouté au-dessus du crayon de chaque ligne modifiable ; un clic copie la ligne juste en dessous (action nsdtools_dupline, voir
+	 * couleur) ajouté à côté du crayon de chaque ligne modifiable ; un clic copie la ligne juste en dessous (action nsdtools_dupline, voir
 	 * duplicateLines()). Pas de picto quand Dolibarr n'affiche pas le crayon (ligne de remise, ligne en cours de modification), ni pendant la
 	 * modification d'une ligne. Option NSDTOOLS_DUPLINE (activée par défaut).
 	 *
