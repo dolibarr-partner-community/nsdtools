@@ -1,5 +1,8 @@
 # CHANGELOG NSDTOOLS FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 24.1.3 - 24/12/2026
+- Performance : le CSS du module est mis en cache et ne bloque plus la session. Après la mise à jour, faire Ctrl+F5 une fois.
+
 ## 24.1.2 - 22/12/2026
 - Lignes des documents : les pictos « importer », « dupliquer » et « modifier » sont côte à côte au lieu d'être empilés ; la colonne s'élargit et les lignes sont moins hautes
 - Libellé et infobulle du réglage « Dupliquer la ligne » : « à côté du crayon » au lieu de « au-dessus du crayon », dans les cinq langues
